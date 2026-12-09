@@ -61,15 +61,13 @@ import ManageCustomCurrency from './src/screens/ManageCustomCurrency';
 
 // PRIO 1 \\
 // TODO: Add push notifications
-// TODO: More tests + github workflow
 // TODO: Chatbot, that interacts with the app?! => that can make journeys
 // TODO: Umrechner App beim Userprofil => Modal, wo man Beträge schnell umrechnen kann oder neue Currencies einführen kann bzw. bearbeiten kann
 // Vllt. doch besser als Screen und dann hier den + Profile einbinden?
 
+// PRIO 2 \\
 // TODO: PlaceToVisit mit weiterem Attribut "type" --> Dining, Bar, Activity, Viewpoint, City (hier sollen auch andere Orte zugeordnet werden können), Hotel,
 // TODO: Map --> Mehrere Orte mit langem Tap markieren und gleichzeitig löschen... (rot oder so  markieren)
-
-// PRIO 2 \\
 // TODO: Videos + durations zu Statistiken hinzufügen
 // TODO: Checks für ValidationLog erweitern
 

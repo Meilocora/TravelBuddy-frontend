@@ -5,6 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 
 import {
+  ColorScheme,
   Icons,
   JourneyBottomTabsParamsList,
   MajorStageStackParamList,
@@ -241,11 +242,12 @@ const MinorStageListElement: React.FC<MinorStageListElementProps> = ({
                 )}
               </View>
             )}
+            <CustomProgressBar
+              startDate={minorStage.scheduled_start_time}
+              endDate={minorStage.scheduled_end_time}
+              colorScheme={ColorScheme.complementary}
+            />
           </View>
-          <CustomProgressBar
-            startDate={minorStage.scheduled_start_time}
-            endDate={minorStage.scheduled_end_time}
-          />
         </Pressable>
       </View>
     </>

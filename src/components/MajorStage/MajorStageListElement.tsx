@@ -304,11 +304,12 @@ const MajorStageListElement: React.FC<MajorStageListElementProps> = ({
                 )}
               </View>
             )}
+            <CustomProgressBar
+              startDate={majorStage.scheduled_start_time}
+              endDate={majorStage.scheduled_end_time}
+              colorScheme={ColorScheme.accent}
+            />
           </View>
-          <CustomProgressBar
-            startDate={majorStage.scheduled_start_time}
-            endDate={majorStage.scheduled_end_time}
-          />
         </Pressable>
       </View>
     </>

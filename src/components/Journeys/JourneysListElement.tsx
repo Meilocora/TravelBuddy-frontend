@@ -2,7 +2,7 @@ import { View, Pressable, StyleSheet } from 'react-native';
 import { ReactElement, useContext, useState } from 'react';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 
-import { CustomCountry, Icons, Journey } from '../../models';
+import { ColorScheme, CustomCountry, Icons, Journey } from '../../models';
 import { GlobalStyles } from '../../constants/styles';
 import {
   formatAmount,
@@ -153,12 +153,13 @@ const JourneyListElement: React.FC<JourneyListElementProps> = ({
                   key={`${country.id}+${journey.id}`}
                 />
               ))}
+              <CustomProgressBar
+                startDate={journey.scheduled_start_time}
+                endDate={journey.scheduled_end_time}
+                colorScheme={ColorScheme.primary}
+              />
             </View>
           </View>
-          <CustomProgressBar
-            startDate={journey.scheduled_start_time}
-            endDate={journey.scheduled_end_time}
-          />
         </Pressable>
       </View>
     </>
