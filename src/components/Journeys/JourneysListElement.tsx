@@ -42,22 +42,18 @@ const JourneyListElement: React.FC<JourneyListElementProps> = ({
     journey.scheduled_start_time,
     journey.scheduled_end_time,
   );
-  const majorStagesQty = journey.majorStages?.length || 0;
   let currentCountry: string;
   let countryList: CustomCountry[] = [];
-  let minorStagesQty = 0;
-  let minorStageIds: number[] = [];
-  if (journey.majorStages) {
-    for (const majorStage of journey.majorStages) {
-      minorStagesQty += majorStage.minorStages?.length || 0;
-      majorStage.minorStages &&
-        minorStageIds.push(...majorStage.minorStages.map((s) => s.id));
-      if (!countryList.some((c) => c.id === majorStage.country.id)) {
-        countryList.push(majorStage.country);
-      }
-      if (majorStage.currentMajorStage) {
-        currentCountry = majorStage.country.name;
-      }
+  const stages = journey.stages ?? [];
+  const stagesQty = stages.length;
+  const stageIds: number[] = stages.map((stage) => stage.id);
+  // Countries in the order of the stages, then the remaining journey countries
+  for (const stage of stages) {
+    if (stage.country && !countryList.some((c) => c.id === stage.country!.id)) {
+      countryList.push(stage.country);
+    }
+    if (stage.currentStage && stage.country) {
+      currentCountry = stage.country.name;
     }
   }
 
@@ -68,7 +64,7 @@ const JourneyListElement: React.FC<JourneyListElementProps> = ({
   }
 
   const isOver = validateIsOver(journey.scheduled_end_time);
-  const hasMedia = mediumCtx.hasMedia('MinorStages', undefined, minorStageIds);
+  const hasMedia = mediumCtx.hasMedia('Stages', undefined, stageIds);
 
   const elementDetailInfo: ElementDetailInfo[] = [
     { icon: Icons.duration, value: `${durationInDays} days` },
@@ -79,8 +75,7 @@ const JourneyListElement: React.FC<JourneyListElementProps> = ({
         ? { color: GlobalStyles.colors.error200 }
         : undefined,
     },
-    { title: 'Major Stages', value: majorStagesQty.toString() },
-    { title: 'Minor Stages', value: minorStagesQty.toString() },
+    { title: 'Stages', value: stagesQty.toString() },
   ];
 
   const navigationJourneyBottomTabs =
@@ -108,7 +103,7 @@ const JourneyListElement: React.FC<JourneyListElementProps> = ({
       <LocalMediaList
         visible={showMedia}
         handleClose={() => setshowMedia(false)}
-        minorStageIds={minorStageIds}
+        stageIds={stageIds}
       />
       <View
         style={[

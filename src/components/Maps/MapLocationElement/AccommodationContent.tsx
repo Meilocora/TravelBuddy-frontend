@@ -16,13 +16,13 @@ import { LatLng } from 'react-native-maps';
 import { GlobalStyles } from '../../../constants/styles';
 
 interface AccommodationContentProps {
-  minorStageId: number;
+  stageId: number;
   accommodation: Accommodation;
   addRoutePoint?: (coord: LatLng) => void;
 }
 
 const AccommodationContent: React.FC<AccommodationContentProps> = ({
-  minorStageId,
+  stageId,
   accommodation,
   addRoutePoint,
 }): ReactElement => {
@@ -30,17 +30,10 @@ const AccommodationContent: React.FC<AccommodationContentProps> = ({
     useNavigation<NativeStackNavigationProp<JourneyBottomTabsParamsList>>();
 
   const stagesCtx = useContext(StagesContext);
-  const majorStage = stagesCtx.findMinorStagesMajorStage(minorStageId);
-  const journey = stagesCtx.findMajorStagesJourney(majorStage?.id!);
+  const journey = stagesCtx.findStagesJourney(stageId);
 
-  function handleGoToMinorStage() {
-    navigation.navigate('MajorStageStackNavigator', {
-      screen: 'MinorStages',
-      params: {
-        journeyId: journey!.id,
-        majorStageId: majorStage!.id,
-      },
-    });
+  function handleGoToStage() {
+    navigation.navigate('Planning', { journeyId: journey!.id });
   }
 
   return (
@@ -72,7 +65,7 @@ const AccommodationContent: React.FC<AccommodationContentProps> = ({
           )}
           <IconButton
             icon={Icons.goTo}
-            onPress={handleGoToMinorStage}
+            onPress={handleGoToStage}
             color={GlobalStyles.colors.grayDark}
             containerStyle={styles.button}
             size={24}

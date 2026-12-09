@@ -12,7 +12,7 @@ export interface Medium {
   longitude: number | null;
   duration?: number;
   timestamp: string;
-  minorStageId?: number;
+  stageId?: number;
   placeToVisitId?: number;
   description: string;
   storageType: MediaStorageMode;
@@ -28,7 +28,7 @@ export interface MediumValues {
   longitude?: number;
   duration?: number;
   timestamp?: string;
-  minorStageId?: number;
+  stageId?: number;
   placeToVisitId?: number;
   description: string;
   storageType: MediaStorageMode;
@@ -43,7 +43,7 @@ export interface MediumFormValues {
   longitude: Validable<number | undefined>;
   duration?: Validable<number | undefined>;
   timestamp: Validable<string | undefined>;
-  minorStageId?: Validable<number | undefined>;
+  stageId?: Validable<number | undefined>;
   placeToVisitId?: Validable<number | undefined>;
   description: Validable<string>;
   storageType: MediaStorageMode;

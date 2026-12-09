@@ -67,23 +67,22 @@ const CustomCountries: React.FC<CustomCountriesProps> = (): ReactElement => {
   const nextJourney = stagesCtx.findNextJourney();
 
   if (typeof currentJourney !== 'undefined') {
-    const currentMinorStage = stagesCtx.findCurrentMinorStage();
-    const currentMajorStage = stagesCtx.findMinorStagesMajorStage(
-      currentMinorStage?.id || 1,
-    );
-    approachingCountry = currentMajorStage?.country;
+    const currentStage = stagesCtx.findCurrentStage();
+    approachingCountry = currentStage?.country ?? undefined;
   } else if (typeof nextJourney !== 'undefined') {
-    const nextMajorStages = nextJourney.majorStages;
-    approachingCountry =
-      typeof nextMajorStages !== 'undefined'
-        ? nextMajorStages[0].country
-        : undefined;
+    approachingCountry = nextJourney.stages?.[0]?.country ?? undefined;
   }
   if (typeof approachingCountry !== 'undefined') {
-    countries = [
-      approachingCountry,
-      ...countries.filter((country) => country !== approachingCountry),
-    ];
+    const approachingCountryId = approachingCountry.id;
+    const ownCountry = countries.find(
+      (country) => country.id === approachingCountryId,
+    );
+    if (ownCountry) {
+      countries = [
+        ownCountry,
+        ...countries.filter((country) => country.id !== approachingCountryId),
+      ];
+    }
   }
   // ----------------------------------------------------------------- \\
 

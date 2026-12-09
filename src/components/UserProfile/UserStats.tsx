@@ -59,10 +59,8 @@ const UserStats: React.FC<UserStatsProps> = ({
   let plannedJourneys = 0;
   const countriesList: string[] = [];
   const visitedCountriesList: string[] = [];
-  let completedMajorStages = 0;
-  let plannedMajorStages = 0;
-  let completedMinorStages = 0;
-  let plannedMinorStages = 0;
+  let completedStages = 0;
+  let plannedStages = 0;
   const media = mediumCtx.media.length;
 
   for (const journey of journeys) {
@@ -86,26 +84,11 @@ const UserStats: React.FC<UserStatsProps> = ({
       ? (completedJourneys += 1)
       : undefined;
 
-    if (!journey.majorStages) {
-      continue;
-    }
-
-    plannedMajorStages += journey.majorStages.length;
-
-    for (const majorStage of journey.majorStages) {
-      if (parseEndDate(majorStage.scheduled_end_time) < new Date()) {
-        completedMajorStages += 1;
-        visitedCountriesList.push(majorStage.country.name);
-      }
-      if (!majorStage.minorStages) {
-        continue;
-      }
-
-      plannedMinorStages += majorStage.minorStages.length;
-      for (const minorStage of majorStage.minorStages) {
-        parseEndDate(minorStage.scheduled_end_time) < new Date()
-          ? (completedMinorStages += 1)
-          : undefined;
+    for (const stage of journey.stages ?? []) {
+      plannedStages += 1;
+      if (parseEndDate(stage.scheduled_end_time) < new Date()) {
+        completedStages += 1;
+        stage.country && visitedCountriesList.push(stage.country.name);
       }
     }
   }
@@ -176,17 +159,10 @@ const UserStats: React.FC<UserStatsProps> = ({
               </Text>
             </View>
             <View style={styles.element}>
-              <Text style={styles.subtitle}>Major Stages</Text>
+              <Text style={styles.subtitle}>Stages</Text>
               <Text style={styles.text}>
-                {completedMajorStages.toString()} /{' '}
-                {plannedMajorStages.toString()}
-              </Text>
-            </View>
-            <View style={styles.element}>
-              <Text style={styles.subtitle}>Minor Stages</Text>
-              <Text style={styles.text}>
-                {completedMinorStages.toString()} /{' '}
-                {plannedMinorStages.toString()}
+                {completedStages.toString()} /{' '}
+                {plannedStages.toString()}
               </Text>
             </View>
             <View style={styles.element}>

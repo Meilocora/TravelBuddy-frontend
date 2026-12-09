@@ -18,7 +18,13 @@ jest.mock('firebase/storage', () => ({
   getStorage: jest.fn(),
 }));
 
-import { getMapPreview } from './location';
+import {
+  addColor,
+  getMapLocationsFromJourney,
+  getMapLocationsFromStage,
+  getMapPreview,
+} from './location';
+import { Journey, LocationType, Stage, Transportation } from '../models';
 
 /**
  * Diese Tests überprüfen die getMapPreview() Funktion
@@ -142,5 +148,99 @@ describe('location utilities - getMapPreview', () => {
       expect(typeof result).toBe('string');
       expect(result.length).toBeGreaterThan(0);
     });
+  });
+});
+
+function createTransportation(id: number, start: string): Transportation {
+  return {
+    id,
+    type: 'Train',
+    start_time: start,
+    start_time_offset: '1',
+    arrival_time: start,
+    arrival_time_offset: '1',
+    place_of_departure: `Departure ${id}`,
+    departure_latitude: 50,
+    departure_longitude: 8,
+    place_of_arrival: `Arrival ${id}`,
+    arrival_latitude: 51,
+    arrival_longitude: 9,
+    transportation_costs: 10,
+  };
+}
+
+function createStage(id: number, countryName: string): Stage {
+  return {
+    id,
+    title: `Stage ${id}`,
+    country: { id, name: countryName },
+    position: id,
+    scheduled_start_time: '01.01.2099',
+    scheduled_end_time: '02.01.2099',
+    duration_days: 2,
+    costs: { budget: 0, spent_money: 0 },
+    accommodation: {
+      place: 'Hotel',
+      costs: 0,
+      booked: false,
+      link: '',
+      latitude: 52,
+      longitude: 10,
+    },
+    transportations: [
+      createTransportation(id * 10 + 1, '31.12.2098 10:00'),
+      createTransportation(id * 10 + 2, '01.01.2099 10:00'),
+    ],
+    activities: [],
+    placesToVisit: [],
+  } as unknown as Stage;
+}
+
+describe('location utilities - stages', () => {
+  it('creates departure and arrival locations for every transportation of a stage', () => {
+    const locations = getMapLocationsFromStage(createStage(1, 'Portugal'), true)!;
+
+    const transportLocations = locations.filter(
+      (location) =>
+        location.locationType === LocationType.transportation_departure ||
+        location.locationType === LocationType.transportation_arrival,
+    );
+    expect(transportLocations).toHaveLength(4);
+    // Transportation locations carry the transportation's id
+    expect(transportLocations.map((location) => location.id)).toEqual([
+      11, 11, 12, 12,
+    ]);
+    expect(locations.every((location) => location.stageName === 'Stage 1')).toBe(
+      true,
+    );
+    expect(
+      locations.some(
+        (location) => location.locationType === LocationType.accommodation,
+      ),
+    ).toBe(true);
+  });
+
+  it('groups the journey locations by the country of their stage', () => {
+    const journey = {
+      stages: [createStage(1, 'Portugal'), createStage(2, 'Spain')],
+    } as unknown as Journey;
+
+    const locations = addColor(getMapLocationsFromJourney(journey, true)!, 'Journey');
+
+    const colorOf = (country: string) =>
+      new Set(
+        locations
+          .filter((location) => location.belonging === country)
+          .map((location) => location.color),
+      );
+    expect(colorOf('Portugal').size).toBe(1);
+    expect(colorOf('Spain').size).toBe(1);
+    expect([...colorOf('Portugal')][0]).not.toEqual([...colorOf('Spain')][0]);
+  });
+
+  it('returns undefined for a journey without stages', () => {
+    expect(
+      getMapLocationsFromJourney({ stages: [] } as unknown as Journey, true),
+    ).toBeUndefined();
   });
 });

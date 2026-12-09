@@ -36,8 +36,8 @@ See TravelBuddy in action:
 
 ## Key Features
 
-- **Hierarchical journey planning**  
-  Structure complex trips into journeys, major stages and detailed minor stages.
+- **Stage-based journey planning**  
+  Structure complex trips into journeys with an ordered list of stages. Every stage belongs to one of the journey's countries; consecutive stages in the same country are grouped in the planning view.
 
 - **Map-based route planning**  
   Visualize destinations and routes using integrated map and location services.
@@ -46,13 +46,13 @@ See TravelBuddy in action:
   Save points of interest, organize them by country and associate them with individual travel stages.
 
 - **Transportation planning**  
-  Manage transportation at both major-stage and minor-stage level, including departure and arrival information.
+  Plan one or more arrivals per stage (e.g. a flight into the country followed by a train to the city), including departure and arrival information.
 
 - **Activities & accommodation**  
   Plan activities and accommodation together with dates, locations, booking information and costs.
 
-- **Hierarchical expense tracking**  
-  Track budgets and individual spendings at journey, major-stage and minor-stage level.
+- **Expense tracking**  
+  Track budgets and individual spendings per stage; the journey's spendings are the sum of its stages.
 
 - **Travel media management**  
   Store and organize photos and videos and associate media with travel stages or saved places.
@@ -111,7 +111,7 @@ The mobile client and backend API are maintained as separate repositories, allow
 
 ## Data Model
 
-TravelBuddy uses a hierarchical relational model designed around multi-stage journeys.
+TravelBuddy uses a relational model designed around multi-stage journeys: a journey holds one ordered list of stages, and each stage is located in one of the journey's countries.
 
 ```mermaid
 erDiagram
@@ -124,22 +124,20 @@ erDiagram
     JOURNEY }o--o{ CUSTOM_COUNTRY : includes
     CUSTOM_COUNTRY ||--o{ PLACE_TO_VISIT : contains
 
-    JOURNEY ||--o{ MAJOR_STAGE : contains
-    MAJOR_STAGE ||--o{ MINOR_STAGE : contains
+    JOURNEY ||--o{ STAGE : contains
+    CUSTOM_COUNTRY ||--o{ STAGE : locates
 
-    MAJOR_STAGE ||--o{ TRANSPORTATION : has
-    MINOR_STAGE ||--o{ TRANSPORTATION : has
-    MINOR_STAGE ||--o{ ACTIVITY : contains
-    MINOR_STAGE ||--o{ ACCOMMODATION : contains
+    STAGE ||--o{ TRANSPORTATION : has
+    STAGE ||--o{ ACTIVITY : contains
+    STAGE ||--o| ACCOMMODATION : has
 
-    MINOR_STAGE }o--o{ PLACE_TO_VISIT : includes
+    STAGE }o--o{ PLACE_TO_VISIT : includes
 
     JOURNEY ||--o| COSTS : tracks
-    MAJOR_STAGE ||--o| COSTS : tracks
-    MINOR_STAGE ||--o| COSTS : tracks
+    STAGE ||--o| COSTS : tracks
     COSTS ||--o{ SPENDING : contains
 
-    MINOR_STAGE ||--o{ MEDIUM : groups
+    STAGE ||--o{ MEDIUM : groups
     PLACE_TO_VISIT ||--o{ MEDIUM : associates
 ```
 

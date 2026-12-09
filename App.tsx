@@ -28,7 +28,7 @@ import {
   JourneyBottomTabsParamsList,
   StackParamList,
   AuthStackParamList,
-  MajorStageStackParamList,
+  StageStackParamList,
 } from './src/models';
 import ManageJourney from './src/screens/ManageJourney';
 import Locations from './src/screens/BottomTabsNavigator/Locations';
@@ -41,13 +41,11 @@ import CustomCountryContextProvider from './src/store/custom-country-context';
 import ManageCustomCountry from './src/screens/ManageCustomCountry';
 import ManagePlaceToVisit from './src/screens/ManagePlaceToVisit';
 import PlaceContextProvider from './src/store/place-context';
-import ManageMajorStage from './src/screens/JourneyBottomTabsNavigator/MajorStageStackNavigator/ManageMajorStage';
 import SecondaryGradient from './src/components/UI/LinearGradients/SecondaryGradient';
-import ManageTransportation from './src/screens/JourneyBottomTabsNavigator/MajorStageStackNavigator/ManageTransportation';
-import ManageMinorStage from './src/screens/JourneyBottomTabsNavigator/MajorStageStackNavigator/ManageMinorStage';
-import MinorStages from './src/screens/JourneyBottomTabsNavigator/MajorStageStackNavigator/MinorStages';
-import ManageActivity from './src/screens/JourneyBottomTabsNavigator/MajorStageStackNavigator/ManageActivity';
-import ManageSpending from './src/screens/JourneyBottomTabsNavigator/MajorStageStackNavigator/ManageSpending';
+import ManageTransportation from './src/screens/JourneyBottomTabsNavigator/StageStackNavigator/ManageTransportation';
+import ManageStage from './src/screens/JourneyBottomTabsNavigator/StageStackNavigator/ManageStage';
+import ManageActivity from './src/screens/JourneyBottomTabsNavigator/StageStackNavigator/ManageActivity';
+import ManageSpending from './src/screens/JourneyBottomTabsNavigator/StageStackNavigator/ManageSpending';
 import LocationPickMap from './src/screens/LocationPickMap';
 import ShowMap from './src/screens/ShowMap';
 import StagesContextProvider from './src/store/stages-context';
@@ -76,7 +74,7 @@ const Auth = createNativeStackNavigator<AuthStackParamList>();
 const BottomTabs = createBottomTabNavigator<BottomTabsParamList>();
 const JourneyBottomTabs =
   createBottomTabNavigator<JourneyBottomTabsParamsList>();
-const MajorStageStack = createNativeStackNavigator<MajorStageStackParamList>();
+const StageStack = createNativeStackNavigator<StageStackParamList>();
 
 const navTheme = DefaultTheme;
 navTheme.colors.background = 'transparent';
@@ -171,6 +169,8 @@ const JourneyBottomTabsNavigator = () => {
     <>
       <SecondaryGradient />
       <JourneyBottomTabs.Navigator
+        // The stage screens are opened from Planning: going back returns there
+        backBehavior='history'
         screenOptions={({
           navigation,
         }: {
@@ -244,8 +244,8 @@ const JourneyBottomTabsNavigator = () => {
           }}
         />
         <JourneyBottomTabs.Screen
-          name='MajorStageStackNavigator'
-          component={MajorStageStackNavigator}
+          name='StageStackNavigator'
+          component={StageStackNavigator}
           options={{
             tabBarButton: () => null,
             headerShown: false,
@@ -256,40 +256,32 @@ const JourneyBottomTabsNavigator = () => {
   );
 };
 
-const MajorStageStackNavigator = () => {
+const StageStackNavigator = () => {
   return (
-    <MajorStageStack.Navigator
+    <StageStack.Navigator
       screenOptions={() => ({
         headerTintColor: 'white',
-        headerStyle: { backgroundColor: GlobalStyles.colors.amberBg },
+        headerStyle: { backgroundColor: GlobalStyles.colors.purpleBg },
         headerTitleAlign: 'center',
         headerShadowVisible: false,
         animationEnabled: false,
         headerBackVisible: false,
       })}
     >
-      <MajorStageStack.Screen
-        name='ManageMajorStage'
-        component={ManageMajorStage}
-      />
-      <MajorStageStack.Screen
-        name='ManageMinorStage'
-        component={ManageMinorStage}
-      />
-      <MajorStageStack.Screen
+      <StageStack.Screen name='ManageStage' component={ManageStage} />
+      <StageStack.Screen
         name='ManageTransportation'
         component={ManageTransportation}
       />
-      <MajorStageStack.Screen name='MinorStages' component={MinorStages} />
-      <MajorStageStack.Screen
+      <StageStack.Screen
         name='ManageActivity'
         component={ManageActivity}
       />
-      <MajorStageStack.Screen
+      <StageStack.Screen
         name='ManageSpending'
         component={ManageSpending}
       />
-    </MajorStageStack.Navigator>
+    </StageStack.Navigator>
   );
 };
 

@@ -63,7 +63,7 @@ const ManageMedium: React.FC<ManageMediumProps> = ({
     latitude: initialLat,
     longitude: initialLng,
     timestamp: selectedMedium?.timestamp || undefined,
-    minorStageId: selectedMedium?.minorStageId || undefined,
+    stageId: selectedMedium?.stageId || undefined,
     placeToVisitId: selectedMedium?.placeToVisitId || undefined,
     description: selectedMedium?.description || '',
     mediumType: selectedMedium?.mediumType || 'image',

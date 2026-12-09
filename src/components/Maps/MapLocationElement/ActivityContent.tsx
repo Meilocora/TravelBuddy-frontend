@@ -12,13 +12,13 @@ import { LatLng } from 'react-native-maps';
 import { GlobalStyles } from '../../../constants/styles';
 
 interface ActivityContentProps {
-  minorStageId: number;
+  stageId: number;
   activity: Activity;
   addRoutePoint?: (coord: LatLng) => void;
 }
 
 const ActivityContent: React.FC<ActivityContentProps> = ({
-  minorStageId,
+  stageId,
   activity,
   addRoutePoint,
 }): ReactElement => {
@@ -26,18 +26,11 @@ const ActivityContent: React.FC<ActivityContentProps> = ({
     useNavigation<NativeStackNavigationProp<JourneyBottomTabsParamsList>>();
 
   const stagesCtx = useContext(StagesContext);
-  const majorStage = stagesCtx.findMinorStagesMajorStage(minorStageId);
-  const journey = stagesCtx.findMajorStagesJourney(majorStage?.id!);
+  const journey = stagesCtx.findStagesJourney(stageId);
 
   function handleGoToActivity() {
-    stagesCtx.setActiveHeaderHandler(minorStageId, 'activities');
-    navigation.navigate('MajorStageStackNavigator', {
-      screen: 'MinorStages',
-      params: {
-        journeyId: journey!.id,
-        majorStageId: majorStage!.id,
-      },
-    });
+    stagesCtx.setActiveHeaderHandler(stageId, 'activities');
+    navigation.navigate('Planning', { journeyId: journey!.id });
   }
 
   return (

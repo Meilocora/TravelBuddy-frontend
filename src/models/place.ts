@@ -10,7 +10,7 @@ export interface PlaceToVisit {
   latitude: number;
   longitude: number;
   link?: string;
-  minorStageIds?: number[];
+  stageIds?: number[];
 }
 
 export interface PlaceValues {
@@ -23,7 +23,7 @@ export interface PlaceValues {
   latitude?: number;
   longitude?: number;
   link?: string;
-  minorStageIds?: number[];
+  stageIds?: number[];
 }
 
 export interface PlaceFormValues {

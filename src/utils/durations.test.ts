@@ -19,7 +19,10 @@ jest.mock('firebase/storage', () => ({
 }));
 
 // Importiere die Funktionen, die du testen möchtest
-import { calculateDatesForMajorStage } from './durations';
+import {
+  calculateDatesForStage,
+  calculateMaxDurationDaysForStage,
+} from './durations';
 import { Journey } from '../models';
 
 /**
@@ -32,7 +35,8 @@ function createTestJourney(): Journey {
     scheduled_end_time: '10.10.2026',
     countries: [],
     costs: { budget: 0, spent_money: 0 },
-    majorStages: [
+    duration_days: 10,
+    stages: [
       {
         id: 1,
         title: 'Stage 1',
@@ -41,12 +45,11 @@ function createTestJourney(): Journey {
         scheduled_end_time: '05.10.2026',
         country: { name: 'Germany' },
         costs: { budget: 0, spent_money: 0 },
-        transportation: {},
-        minorStages: [],
+        transportations: [],
         duration_days: 5,
       },
     ],
-  } as Journey;
+  } as unknown as Journey;
 }
 
 describe('durations utilities', () => {
@@ -54,11 +57,11 @@ describe('durations utilities', () => {
    * TEST 1: Erste Stage berechnen
    * Position 1 = Erste Stage, sollte mit Journey-Start beginnen
    */
-  it('should calculate dates for first major stage', () => {
+  it('should calculate dates for first stage', () => {
     const journey = createTestJourney();
 
     // Berechne: Erste Stage mit 5 Tagen Dauer
-    const [startDate, endDate, durationExceeded] = calculateDatesForMajorStage(
+    const [startDate, endDate, durationExceeded] = calculateDatesForStage(
       journey,
       5, // 5 Tage Dauer
       1, // Position 1 (erste Stage)
@@ -77,11 +80,11 @@ describe('durations utilities', () => {
    * TEST 2: Zweite Stage direkt nach der ersten
    * Position 2 = Nach der ersten Stage
    */
-  it('should calculate dates for second major stage', () => {
+  it('should calculate dates for second stage', () => {
     const journey = createTestJourney();
 
     // Zweite Stage mit 3 Tagen Dauer (sollte am 06.10 beginnen)
-    const [startDate, endDate, durationExceeded] = calculateDatesForMajorStage(
+    const [startDate, endDate, durationExceeded] = calculateDatesForStage(
       journey,
       3, // 3 Tage
       2, // Position 2
@@ -100,7 +103,7 @@ describe('durations utilities', () => {
   it('should handle single-day duration', () => {
     const journey = createTestJourney();
 
-    const [startDate, endDate] = calculateDatesForMajorStage(
+    const [startDate, endDate] = calculateDatesForStage(
       journey,
       1, // Nur 1 Tag
       1,
@@ -117,12 +120,41 @@ describe('durations utilities', () => {
    */
   it('should return array with three elements', () => {
     const journey = createTestJourney();
-    const result = calculateDatesForMajorStage(journey, 5, 1, undefined);
+    const result = calculateDatesForStage(journey, 5, 1, undefined);
 
     expect(Array.isArray(result)).toBe(true);
     expect(result.length).toBe(3);
     expect(typeof result[0]).toBe('string'); // startDate
     expect(typeof result[1]).toBe('string'); // endDate
     expect(typeof result[2]).toBe('boolean'); // durationExceeded
+  });
+
+  it('should flag a stage that exceeds the remaining journey duration', () => {
+    const journey = createTestJourney();
+
+    const [, , durationExceeded] = calculateDatesForStage(
+      journey,
+      6, // 5 + 6 Tage > 10 Tage
+      2,
+      undefined,
+    );
+
+    expect(durationExceeded).toBe(true);
+  });
+
+  it('should ignore the edited stage when checking the duration', () => {
+    const journey = createTestJourney();
+
+    const [, , durationExceeded] = calculateDatesForStage(journey, 10, 1, 1);
+
+    expect(durationExceeded).toBe(false);
+  });
+
+  it('should calculate the remaining days of the journey', () => {
+    const journey = createTestJourney();
+
+    expect(calculateMaxDurationDaysForStage(journey)).toBe(5);
+    expect(calculateMaxDurationDaysForStage(journey, 1)).toBe(10);
+    expect(calculateMaxDurationDaysForStage(undefined)).toBe(0);
   });
 });

@@ -40,16 +40,12 @@ const CurrentElementList: React.FC<
   );
   const nextJourney = stagesCtx.findNextJourney();
 
-  const currentMinorStage = stagesCtx.findCurrentMinorStage();
-  const currentMajorStage = stagesCtx.findMinorStagesMajorStage(
-    currentMinorStage?.id || 1
-  );
+  const currentStage = stagesCtx.findCurrentStage();
+  const currentCountry = currentStage?.country;
   const nextTransportation = stagesCtx.findNextTransportation();
   const connectedStage = stagesCtx.findTransportationsStage(
     nextTransportation?.id || 0
   );
-  const transportationStageType =
-    connectedStage && 'country' in connectedStage ? 'accent' : 'complementary';
 
   let content: ReactElement = <></>;
 
@@ -61,16 +57,11 @@ const CurrentElementList: React.FC<
     });
   }
 
-  function handleGoToMinorStage() {
+  function handleGoToStage() {
+    stagesCtx.setSelectedJourneyId(currentJourney!.id);
     journeyNavigation.navigate('JourneyBottomTabsNavigator', {
-      screen: 'MajorStageStackNavigator',
-      params: {
-        screen: 'MinorStages',
-        params: {
-          journeyId: currentJourney!.id,
-          majorStageId: currentMajorStage!.id,
-        },
-      },
+      screen: 'Planning',
+      params: { journeyId: currentJourney!.id },
     });
   }
 
@@ -79,19 +70,19 @@ const CurrentElementList: React.FC<
       belonging: 'Undefined',
       locationType: LocationType.accommodation,
       data: {
-        name: currentMinorStage?.accommodation.place || '',
-        latitude: currentMinorStage?.accommodation.latitude!,
-        longitude: currentMinorStage?.accommodation.longitude!,
+        name: currentStage?.accommodation.place || '',
+        latitude: currentStage?.accommodation.latitude!,
+        longitude: currentStage?.accommodation.longitude!,
       },
-      done: currentMinorStage
-        ? parseEndDate(currentMinorStage.scheduled_end_time) < new Date()
+      done: currentStage
+        ? parseEndDate(currentStage.scheduled_end_time) < new Date()
         : false,
     };
 
     mapNavigation.navigate('ShowMap', {
       location: location,
       colorScheme: 'complementary',
-      customCountryIds: [currentMajorStage?.country.id!],
+      customCountryIds: currentCountry ? [currentCountry.id] : [],
     });
   }
 
@@ -115,8 +106,10 @@ const CurrentElementList: React.FC<
 
     mapNavigation.navigate('ShowMap', {
       location: location,
-      colorScheme: transportationStageType,
-      customCountryIds: [currentMajorStage?.country.id!],
+      colorScheme: 'complementary',
+      customCountryIds: connectedStage?.country
+        ? [connectedStage.country.id]
+        : [],
     });
   }
 
@@ -141,7 +134,7 @@ const CurrentElementList: React.FC<
       );
     }
   } else {
-    const duration = formatRemainingDays(currentMinorStage?.scheduled_end_time);
+    const duration = formatRemainingDays(currentStage?.scheduled_end_time);
     const countDownTransportation = formatCountdown(
       nextTransportation?.start_time,
       nextTransportation?.start_time_offset!,
@@ -155,24 +148,24 @@ const CurrentElementList: React.FC<
     );
     content = (
       <>
-        {currentMinorStage && (
+        {currentStage && (
           <>
             <CurrentElement
-              title={`"${currentMinorStage!.title}"`}
-              subtitle='Current Minor Stage'
+              title={`"${currentStage!.title}"`}
+              subtitle='Current Stage'
               description={`${
-                currentMajorStage!.country.name
-              } for ${duration} days`}
-              indicator={Indicators.currentMinorStage}
-              onPress={handleGoToMinorStage}
+                currentCountry ? `${currentCountry.name} for ` : ''
+              }${duration} days`}
+              indicator={Indicators.currentStage}
+              onPress={handleGoToStage}
               colorScheme={ColorScheme.complementary}
             />
-            {currentMinorStage.accommodation.place !== '' && (
+            {!!currentStage.accommodation?.place && (
               <CurrentElement
-                title={`"${currentMinorStage!.accommodation.place}"`}
+                title={`"${currentStage!.accommodation.place}"`}
                 subtitle='Current Accommodation'
                 description={formatAmount(
-                  currentMinorStage.accommodation.costs
+                  currentStage.accommodation.costs
                 )}
                 indicator={Indicators.currentAccommodation}
                 onPress={handleShowAccommodation}
@@ -188,7 +181,7 @@ const CurrentElementList: React.FC<
             description={`In ${countDownTransportation}`}
             indicator={Indicators.nextTransportation}
             onPress={handleShowTransportation}
-            colorScheme={transportationStageType as ColorScheme}
+            colorScheme={ColorScheme.complementary}
           />
         )}
       </>

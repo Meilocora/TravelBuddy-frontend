@@ -8,7 +8,7 @@ import {
 import { View, StyleSheet } from 'react-native';
 
 import { ColorScheme, Icons, JourneyBottomTabsParamsList } from '../../models';
-import MajorStageList from '../../components/MajorStage/MajorStageList';
+import StageList from '../../components/Stage/StageList';
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import IconButton from '../../components/UI/IconButton';
@@ -56,9 +56,9 @@ const Planning: React.FC<PlanningProps> = ({
     setRefresh((prev) => prev + 1);
   }
 
-  function handleAddMajorStage() {
-    navigation.navigate('MajorStageStackNavigator', {
-      screen: 'ManageMajorStage',
+  function handleAddStage() {
+    navigation.navigate('StageStackNavigator', {
+      screen: 'ManageStage',
       params: { journeyId: journeyId },
     });
   }
@@ -67,7 +67,7 @@ const Planning: React.FC<PlanningProps> = ({
     navigation.setOptions({
       title: journey?.name,
       headerRight: () => (
-        <IconButton icon={Icons.add} onPress={handleAddMajorStage} size={32} />
+        <IconButton icon={Icons.add} onPress={handleAddStage} size={32} />
       ),
     });
   }, [navigation, journey]);
@@ -75,13 +75,11 @@ const Planning: React.FC<PlanningProps> = ({
   let content;
 
   if (isFetching) {
-    content = <InfoText content='Loading Major Stages...' />;
-  } else if (journey!.majorStages?.length === 0 && !error) {
-    content = <InfoText content='No Major Stages found!' />;
-  } else if (journey?.majorStages) {
-    content = (
-      <MajorStageList journey={journey} majorStages={journey.majorStages} />
-    );
+    content = <InfoText content='Loading Stages...' />;
+  } else if ((!journey?.stages || journey.stages.length === 0) && !error) {
+    content = <InfoText content='No Stages found!' />;
+  } else if (journey?.stages) {
+    content = <StageList journey={journey} stages={journey.stages} />;
   }
 
   if (error) {

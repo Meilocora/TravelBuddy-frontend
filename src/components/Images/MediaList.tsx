@@ -46,7 +46,7 @@ const MediaList: React.FC<MediaListProps> = ({
   const [filterFav, setFilterFav] = useState(false);
   const [filterPlace, setFilterPlace] = useState<number | undefined>();
   const [filterCountry, setFilterCountry] = useState<number | undefined>();
-  const [filterMinorStage, setFilterMinorStage] = useState<
+  const [filterStage, setFilterStage] = useState<
     number | undefined
   >();
   const [filterTimespan, setFilterTimespan] = useState<
@@ -85,9 +85,9 @@ const MediaList: React.FC<MediaListProps> = ({
   if (filterPlace) {
     media = media.filter((m) => m.placeToVisitId === filterPlace);
   }
-  // MinorStage-Filter
-  if (filterMinorStage) {
-    media = media.filter((m) => m.minorStageId === filterMinorStage);
+  // Stage-Filter
+  if (filterStage) {
+    media = media.filter((m) => m.stageId === filterStage);
   }
   // Country-Filter
   if (filterCountry) {
@@ -214,8 +214,8 @@ const MediaList: React.FC<MediaListProps> = ({
 
       {showFilters && (
         <MediaListFilters
-          filterMinorStage={filterMinorStage}
-          setFilterMinorStage={setFilterMinorStage}
+          filterStage={filterStage}
+          setFilterStage={setFilterStage}
           filterPlace={filterPlace}
           setFilterPlace={setFilterPlace}
           onClose={() => setShowFilters(false)}

@@ -24,7 +24,7 @@ interface LocationPickerProps {
   iconColor?: string;
   colorScheme?: ColorScheme;
   countryId?: number;
-  majorStageId?: number;
+  stageId?: number;
   disabled?: boolean;
 }
 
@@ -36,7 +36,7 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
   iconColor,
   colorScheme = ColorScheme.primary,
   countryId,
-  majorStageId,
+  stageId,
   disabled = false,
 }): ReactElement => {
   const navigation = useNavigation<NativeStackNavigationProp<StackParamList>>();
@@ -92,7 +92,7 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
       hasLocation: hasInitialLocation,
       colorScheme: colorScheme,
       customCountryIds: countryId ? [countryId] : undefined,
-      majorStageId: majorStageId,
+      stageId: stageId,
     });
     setIsLoading(false);
   }

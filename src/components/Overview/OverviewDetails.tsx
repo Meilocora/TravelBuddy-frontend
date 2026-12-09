@@ -43,65 +43,52 @@ const OverviewDetails: React.FC<OverviewDetailsProps> = ({
     getDateProgress(journey.scheduled_start_time, journey.scheduled_end_time)
       ?.currentDay ?? 0;
 
-  let completedMajorStagesQty = 0;
-  const majorStagesQty = journey.majorStages?.length || 0;
-  let completedMinorStagesQty = 0;
-  let minorStagesQty = 0;
+  const visitedCountries = new Set<string>();
+  const countriesQty = journey.countries.length;
+  let completedStagesQty = 0;
+  let stagesQty = 0;
   let completedPlacesToVisitQty = 0;
   let placesToVisitQty = 0;
   let completedActivitiesQty = 0;
   let activitiesQty = 0;
 
-  let minorStageIds: number[] = [];
+  let stageIds: number[] = [];
 
-  if (journey.majorStages) {
-    for (const majorStage of journey.majorStages) {
-      parseEndDate(majorStage.scheduled_end_time) < new Date()
-        ? (completedMajorStagesQty += 1)
-        : undefined;
-      minorStagesQty += majorStage.minorStages?.length || 0;
-      if (majorStage.minorStages) {
-        for (const minorStage of majorStage.minorStages) {
-          minorStageIds.push(minorStage.id);
-          parseEndDate(minorStage.scheduled_end_time) < new Date()
-            ? (completedMinorStagesQty += 1)
-            : undefined;
-          if (minorStage.placesToVisit) {
-            for (const place of minorStage.placesToVisit) {
-              placesToVisitQty += 1;
-              place.visited ? (completedPlacesToVisitQty += 1) : undefined;
-            }
-          }
-          if (minorStage.activities) {
-            for (const activity of minorStage.activities) {
-              activitiesQty += 1;
-              parseEndDate(minorStage.scheduled_end_time) < new Date()
-                ? (completedActivitiesQty += 1)
-                : undefined;
-            }
-          }
-        }
-      }
+  for (const stage of journey.stages ?? []) {
+    stagesQty += 1;
+    stageIds.push(stage.id);
+    const stageIsOver = parseEndDate(stage.scheduled_end_time) < new Date();
+    if (stageIsOver) {
+      completedStagesQty += 1;
+      stage.country && visitedCountries.add(stage.country.name);
+    }
+    for (const place of stage.placesToVisit ?? []) {
+      placesToVisitQty += 1;
+      place.visited ? (completedPlacesToVisitQty += 1) : undefined;
+    }
+    for (const _activity of stage.activities ?? []) {
+      activitiesQty += 1;
+      stageIsOver ? (completedActivitiesQty += 1) : undefined;
     }
   }
 
   const media = mediumCtx.media.filter(
-    (m) => m.minorStageId && minorStageIds.includes(m.minorStageId)
+    (m) => m.stageId && stageIds.includes(m.stageId)
   ).length;
 
   return (
     <View style={styles.container}>
       <View style={styles.innerContainer}>
         <View style={styles.element}>
-          <Text style={styles.subtitle}>Major Stages</Text>
+          <Text style={styles.subtitle}>Countries</Text>
           <Text style={styles.text}>
-            {completedMajorStagesQty.toString()} / {majorStagesQty.toString()}
+            {visitedCountries.size.toString()} / {countriesQty.toString()}
           </Text>
         </View>
         <View style={styles.element}>
-          <Text style={styles.subtitle}>Minor Stages</Text>
+          <Text style={styles.subtitle}>Stages</Text>
           <Text style={styles.text}>
-            {completedMinorStagesQty.toString()} / {minorStagesQty.toString()}
+            {completedStagesQty.toString()} / {stagesQty.toString()}
           </Text>
         </View>
         <View style={styles.element}>

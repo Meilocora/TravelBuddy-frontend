@@ -30,7 +30,7 @@ interface PlacesListItemProps {
   onToggleFavorite: (placeId: number) => void;
   onToggleVisited: (placeId: number) => void;
   onRemovePlace?: (placeId: number) => void;
-  majorStageId?: number;
+  stageId?: number;
 }
 
 const PlacesListItem: React.FC<PlacesListItemProps> = ({
@@ -38,7 +38,7 @@ const PlacesListItem: React.FC<PlacesListItemProps> = ({
   onToggleFavorite,
   onToggleVisited,
   onRemovePlace,
-  majorStageId,
+  stageId,
 }): ReactElement => {
   const [isOpened, setIsOpened] = useState(false);
   const [showImage, setShowImage] = useState(false);
@@ -75,7 +75,7 @@ const PlacesListItem: React.FC<PlacesListItemProps> = ({
     navigation.navigate('ManagePlaceToVisit', {
       placeId: place.id,
       countryId: place.countryId,
-      majorStageId: majorStageId,
+      stageId: stageId,
     });
   }
 
@@ -97,7 +97,7 @@ const PlacesListItem: React.FC<PlacesListItemProps> = ({
 
     navigation.navigate('ShowMap', {
       location: location,
-      colorScheme: majorStageId ? 'complementary' : 'primary',
+      colorScheme: stageId ? 'complementary' : 'primary',
       customCountryIds: [place.countryId],
     });
   }
