@@ -17,11 +17,11 @@ interface ManageSpendingProps {
 
 export const createSpending = async (
   spendingFormValues: SpendingFormValues,
-  minorStageId?: number,
+  stageId?: number,
 ): Promise<ManageSpendingProps> => {
   try {
     const response: AxiosResponse<ManageSpendingProps> = await api.post(
-      `${prefix}/create-spending/${minorStageId}`,
+      `${prefix}/create-spending/${stageId}`,
       spendingFormValues,
     );
 
@@ -43,11 +43,11 @@ export const createSpending = async (
 export const updateSpending = async (
   spendingFormValues: SpendingFormValues,
   spendingId: number,
-  minorStageId: number,
+  stageId: number,
 ): Promise<ManageSpendingProps> => {
   try {
     const response: AxiosResponse<ManageSpendingProps> = await api.post(
-      `${prefix}/update-spending/${minorStageId}/${spendingId}`,
+      `${prefix}/update-spending/${stageId}/${spendingId}`,
       spendingFormValues,
     );
 

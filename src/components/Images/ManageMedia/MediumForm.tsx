@@ -19,7 +19,7 @@ import { addMedium, updateMedium } from '../../../utils/http/media';
 import LocationPicker from '../../UI/form/LocationPicker';
 import ExpoDateTimePicker from '../../UI/form/ExpoDateTimePicker';
 import { UserContext } from '../../../store/user-context';
-import MinorStageSelector from './MinorStageSelector';
+import StageSelector from './StageSelector';
 import PlaceToVisitSelector from './PlaceToVisitSelector';
 import { StagesContext } from '../../../store/stages-context';
 import { LatLng } from 'react-native-maps';
@@ -93,8 +93,8 @@ const MediumForm: React.FC<MediumFormProps> = ({
       isValid: true,
       errors: [],
     },
-    minorStageId: {
-      value: defaultValues?.minorStageId || undefined,
+    stageId: {
+      value: defaultValues?.stageId || undefined,
       isValid: true,
       errors: [],
     },
@@ -118,14 +118,14 @@ const MediumForm: React.FC<MediumFormProps> = ({
 
   useEffect(() => {
     if (!inputs.timestamp.value) return;
-    if (inputs.minorStageId?.value !== undefined) return;
-    const currentMinorStage = stagesCtx.findMinorStageByDate(
+    if (inputs.stageId?.value !== undefined) return;
+    const currentStage = stagesCtx.findStageByDate(
       parseDateAndTime(inputs.timestamp.value),
     );
     setInputs((prevValues) => ({
       ...prevValues,
-      minorStageId: {
-        value: currentMinorStage?.id || undefined,
+      stageId: {
+        value: currentStage?.id || undefined,
         isValid: true,
         errors: [],
       },
@@ -266,12 +266,12 @@ const MediumForm: React.FC<MediumFormProps> = ({
         <View style={styles.formContainer}>
           <View>
             <View style={styles.formRow}>
-              <MinorStageSelector
-                defaultValue={inputs.minorStageId?.value}
+              <StageSelector
+                defaultValue={inputs.stageId?.value}
                 errors={[]}
                 invalid={true}
-                onChangeMinorStage={(minorStageId) =>
-                  inputChangedHandler('minorStageId', minorStageId)
+                onChangeStage={(stageId) =>
+                  inputChangedHandler('stageId', stageId)
                 }
                 disabled={isSubmitting}
               />

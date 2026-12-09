@@ -18,11 +18,11 @@ interface ManageActivityProps {
 
 export const createActivity = async (
   activityFormValues: ActivityFormValues,
-  minorStageId?: number,
+  stageId?: number,
 ): Promise<ManageActivityProps> => {
   try {
     const response: AxiosResponse<ManageActivityProps> = await api.post(
-      `${prefix}/create-activity/${minorStageId}`,
+      `${prefix}/create-activity/${stageId}`,
       activityFormValues,
     );
 
@@ -44,11 +44,11 @@ export const createActivity = async (
 export const updateActivity = async (
   activityFormValues: ActivityFormValues,
   activityId: number,
-  minorStageId: number,
+  stageId: number,
 ): Promise<ManageActivityProps> => {
   try {
     const response: AxiosResponse<ManageActivityProps> = await api.post(
-      `${prefix}/update-activity/${minorStageId}/${activityId}`,
+      `${prefix}/update-activity/${stageId}/${activityId}`,
       activityFormValues,
     );
 

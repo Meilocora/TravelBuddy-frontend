@@ -6,10 +6,9 @@ import {
   Journey,
   Location,
   LocationType,
-  MajorStage,
   MapScopeType,
   MediumLocation,
-  MinorStage,
+  Stage,
   PlaceToVisit,
   TransportationType,
 } from '../models';
@@ -177,384 +176,109 @@ export function getMapLocationsFromJourney(
   journey: Journey,
   showPastLocations: boolean,
 ): Location[] | undefined {
-  const locations: Location[] = [];
-  const currentDate = new Date();
-
-  if (!journey || !journey.majorStages || journey.majorStages.length === 0) {
+  if (!journey || !journey.stages || journey.stages.length === 0) {
     return undefined;
   }
-  for (const majorStage of journey.majorStages) {
-    if (majorStage.transportation) {
-      locations.push({
-        id: majorStage.transportation.id,
-        belonging: majorStage.title,
-        locationType: LocationType.transportation_departure,
-        transportationType: majorStage.transportation
-          .type as TransportationType,
-        data: {
-          name: majorStage.transportation.place_of_departure,
-          latitude: majorStage.transportation.departure_latitude!,
-          longitude: majorStage.transportation.departure_longitude!,
-        },
-        done:
-          parseDateAndTime(majorStage.transportation.start_time) < currentDate,
-      });
-      locations.push({
-        id: majorStage.transportation.id,
-        belonging: majorStage.title,
-        locationType: LocationType.transportation_arrival,
-        transportationType: majorStage.transportation
-          .type as TransportationType,
-        data: {
-          name: majorStage.transportation.place_of_arrival,
-          latitude: majorStage.transportation.arrival_latitude!,
-          longitude: majorStage.transportation.arrival_longitude!,
-        },
-        done:
-          parseDateAndTime(majorStage.transportation.arrival_time) <
-          currentDate,
-      });
-    }
-    if (majorStage.minorStages) {
-      for (const minorStage of majorStage.minorStages) {
-        if (minorStage.transportation) {
-          locations.push({
-            id: minorStage.id,
-            minorStageName: minorStage.title,
-            belonging: majorStage.title,
-            locationType: LocationType.transportation_departure,
-            transportationType: minorStage.transportation
-              .type as TransportationType,
-            data: {
-              name: minorStage.transportation.place_of_departure,
-              latitude: minorStage.transportation.departure_latitude!,
-              longitude: minorStage.transportation.departure_longitude!,
-            },
-            done:
-              parseDateAndTime(minorStage.transportation.start_time) <
-              currentDate,
-          });
-          locations.push({
-            id: minorStage.id,
-            minorStageName: minorStage.title,
-            belonging: majorStage.title,
-            locationType: LocationType.transportation_arrival,
-            transportationType: minorStage.transportation
-              .type as TransportationType,
-            data: {
-              name: minorStage.transportation.place_of_arrival,
-              latitude: minorStage.transportation.arrival_latitude!,
-              longitude: minorStage.transportation.arrival_longitude!,
-            },
-            done:
-              parseDateAndTime(minorStage.transportation.arrival_time) <
-              currentDate,
-          });
-        }
-        if (
-          minorStage.accommodation.latitude &&
-          minorStage.accommodation.longitude
-        ) {
-          locations.push({
-            id: minorStage.id,
-            minorStageName: minorStage.title,
-            belonging: majorStage.title,
-            locationType: LocationType.accommodation,
-            data: {
-              name: minorStage.accommodation.place,
-              latitude: minorStage.accommodation.latitude,
-              longitude: minorStage.accommodation.longitude,
-            },
-            done: parseEndDate(minorStage.scheduled_end_time) < currentDate,
-          });
-        }
-        if (minorStage.activities) {
-          for (const activity of minorStage.activities) {
-            if (activity.latitude && activity.longitude) {
-              locations.push({
-                id: activity.id,
-                minorStageName: minorStage.title,
-                belonging: majorStage.title,
-                locationType: LocationType.activity,
-                description: activity.description || '',
-                data: {
-                  name: activity.name,
-                  latitude: activity.latitude,
-                  longitude: activity.longitude,
-                },
-                done: parseEndDate(minorStage.scheduled_end_time) < currentDate,
-              });
-            }
-          }
-        }
-        if (minorStage.placesToVisit) {
-          for (const place of minorStage.placesToVisit) {
-            locations.push({
-              id: place.id,
-              minorStageName: minorStage.title,
-              belonging: majorStage.title,
-              locationType: LocationType.placeToVisit,
-              description: place.description || '',
-              data: {
-                name: place.name,
-                latitude: place.latitude,
-                longitude: place.longitude,
-              },
-              done: place.visited || false,
-              favourite: place.favorite,
-            });
-          }
-        }
-      }
-    }
-  }
 
-  if (!showPastLocations) {
-    const filteredLocations = locations.filter(
-      (location) => location.done === false,
-    );
-    return filteredLocations || undefined;
-  }
-
-  return locations || undefined;
+  return journey.stages.flatMap(
+    (stage) => getMapLocationsFromStage(stage, showPastLocations) ?? [],
+  );
 }
 
-export function getMapLocationsFromMajorStage(
-  majorStage: MajorStage,
+/**
+ * Locations of a stage. "belonging" is the stage's country, so that the
+ * journey map can color the stages of the same country alike.
+ */
+export function getMapLocationsFromStage(
+  stage: Stage,
   showPastLocations: boolean,
 ): Location[] | undefined {
   const locations: Location[] = [];
   const currentDate = new Date();
+  const belonging = stage.country?.name ?? stage.title;
+  const stageIsOver = parseEndDate(stage.scheduled_end_time) < currentDate;
 
-  if (majorStage.transportation) {
+  for (const transportation of stage.transportations ?? []) {
     locations.push({
-      id: majorStage.transportation.id,
-      belonging: majorStage.title,
+      id: transportation.id,
+      stageName: stage.title,
+      belonging,
       locationType: LocationType.transportation_departure,
-      transportationType: majorStage.transportation.type as TransportationType,
+      transportationType: transportation.type as TransportationType,
       data: {
-        name: majorStage.transportation.place_of_departure,
-        latitude: majorStage.transportation.departure_latitude!,
-        longitude: majorStage.transportation.departure_longitude!,
+        name: transportation.place_of_departure,
+        latitude: transportation.departure_latitude!,
+        longitude: transportation.departure_longitude!,
       },
-      done:
-        parseDateAndTime(majorStage.transportation.start_time) < currentDate,
+      done: parseDateAndTime(transportation.start_time) < currentDate,
     });
     locations.push({
-      id: majorStage.transportation.id,
-      belonging: majorStage.title,
+      id: transportation.id,
+      stageName: stage.title,
+      belonging,
       locationType: LocationType.transportation_arrival,
-      transportationType: majorStage.transportation.type as TransportationType,
+      transportationType: transportation.type as TransportationType,
       data: {
-        name: majorStage.transportation.place_of_arrival,
-        latitude: majorStage.transportation.arrival_latitude!,
-        longitude: majorStage.transportation.arrival_longitude!,
+        name: transportation.place_of_arrival,
+        latitude: transportation.arrival_latitude!,
+        longitude: transportation.arrival_longitude!,
       },
-      done:
-        parseDateAndTime(majorStage.transportation.arrival_time) < currentDate,
+      done: parseDateAndTime(transportation.arrival_time) < currentDate,
     });
   }
-  if (majorStage.minorStages) {
-    for (const minorStage of majorStage.minorStages) {
-      if (minorStage.transportation) {
-        locations.push({
-          id: minorStage.id,
-          minorStageName: minorStage.title,
-          belonging: majorStage.title,
-          locationType: LocationType.transportation_departure,
-          transportationType: minorStage.transportation
-            .type as TransportationType,
-          data: {
-            name: minorStage.transportation.place_of_departure,
-            latitude: minorStage.transportation.departure_latitude!,
-            longitude: minorStage.transportation.departure_longitude!,
-          },
-          done:
-            parseDateAndTime(minorStage.transportation.start_time) <
-            currentDate,
-        });
-        locations.push({
-          id: minorStage.id,
-          minorStageName: minorStage.title,
-          belonging: majorStage.title,
-          locationType: LocationType.transportation_arrival,
-          transportationType: minorStage.transportation
-            .type as TransportationType,
-          data: {
-            name: minorStage.transportation.place_of_arrival,
-            latitude: minorStage.transportation.arrival_latitude!,
-            longitude: minorStage.transportation.arrival_longitude!,
-          },
-          done:
-            parseDateAndTime(minorStage.transportation.arrival_time) <
-            currentDate,
-        });
-      }
-      if (
-        minorStage.accommodation.latitude &&
-        minorStage.accommodation.longitude
-      ) {
-        locations.push({
-          id: minorStage.id,
-          minorStageName: minorStage.title,
-          belonging: majorStage.title,
-          locationType: LocationType.accommodation,
-          data: {
-            name: minorStage.accommodation.place,
-            latitude: minorStage.accommodation.latitude,
-            longitude: minorStage.accommodation.longitude,
-          },
-          done: parseEndDate(minorStage.scheduled_end_time) < currentDate,
-        });
-      }
-      if (minorStage.activities) {
-        for (const activity of minorStage.activities) {
-          if (activity.latitude && activity.longitude) {
-            locations.push({
-              id: activity.id,
-              minorStageName: minorStage.title,
-              belonging: majorStage.title,
-              locationType: LocationType.activity,
-              description: activity.description || '',
-              data: {
-                name: activity.name,
-                latitude: activity.latitude,
-                longitude: activity.longitude,
-              },
-              done: parseEndDate(minorStage.scheduled_end_time) < currentDate,
-            });
-          }
-        }
-      }
-      if (minorStage.placesToVisit) {
-        for (const place of minorStage.placesToVisit) {
-          locations.push({
-            id: place.id,
-            minorStageName: minorStage.title,
-            belonging: majorStage.title,
-            locationType: LocationType.placeToVisit,
-            description: place.description || '',
-            data: {
-              name: place.name,
-              latitude: place.latitude,
-              longitude: place.longitude,
-            },
-            done: place.visited || false,
-            favourite: place.favorite,
-          });
-        }
-      }
-    }
-  }
-
-  if (!showPastLocations) {
-    const filteredLocations = locations.filter(
-      (location) => location.done === false,
-    );
-    return filteredLocations || undefined;
-  }
-
-  return locations || undefined;
-}
-
-export function getMapLocationsFromMinorStage(
-  minorStage: MinorStage,
-  majorStage: MajorStage,
-  showPastLocations: boolean,
-): Location[] | undefined {
-  const locations: Location[] = [];
-  const currentDate = new Date();
-
-  if (minorStage.transportation) {
+  if (stage.accommodation?.latitude && stage.accommodation?.longitude) {
     locations.push({
-      id: minorStage.id,
-      minorStageName: minorStage.title,
-      belonging: majorStage.title,
-      locationType: LocationType.transportation_departure,
-      transportationType: minorStage.transportation.type as TransportationType,
-      data: {
-        name: minorStage.transportation.place_of_departure,
-        latitude: minorStage.transportation.departure_latitude!,
-        longitude: minorStage.transportation.departure_longitude!,
-      },
-      done:
-        parseDateAndTime(minorStage.transportation.start_time) < currentDate,
-    });
-    locations.push({
-      id: minorStage.id,
-      minorStageName: minorStage.title,
-      belonging: majorStage.title,
-      locationType: LocationType.transportation_arrival,
-      transportationType: minorStage.transportation.type as TransportationType,
-      data: {
-        name: minorStage.transportation.place_of_arrival,
-        latitude: minorStage.transportation.arrival_latitude!,
-        longitude: minorStage.transportation.arrival_longitude!,
-      },
-      done:
-        parseDateAndTime(minorStage.transportation.arrival_time) < currentDate,
-    });
-  }
-  if (minorStage.accommodation.latitude && minorStage.accommodation.longitude) {
-    locations.push({
-      id: minorStage.id,
-      minorStageName: minorStage.title,
-      belonging: minorStage.title,
+      id: stage.id,
+      stageName: stage.title,
+      belonging,
       locationType: LocationType.accommodation,
       data: {
-        name: minorStage.accommodation.place,
-        latitude: minorStage.accommodation.latitude,
-        longitude: minorStage.accommodation.longitude,
+        name: stage.accommodation.place,
+        latitude: stage.accommodation.latitude,
+        longitude: stage.accommodation.longitude,
       },
-      done: parseEndDate(minorStage.scheduled_end_time) < currentDate,
+      done: stageIsOver,
     });
   }
-  if (minorStage.activities) {
-    for (const activity of minorStage.activities) {
-      if (activity.latitude && activity.longitude) {
-        locations.push({
-          id: activity.id,
-          minorStageName: minorStage.title,
-          belonging: majorStage.title,
-          locationType: LocationType.activity,
-          description: activity.description || '',
-          data: {
-            name: activity.name,
-            latitude: activity.latitude,
-            longitude: activity.longitude,
-          },
-          done: parseEndDate(minorStage.scheduled_end_time) < currentDate,
-        });
-      }
-    }
-  }
-  if (minorStage.placesToVisit) {
-    for (const place of minorStage.placesToVisit) {
+  for (const activity of stage.activities ?? []) {
+    if (activity.latitude && activity.longitude) {
       locations.push({
-        id: place.id,
-        minorStageName: minorStage.title,
-        belonging: majorStage.title,
-        locationType: LocationType.placeToVisit,
-        description: place.description || '',
+        id: activity.id,
+        stageName: stage.title,
+        belonging,
+        locationType: LocationType.activity,
+        description: activity.description || '',
         data: {
-          name: place.name,
-          latitude: place.latitude,
-          longitude: place.longitude,
+          name: activity.name,
+          latitude: activity.latitude,
+          longitude: activity.longitude,
         },
-        done: place.visited || false,
-        favourite: place.favorite,
+        done: stageIsOver,
       });
     }
   }
-
-  if (!showPastLocations) {
-    const filteredLocations = locations.filter(
-      (location) => location.done === false,
-    );
-    return filteredLocations || undefined;
+  for (const place of stage.placesToVisit ?? []) {
+    locations.push({
+      id: place.id,
+      stageName: stage.title,
+      belonging,
+      locationType: LocationType.placeToVisit,
+      description: place.description || '',
+      data: {
+        name: place.name,
+        latitude: place.latitude,
+        longitude: place.longitude,
+      },
+      done: place.visited || false,
+      favourite: place.favorite,
+    });
   }
 
-  return locations || undefined;
+  if (!showPastLocations) {
+    return locations.filter((location) => location.done === false);
+  }
+
+  return locations;
 }
 
 export function addColor(
@@ -562,15 +286,15 @@ export function addColor(
   stageType: MapScopeType,
 ): Location[] {
   if (stageType === 'Journey') {
-    const uniqueMajorStageNames = Array.from(
+    const uniqueBelongings = Array.from(
       new Set(locations.map((location) => location.belonging)),
     );
 
-    if (uniqueMajorStageNames.length > 1) {
-      const colors = generateColorsSet(uniqueMajorStageNames.length);
+    if (uniqueBelongings.length > 1) {
+      const colors = generateColorsSet(uniqueBelongings.length);
 
       // Create a mapping of belonging to colors
-      const belongingColorMap = uniqueMajorStageNames.reduce(
+      const belongingColorMap = uniqueBelongings.reduce(
         (acc, stageName, index) => {
           acc[stageName] = colors[index];
           return acc;
@@ -590,40 +314,8 @@ export function addColor(
       });
       return locations;
     }
-  } else if (stageType === 'MajorStage') {
-    // Count occurrences of minorStageName
-    const uniqueMinorStageNames = Array.from(
-      new Set(
-        locations.map((location) =>
-          location.minorStageName ? location.minorStageName : undefined,
-        ),
-      ),
-    ).filter((name) => name !== undefined);
-    if (uniqueMinorStageNames.length > 1) {
-      const colors = generateColorsSet(uniqueMinorStageNames.length);
-
-      // Create a mapping of belonging to colors
-      const belongingColorMap = uniqueMinorStageNames.reduce(
-        (acc, stageName, index) => {
-          acc[stageName] = colors[index];
-          return acc;
-        },
-        {} as Record<string, string>,
-      );
-
-      // Assign colors to locations based on their belonging
-      locations.forEach((location) => {
-        location.color = belongingColorMap[location.minorStageName!];
-      });
-      return locations;
-    } else {
-      locations.forEach((location) => {
-        delete location.color;
-      });
-      return locations;
-    }
   } else {
-    // Make symbols black again, if only one MinorStage is being shown
+    // Make symbols black again, if only one Stage is being shown
     locations.forEach((location) => {
       delete location.color;
     });
@@ -693,7 +385,7 @@ export function getLocationMarkerBaseKey(location: Location): string {
     location.placeId ?? 'no-place-id',
     location.id ?? 'no-id',
     location.belonging ?? 'no-belonging',
-    location.minorStageName ?? 'no-minor-stage',
+    location.stageName ?? 'no-stage',
     location.transportationType ?? 'no-transport-type',
     location.data.name,
     location.data.latitude,
@@ -747,7 +439,7 @@ export function findDuplicateLocationMarkerKeys(locations: Location[]) {
         id: location.id,
         placeId: location.placeId,
         belonging: location.belonging,
-        minorStageName: location.minorStageName,
+        stageName: location.stageName,
       })),
     }));
 }

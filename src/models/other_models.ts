@@ -46,7 +46,7 @@ export interface SpendingFormValues {
 }
 
 export enum SpendingCategory {
-  // transportations of minor and major stages, accommodations and activities are not implemented as spendings
+  // transportations of stages, accommodations and activities are not implemented as spendings
   transportation = 'Transportation',
   acommodation = 'Acommodation',
   activities = 'Activities',
@@ -131,9 +131,7 @@ export type FilterKey =
 export enum FormLimits {
   journeyName = 30,
   journeyDescription = 500,
-  majorStageTitle = 30,
-  majorStageAdditionalInfos = 500,
-  minorStageTitle = 30,
+  stageTitle = 30,
   place = 50,
   placeDescription = 100,
   countryCapital = 50,

@@ -16,16 +16,14 @@ import { LatLng } from 'react-native-maps';
 import { GlobalStyles } from '../../../constants/styles';
 
 interface TransportationContentProps {
-  minorStageId?: number;
-  majorStageId?: number;
+  stageId?: number;
   transportation: Transportation;
   locType: 'transportation_arrival' | 'transportation_departure';
   addRoutePoint?: (coord: LatLng) => void;
 }
 
 const TransportationContent: React.FC<TransportationContentProps> = ({
-  minorStageId,
-  majorStageId,
+  stageId,
   transportation,
   locType,
   addRoutePoint,
@@ -36,21 +34,12 @@ const TransportationContent: React.FC<TransportationContentProps> = ({
   const stagesCtx = useContext(StagesContext);
 
   function handleGoToStage() {
-    if (minorStageId) {
-      const majorStage = stagesCtx.findMinorStagesMajorStage(minorStageId);
-      const journey = stagesCtx.findMajorStagesJourney(majorStage?.id!);
-      stagesCtx.setActiveHeaderHandler(minorStageId, 'transport');
-      navigation.navigate('MajorStageStackNavigator', {
-        screen: 'MinorStages',
-        params: {
-          journeyId: journey!.id,
-          majorStageId: majorStage!.id,
-        },
-      });
-    } else {
-      const journey = stagesCtx.findMajorStagesJourney(majorStageId!);
-      navigation.navigate('Planning', { journeyId: journey?.id! });
+    if (!stageId) {
+      return;
     }
+    const journey = stagesCtx.findStagesJourney(stageId);
+    stagesCtx.setActiveHeaderHandler(stageId, 'transport');
+    navigation.navigate('Planning', { journeyId: journey!.id });
   }
 
   const coord: LatLng =

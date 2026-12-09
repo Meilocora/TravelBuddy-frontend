@@ -39,7 +39,7 @@ import Button from '../components/UI/Button';
 import {
   formatPlaceToLocation,
   getMapLocationsFromJourney,
-  getMapLocationsFromMinorStage,
+  getMapLocationsFromStage,
   getPlaceDetails,
   getRegionForLocations,
 } from '../utils/location';
@@ -93,8 +93,7 @@ const LocationPickMap: React.FC<LocationPickMapProps> = ({
   const initialColorScheme = route.params.colorScheme || ColorScheme.primary;
 
   const customCountryIds = route.params.customCountryIds || undefined;
-  const minorStageId = route.params.minorStageId;
-  const majorStageId = route.params.majorStageId;
+  const stageId = route.params.stageId;
 
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [hasLocation, setHasLocation] = useState(route.params.hasLocation);
@@ -127,9 +126,11 @@ const LocationPickMap: React.FC<LocationPickMapProps> = ({
     }
   }
 
-  if (majorStageId) {
-    const journey = stagesCtx.findMajorStagesJourney(majorStageId)!;
-    journeysLocations = getMapLocationsFromJourney(journey, true);
+  if (stageId) {
+    const journey = stagesCtx.findStagesJourney(stageId);
+    if (journey) {
+      journeysLocations = getMapLocationsFromJourney(journey, true);
+    }
   }
 
   // Update the useEffect
@@ -140,22 +141,20 @@ const LocationPickMap: React.FC<LocationPickMapProps> = ({
         return;
       }
 
-      minorStageLocations: if (minorStageId) {
-        const majorStage = stagesCtx.findMinorStagesMajorStage(minorStageId);
-        const minorStage = stagesCtx.findMinorStage(minorStageId);
-        const regionLocs = getMapLocationsFromMinorStage(
-          minorStage!,
-          majorStage!,
-          false,
-        );
+      stageLocations: if (stageId && !initialLocation.lat) {
+        const stage = stagesCtx.findStage(stageId);
+        if (!stage) {
+          break stageLocations;
+        }
+        const regionLocs = getMapLocationsFromStage(stage, false);
         if (typeof regionLocs !== 'undefined' && regionLocs.length !== 0) {
-          const minorStagesRegion = await getRegionForLocations(regionLocs);
+          const stagesRegion = await getRegionForLocations(regionLocs);
 
-          mapRef.current?.animateToRegion(minorStagesRegion, 250); // Move Camera
+          mapRef.current?.animateToRegion(stagesRegion, 250); // Move Camera
           setIsInitialLoad(false); // Mark initial load as complete
           return;
         } else {
-          break minorStageLocations;
+          break stageLocations;
         }
       }
 
@@ -402,7 +401,7 @@ const LocationPickMap: React.FC<LocationPickMapProps> = ({
               }}
             />
           ))}
-        {!minorStageId && (selectedCoord || initialCoord) && (
+        {!stageId && (selectedCoord || initialCoord) && (
           <Marker
             title={title}
             coordinate={(selectedCoord || initialCoord)!}
@@ -411,12 +410,12 @@ const LocationPickMap: React.FC<LocationPickMapProps> = ({
         )}
         {placesToVisit &&
           placesToVisit.map((place) => {
-            // Check if this place is part of the minorStage
+            // Check if this place is part of the stage
             let isActive = false;
-            if (minorStageId) {
-              const minorStage = stagesCtx.findMinorStage(minorStageId);
-              if (minorStage && minorStage.placesToVisit) {
-                isActive = minorStage.placesToVisit.some(
+            if (stageId) {
+              const stage = stagesCtx.findStage(stageId);
+              if (stage && stage.placesToVisit) {
+                isActive = stage.placesToVisit.some(
                   (p) => p.id === place.id,
                 );
               }

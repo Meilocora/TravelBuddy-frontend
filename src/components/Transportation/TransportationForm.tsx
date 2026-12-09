@@ -5,9 +5,8 @@ import {
   ButtonMode,
   ColorScheme,
   FormLimits,
-  MajorStage,
   MapLocation,
-  MinorStage,
+  Stage,
   Transportation,
   TransportationFormValues,
   TransportationValues,
@@ -31,11 +30,10 @@ import LinkImageModal from '../UI/LinkImageModal';
 
 type InputValidationResponse = {
   transportation?: Transportation;
-  backendMajorStageId?: number;
+  backendJourneyId?: number;
   transportationFormValues?: TransportationFormValues;
   error?: string;
   status: number;
-  mode?: 'major' | 'minor';
 };
 
 interface TransportationFormProps {
@@ -44,8 +42,8 @@ interface TransportationFormProps {
   submitButtonLabel: string;
   defaultValues?: TransportationValues;
   isEditing?: boolean;
-  majorStageId: number;
-  minorStageId?: number;
+  stageId: number;
+  transportationId?: number;
 }
 
 const TransportationForm: React.FC<TransportationFormProps> = ({
@@ -54,25 +52,17 @@ const TransportationForm: React.FC<TransportationFormProps> = ({
   submitButtonLabel,
   defaultValues,
   isEditing,
-  majorStageId,
-  minorStageId,
+  stageId,
+  transportationId,
 }): ReactElement => {
-  let stage: MajorStage | MinorStage;
   let minStartDate: Date;
   let maxStartDate: Date;
   const stagesCtx = useContext(StagesContext);
-  let majorStage;
 
-  let bg = GlobalStyles.colors.amberSoft;
-  if (majorStageId !== undefined) {
-    stage = stagesCtx.findMajorStage(majorStageId)!;
-    majorStage = stage;
-  } else {
-    stage = stagesCtx.findMinorStage(minorStageId!)!;
-    majorStage = stagesCtx.findMinorStagesMajorStage(stage.id);
-    bg = GlobalStyles.colors.purpleSoft;
-  }
+  const stage: Stage = stagesCtx.findStage(stageId)!;
+  const bg = GlobalStyles.colors.purpleSoft;
 
+  // A transportation is an arrival at the stage: departure within ±1 day of the stage start
   minStartDate = parseDate(stage!.scheduled_start_time);
   minStartDate.setDate(minStartDate.getDate() - 1);
   maxStartDate = parseDate(stage!.scheduled_start_time);
@@ -283,20 +273,19 @@ const TransportationForm: React.FC<TransportationFormProps> = ({
     let response: InputValidationResponse;
     if (isEditing) {
       response = await updateTransportation(
+        stageId,
+        transportationId!,
         inputs,
-        stage!.transportation!.id,
-        majorStageId,
-        minorStageId,
       );
     } else if (!isEditing) {
-      response = await createTransportation(inputs, majorStageId, minorStageId);
+      response = await createTransportation(stageId, inputs);
     }
 
     const {
       error,
       status,
       transportation,
-      backendMajorStageId,
+      backendJourneyId,
       transportationFormValues,
     } = response!;
 
@@ -304,14 +293,12 @@ const TransportationForm: React.FC<TransportationFormProps> = ({
       onSubmit({
         transportation,
         status,
-        backendMajorStageId,
-        mode: minorStageId ? 'minor' : 'major',
+        backendJourneyId,
       });
     } else if (error) {
       onSubmit({
         error,
         status,
-        mode: minorStageId ? 'minor' : 'major',
       });
     } else if (transportationFormValues) {
       setInputs((prevValues) => ({
@@ -346,13 +333,10 @@ const TransportationForm: React.FC<TransportationFormProps> = ({
         visible={showImage}
       />
       <View style={[styles.formContainer, { backgroundColor: bg }]}>
-        {'country' in stage ? (
-          <Text style={styles.header}>
-            Destination: "{stage!.country.name || ''}"
-          </Text>
-        ) : (
-          <Text style={styles.header}>Origin: "{stage!.title}"</Text>
-        )}
+        <Text style={styles.header}>
+          Arrival at: "{stage.title}"
+          {stage.country ? ` (${stage.country.name})` : ''}
+        </Text>
         <View>
           <View style={styles.formRow}>
             <TransportTypeSelector
@@ -398,12 +382,10 @@ const TransportationForm: React.FC<TransportationFormProps> = ({
                     }
                   : undefined
               }
-              colorScheme={
-                majorStageId ? ColorScheme.accent : ColorScheme.complementary
-              }
+              colorScheme={ColorScheme.complementary}
               iconColor={!inputs.departure_latitude.isValid ? 'red' : undefined}
-              majorStageId={majorStageId}
-              countryId={majorStage?.country.id}
+              stageId={stageId}
+              countryId={stage?.country?.id}
             />
           </View>
           <View style={styles.formRow}>
@@ -433,12 +415,10 @@ const TransportationForm: React.FC<TransportationFormProps> = ({
                     }
                   : undefined
               }
-              colorScheme={
-                majorStageId ? ColorScheme.accent : ColorScheme.complementary
-              }
+              colorScheme={ColorScheme.complementary}
               iconColor={!inputs.arrival_latitude.isValid ? 'red' : undefined}
-              majorStageId={majorStageId}
-              countryId={majorStage?.country.id}
+              stageId={stageId}
+              countryId={stage?.country?.id}
             />
           </View>
           <View style={styles.formRow}>

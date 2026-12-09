@@ -1,5 +1,4 @@
-import { parse } from 'dotenv';
-import { Journey, MajorStage, MinorStage, StagesPositionDict } from '../models';
+import { Journey, Stage, StagesPositionDict } from '../models';
 import { diffInCalendarDays, parseDate, toUtcTimestamp } from './formatting';
 
 export function validateIsOver(date: string): boolean {
@@ -31,20 +30,23 @@ export interface CheckLog {
 
 export function validateJourney(journey: Journey): CheckLog[] {
   const checks: CheckLog[] = [];
+  const stages = journey.stages ?? [];
 
-  // Check if all countries in the journey are represented in major stages
+  // Check if all countries in the journey are represented in stages
   const journeyCountries = journey.countries.map((country) => country.name);
-  const majorStagesCountries = new Set(
-    journey.majorStages?.map((majorStage) => majorStage.country.name) || [],
+  const stagesCountries = new Set(
+    stages
+      .map((stage) => stage.country?.name)
+      .filter((name): name is string => !!name),
   );
   const missingCountries = journeyCountries.filter(
-    (country) => !majorStagesCountries.has(country),
+    (country) => !stagesCountries.has(country),
   );
 
   if (missingCountries.length > 0) {
     checks.push({
-      subtitle: 'Missing countries in major stages',
-      description: `The following countries are not represented in any major stage: ${missingCountries.join(
+      subtitle: 'Missing countries in stages',
+      description: `The following countries are not represented in any stage: ${missingCountries.join(
         ', ',
       )}.`,
     });
@@ -65,165 +67,93 @@ export function validateJourney(journey: Journey): CheckLog[] {
     });
   }
 
-  // Check if journey even has majorStages
-  if (!journey.majorStages || journey.majorStages.length === 0) {
+  // Check if journey even has stages
+  if (stages.length === 0) {
     checks.push({
-      subtitle: 'No major stages',
-      description: 'You have not added any major stages to your journey.',
+      subtitle: 'No stages',
+      description: 'You have not added any stages to your journey.',
     });
-  } else {
-    // Check if the journey is covered by major stages
-    const coverageChecks = validateCoversSuperiorStage(
-      journey,
-      journey.majorStages,
-    );
-    if (coverageChecks.length > 0) {
-      checks.push(...coverageChecks);
+    return checks;
+  }
+
+  // Check if the journey is covered by stages
+  checks.push(...validateCoversJourney(journey, stages));
+
+  // Check if stages are planned correctly without gaps
+  checks.push(...validateStagesDates(stages));
+
+  for (const stage of stages) {
+    // Check if the budget of the stage is exceeded
+    if (
+      stage.costs.budget < stage.costs.spent_money &&
+      stage.costs.spent_money !== 0
+    ) {
+      checks.push({
+        subtitle: 'Stage budget exceeded',
+        description: `Stage "${
+          stage.title
+        }" has exceeded its budget of ${stage.costs.budget} by ${
+          stage.costs.spent_money - stage.costs.budget
+        }.`,
+      });
     }
 
-    // Check if majorStages are planned correctly without gaps
-    const planningGaps = validateStagesDates(journey.majorStages);
-    if (planningGaps.length > 0) {
-      checks.push(...planningGaps);
+    // Check if the stage has a transportation
+    if (!stage.transportations || stage.transportations.length === 0) {
+      checks.push({
+        subtitle: 'No transportation',
+        description: `Stage "${stage.title}" has no transportation.`,
+      });
     }
 
-    for (const majorStage of journey.majorStages) {
-      // Check if the budget of the majorStage is exceeded
-      if (
-        majorStage.costs.budget < majorStage.costs.spent_money &&
-        majorStage.costs.spent_money !== 0
-      ) {
-        checks.push({
-          subtitle: 'Major stage budget exceeded',
-          description: `Major stage "${
-            majorStage.title
-          }" has exceeded its budget of ${majorStage.costs.budget} by ${
-            majorStage.costs.spent_money - majorStage.costs.budget
-          }.`,
-        });
-      }
-      // Check if the majorStage has a transportation
-      if (!majorStage.transportation) {
-        checks.push({
-          subtitle: 'Missing transportation',
-          description: `Major stage "${majorStage.title}" has no transportation.`,
-        });
-      }
-      // Check if the majorStage has minorStages
-      if (!majorStage.minorStages || majorStage.minorStages.length === 0) {
-        checks.push({
-          subtitle: 'No minor stages',
-          description: `Major stage "${majorStage.title}" has no minor stages.`,
-        });
-      } else {
-        // Check if the major stage is covered by minor stages
-        const coverageChecks = validateCoversSuperiorStage(
-          majorStage,
-          majorStage.minorStages,
-        );
-        if (coverageChecks.length > 0) {
-          checks.push(...coverageChecks);
-        }
-
-        // Check if minorStages are planned correctly without gaps
-        const planningGaps = validateStagesDates(majorStage.minorStages);
-        if (planningGaps.length > 0) {
-          checks.push(...planningGaps);
-        }
-
-        for (const minorStage of majorStage.minorStages) {
-          // Check if the budget of the minorStage is exceeded
-          if (
-            minorStage.costs.budget <= minorStage.costs.spent_money &&
-            minorStage.costs.spent_money !== 0
-          ) {
-            checks.push({
-              subtitle: 'Minor stage budget exceeded',
-              description: `Minor stage "${
-                minorStage.title
-              }" has exceeded its budget of ${minorStage.costs.budget} by ${
-                minorStage.costs.spent_money - minorStage.costs.budget
-              }.`,
-            });
-          }
-          // Check if the minorStage has a transportation
-          if (!minorStage.transportation) {
-            checks.push({
-              subtitle: 'Missing transportation',
-              description: `Minor stage "${minorStage.title}" has no transportation.`,
-            });
-          }
-          // Check if the minorStage has an accommodation
-          if (
-            !minorStage.accommodation.place &&
-            !minorStage.accommodation.link &&
-            !minorStage.accommodation.costs
-          ) {
-            checks.push({
-              subtitle: 'Missing accommodation',
-              description: `Minor stage "${minorStage.title}" has no accommodation.`,
-            });
-          }
-        }
-      }
+    // Check if the stage has an accommodation
+    if (
+      !stage.accommodation?.place &&
+      !stage.accommodation?.link &&
+      !stage.accommodation?.costs
+    ) {
+      checks.push({
+        subtitle: 'No accommodation',
+        description: `Stage "${stage.title}" has no accommodation.`,
+      });
     }
   }
+
   return checks;
 }
 
-function validateCoversSuperiorStage(
-  superiorStage: Journey | MajorStage,
-  inferiorStages: MajorStage[] | MinorStage[],
-): CheckLog[] {
-  let checks: CheckLog[] = [];
-
-  const superiorStageType =
-    'country' in superiorStage ? 'Major Stage' : 'Journey';
-  const inferiorStageType =
-    superiorStageType === 'Major Stage' ? 'Minor Stage' : 'Major Stage';
-
-  let superiorTitle: string;
-  if (superiorStageType === 'Major Stage') {
-    superiorTitle = (superiorStage as MajorStage).title;
-  } else {
-    superiorTitle = (superiorStage as Journey).name!;
-  }
+function validateCoversJourney(journey: Journey, stages: Stage[]): CheckLog[] {
+  const checks: CheckLog[] = [];
+  const firstStage = stages[0];
+  const lastStage = stages[stages.length - 1];
 
   const coversStart =
     diffInCalendarDays(
-      superiorStage.scheduled_start_time,
-      inferiorStages[0].scheduled_start_time,
+      journey.scheduled_start_time,
+      firstStage.scheduled_start_time,
     ) === 0;
   if (!coversStart) {
     checks.push({
-      subtitle: `${superiorStageType}'s start date not covered`,
-      description: `${superiorStageType} "${superiorTitle}" starts on ${superiorStage.scheduled_start_time} but ${inferiorStageType} "${inferiorStages[0].title}" starts on ${inferiorStages[0].scheduled_start_time}.`,
+      subtitle: "Journey's start date not covered",
+      description: `Journey "${journey.name}" starts on ${journey.scheduled_start_time} but stage "${firstStage.title}" starts on ${firstStage.scheduled_start_time}.`,
     });
   }
   const coversEnd =
     diffInCalendarDays(
-      superiorStage.scheduled_end_time,
-      inferiorStages[inferiorStages.length - 1].scheduled_end_time,
+      journey.scheduled_end_time,
+      lastStage.scheduled_end_time,
     ) === 0;
   if (!coversEnd) {
     checks.push({
-      subtitle: `${superiorStageType}'s end date not covered`,
-      description: `${superiorStageType} "${superiorTitle}" ends on ${
-        superiorStage.scheduled_end_time
-      } but ${inferiorStageType} "${
-        inferiorStages[inferiorStages.length - 1].title
-      }" ends on ${
-        inferiorStages[inferiorStages.length - 1].scheduled_end_time
-      }.`,
+      subtitle: "Journey's end date not covered",
+      description: `Journey "${journey.name}" ends on ${journey.scheduled_end_time} but stage "${lastStage.title}" ends on ${lastStage.scheduled_end_time}.`,
     });
   }
   return checks;
 }
 
-function validateStagesDates(stages: MajorStage[] | MinorStage[]) {
+function validateStagesDates(stages: Stage[]) {
   const checks: CheckLog[] = [];
-
-  const stageType = 'country' in stages[0] ? 'Major Stage' : 'Minor Stage';
 
   for (let i = 0; i < stages.length - 1; i++) {
     const currentEnd = stages[i].scheduled_end_time;
@@ -231,7 +161,7 @@ function validateStagesDates(stages: MajorStage[] | MinorStage[]) {
     // The next stage has to start exactly one calendar day after the current one ends
     if (diffInCalendarDays(currentEnd, nextStart) !== 1) {
       checks.push({
-        subtitle: `Gap between ${stageType}s`,
+        subtitle: 'Gap between Stages',
         description: `There is a gap between "${
           stages[i].title
         }" (${currentEnd}) and "${stages[i + 1].title}" (${nextStart}).`,

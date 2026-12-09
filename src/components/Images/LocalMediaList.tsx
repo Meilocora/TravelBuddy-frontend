@@ -20,8 +20,8 @@ interface LocalMediaListProps {
   visible: boolean;
   handleClose: () => void;
   countryId?: number;
-  minorStageId?: number;
-  minorStageIds?: number[];
+  stageId?: number;
+  stageIds?: number[];
   placeId?: number;
 }
 
@@ -29,8 +29,8 @@ const LocalMediaList: React.FC<LocalMediaListProps> = ({
   visible,
   handleClose,
   countryId,
-  minorStageId,
-  minorStageIds,
+  stageId,
+  stageIds,
   placeId,
 }): ReactElement => {
   const mediumCtx = useContext(MediumContext);
@@ -45,11 +45,11 @@ const LocalMediaList: React.FC<LocalMediaListProps> = ({
     media = mediumCtx.media.filter(
       (m) => m.placeToVisitId && placeIds.includes(m.placeToVisitId),
     );
-  } else if (minorStageId) {
-    media = mediumCtx.media.filter((m) => m.minorStageId === minorStageId);
-  } else if (minorStageIds) {
+  } else if (stageId) {
+    media = mediumCtx.media.filter((m) => m.stageId === stageId);
+  } else if (stageIds) {
     media = mediumCtx.media.filter(
-      (m) => m.minorStageId && minorStageIds.includes(m.minorStageId),
+      (m) => m.stageId && stageIds.includes(m.stageId),
     );
   } else if (placeId) {
     media = mediumCtx.media.filter((m) => m.placeToVisitId === placeId);

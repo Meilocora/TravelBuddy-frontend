@@ -10,7 +10,7 @@ interface MediumContextType {
   deleteMedium: (mediumId: number) => void;
   deleteMedia: (mediumIds: number[]) => void;
   hasMedia: (
-    mode: 'MinorStage' | 'MinorStages' | 'PlaceToVisit' | 'CustomCountry',
+    mode: 'Stage' | 'Stages' | 'PlaceToVisit' | 'CustomCountry',
     singleId?: number,
     idArray?: number[],
   ) => boolean;
@@ -61,7 +61,7 @@ export default function MediumContextProvider({
   }
 
   function hasMedia(
-    mode: 'MinorStage' | 'MinorStages' | 'PlaceToVisit' | 'CustomCountry',
+    mode: 'Stage' | 'Stages' | 'PlaceToVisit' | 'CustomCountry',
     singleId?: number,
     idArray?: number[],
   ) {
@@ -72,13 +72,13 @@ export default function MediumContextProvider({
         if (medium.placeToVisitId && idArray.includes(medium.placeToVisitId))
           return true;
       }
-    } else if (mode === 'MinorStage') {
+    } else if (mode === 'Stage') {
       for (const medium of media) {
-        if (medium.minorStageId === singleId) return true;
+        if (medium.stageId === singleId) return true;
       }
-    } else if (mode === 'MinorStages' && idArray) {
+    } else if (mode === 'Stages' && idArray) {
       for (const medium of media) {
-        if (medium.minorStageId && idArray.includes(medium.minorStageId))
+        if (medium.stageId && idArray.includes(medium.stageId))
           return true;
       }
     } else if (mode === 'PlaceToVisit') {

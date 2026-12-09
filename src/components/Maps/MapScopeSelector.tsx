@@ -1,4 +1,4 @@
-import React, { ReactElement, useContext, useEffect, useState } from 'react';
+import React, { ReactElement, useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -12,18 +12,11 @@ import OutsidePressHandler from 'react-native-outside-press';
 
 import ListItem from '../UI/search/ListItem';
 import Button from '../UI/Button';
-import {
-  ButtonMode,
-  ColorScheme,
-  Journey,
-  MajorStage,
-  MapType,
-} from '../../models';
+import { ButtonMode, ColorScheme, Journey, MapType } from '../../models';
 import { GlobalStyles } from '../../constants/styles';
-import { StagesContext } from '../../store/stages-context';
 
 export interface StageData {
-  stageType: 'Journey' | 'MajorStage' | 'MinorStage';
+  stageType: 'Journey' | 'Stage';
   id: number;
   name: string;
 }
@@ -41,16 +34,7 @@ const MapScopeSelector: React.FC<MapScopeSelectorProps> = ({
   value,
   mapType,
 }): ReactElement => {
-  const [openSelection, setOpenSelection] = useState({
-    majorStages: false,
-    minorStages: false,
-  });
-  const [mapScopeList, setMapScopeList] = useState<StageData[]>([]);
-
-  const stagesCtx = useContext(StagesContext);
-
-  let majorStagesData: StageData[] = [];
-  let minorStagesData: StageData[] = [];
+  const [openSelection, setOpenSelection] = useState(false);
 
   let subtitle: StyleProp<TextStyle> = {
     fontSize: 14,
@@ -63,105 +47,43 @@ const MapScopeSelector: React.FC<MapScopeSelectorProps> = ({
     subtitle.color = GlobalStyles.colors.graySoft;
   }
 
-  useEffect(() => {
-    function updateMapScopeList() {
-      if (journey?.majorStages) {
-        for (const majorStage of journey.majorStages) {
-          majorStagesData.push({
-            stageType: 'MajorStage',
-            id: majorStage.id,
-            name: majorStage.title,
-          });
-        }
-      } else {
-        return;
-      }
-      if (value.stageType !== 'Journey') {
-        let majorStage: MajorStage;
-        if (value.stageType === 'MajorStage') {
-          majorStage = stagesCtx.findMajorStage(value.id)!;
-        } else if (value.stageType === 'MinorStage') {
-          majorStage = stagesCtx.findMinorStagesMajorStage(value.id)!;
-        }
-        if (majorStage!.minorStages) {
-          for (const minorStage of majorStage!.minorStages) {
-            minorStagesData.push({
-              stageType: 'MinorStage',
-              id: minorStage.id,
-              name: minorStage.title,
-            });
-          }
-        }
-      }
-      setMapScopeList([value, ...majorStagesData, ...minorStagesData]);
-    }
+  const selectedStageName =
+    value.stageType === 'Stage' ? value.name : 'All stages';
 
-    updateMapScopeList();
-  }, [journey, value]);
+  // Stages of the journey in their order, without the shown one
+  const selectableStages: StageData[] = (journey?.stages ?? [])
+    .filter((stage) => !(value.stageType === 'Stage' && stage.id === value.id))
+    .map((stage) => ({
+      stageType: 'Stage',
+      id: stage.id,
+      name: `${stage.position}. ${stage.title}`,
+    }));
 
-  let selectedJourneyName: string;
-  let selectedMajorStageName: string;
-  let selectedMinorStageName: string;
-
-  if (value.stageType === 'Journey') {
-    selectedJourneyName = value.name;
-  } else if (value.stageType === 'MajorStage') {
-    selectedJourneyName = stagesCtx.findMajorStagesJourney(value.id)!.name;
-    selectedMajorStageName = value.name;
-  } else if (value.stageType === 'MinorStage') {
-    const selectedMajorStage = stagesCtx.findMinorStagesMajorStage(value.id)!;
-    selectedJourneyName = stagesCtx.findMajorStagesJourney(
-      selectedMajorStage.id
-    )!.name;
-    selectedMajorStageName = selectedMajorStage.title;
-    selectedMinorStageName = stagesCtx.findMinorStage(value.id)!.title;
+  function handleOpenModal() {
+    setOpenSelection(selectableStages.length > 0);
   }
 
-  const selectableMajorStages = [
-    ...mapScopeList.filter(
-      (item) => item.stageType === 'MajorStage' && item.name !== value.name
-    ),
-  ];
-  const selectableMinorStages = [
-    ...mapScopeList.filter(
-      (item) => item.stageType === 'MinorStage' && item.name !== value.name
-    ),
-  ];
-
-  function handleOpenModal(mode: 'majorStages' | 'minorStages') {
-    setOpenSelection({
-      majorStages: mode === 'majorStages',
-      minorStages:
-        selectableMinorStages.length > 0 ? mode === 'minorStages' : false,
+  function handlePressListElement(item: StageData) {
+    setOpenSelection(false);
+    const stage = journey.stages?.find((stage) => stage.id === item.id);
+    onChangeMapScope({
+      stageType: 'Stage',
+      id: item.id,
+      name: stage?.title ?? item.name,
     });
   }
 
-  function handlePressListElement(name: string) {
-    const selectedItem = mapScopeList.find((item) => item.name === name);
-    setOpenSelection({ majorStages: false, minorStages: false });
-    onChangeMapScope(selectedItem!);
-  }
-
-  function handlePressClear(type: 'MajorStage' | 'MinorStage') {
-    if (type === 'MajorStage') {
-      onChangeMapScope({
-        id: journey.id,
-        name: journey.name,
-        stageType: 'Journey',
-      });
-    } else {
-      const majorStage = stagesCtx.findMinorStagesMajorStage(value.id)!;
-      onChangeMapScope({
-        id: majorStage.id,
-        name: majorStage?.title,
-        stageType: 'MajorStage',
-      });
-    }
-    setOpenSelection({ majorStages: false, minorStages: false });
+  function handlePressClear() {
+    onChangeMapScope({
+      id: journey.id,
+      name: journey.name,
+      stageType: 'Journey',
+    });
+    setOpenSelection(false);
   }
 
   function handlePressOutside() {
-    setOpenSelection({ majorStages: false, minorStages: false });
+    setOpenSelection(false);
   }
 
   return (
@@ -173,31 +95,31 @@ const MapScopeSelector: React.FC<MapScopeSelectorProps> = ({
               <Text style={subtitle}>Journey</Text>
               <Pressable onPress={() => {}} style={styles.headerContainer}>
                 <Text style={styles.header} numberOfLines={1}>
-                  {selectedJourneyName!}
+                  {journey.name}
                 </Text>
               </Pressable>
             </View>
             <View style={styles.element}>
-              <Text style={subtitle}>Major Stage</Text>
+              <Text style={subtitle}>Stage</Text>
               <Pressable
-                onPress={() => handleOpenModal('majorStages')}
+                onPress={handleOpenModal}
                 style={[
                   styles.headerContainer,
-                  openSelection.majorStages && styles.activeHeader,
+                  openSelection && styles.activeHeader,
                 ]}
               >
                 <Text style={styles.header} numberOfLines={1}>
-                  {selectedMajorStageName!}
+                  {selectedStageName}
                 </Text>
               </Pressable>
-              {openSelection.majorStages && (
+              {openSelection && (
                 <OutsidePressHandler onOutsidePress={handlePressOutside}>
                   <View style={styles.listContainer}>
                     <ScrollView style={styles.list}>
-                      {selectableMajorStages.map((item: StageData) => (
+                      {selectableStages.map((item: StageData) => (
                         <ListItem
                           key={item.id}
-                          onPress={handlePressListElement.bind(item.name)}
+                          onPress={() => handlePressListElement(item)}
                           textStyles={styles.listItemText}
                           containerStyles={styles.listItemContainer}
                         >
@@ -205,65 +127,21 @@ const MapScopeSelector: React.FC<MapScopeSelectorProps> = ({
                         </ListItem>
                       ))}
                     </ScrollView>
-                    <Button
-                      colorScheme={ColorScheme.neutral}
-                      mode={ButtonMode.flat}
-                      onPress={() => handlePressClear('MajorStage')}
-                      style={styles.button}
-                      textStyle={styles.buttonText}
-                    >
-                      Clear
-                    </Button>
+                    {value.stageType === 'Stage' && (
+                      <Button
+                        colorScheme={ColorScheme.neutral}
+                        mode={ButtonMode.flat}
+                        onPress={handlePressClear}
+                        style={styles.button}
+                        textStyle={styles.buttonText}
+                      >
+                        Clear
+                      </Button>
+                    )}
                   </View>
                 </OutsidePressHandler>
               )}
             </View>
-
-            {(value.stageType === 'MinorStage' ||
-              value.stageType === 'MajorStage') && (
-              <View style={styles.element}>
-                <Text style={subtitle}>Minor Stage</Text>
-                <Pressable
-                  onPress={() => handleOpenModal('minorStages')}
-                  style={[
-                    styles.headerContainer,
-                    openSelection.minorStages && styles.activeHeader,
-                  ]}
-                >
-                  <Text style={styles.header} numberOfLines={1}>
-                    {selectedMinorStageName!}
-                  </Text>
-                </Pressable>
-                {openSelection.minorStages &&
-                  selectableMinorStages.length > 0 && (
-                    <OutsidePressHandler onOutsidePress={handlePressOutside}>
-                      <View style={styles.listContainer}>
-                        <ScrollView style={styles.list}>
-                          {selectableMinorStages.map((item: StageData) => (
-                            <ListItem
-                              key={item.id}
-                              onPress={handlePressListElement.bind(item.name)}
-                              textStyles={styles.listItemText}
-                              containerStyles={styles.listItemContainer}
-                            >
-                              {item.name}
-                            </ListItem>
-                          ))}
-                        </ScrollView>
-                        <Button
-                          colorScheme={ColorScheme.neutral}
-                          mode={ButtonMode.flat}
-                          onPress={() => handlePressClear('MinorStage')}
-                          style={styles.button}
-                          textStyle={styles.buttonText}
-                        >
-                          Clear
-                        </Button>
-                      </View>
-                    </OutsidePressHandler>
-                  )}
-              </View>
-            )}
           </View>
         </View>
       </View>

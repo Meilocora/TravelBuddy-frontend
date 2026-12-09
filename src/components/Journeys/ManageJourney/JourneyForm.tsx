@@ -232,7 +232,7 @@ const JourneyForm: React.FC<JourneyFormProps> = ({
       {deletedCountries.length > 0 && (
         <Modal
           title='Are you sure?'
-          content={`Major Stages and Minor Stages, that are connected to the following countries will be deleted: ${deletedCountries.join(
+          content={`All stages in the following countries will be deleted: ${deletedCountries.join(
             ', ',
           )}`}
           onConfirm={validateInputs.bind(this, true)}

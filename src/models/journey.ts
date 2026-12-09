@@ -1,5 +1,5 @@
 import { CustomCountry } from './custom_country';
-import { MajorStage } from './major_stage';
+import { Stage } from './stage';
 import { Costs, Validable } from './other_models';
 
 export interface Journey {
@@ -9,7 +9,7 @@ export interface Journey {
   scheduled_start_time: string;
   scheduled_end_time: string;
   duration_days: number;
-  majorStages?: MajorStage[];
+  stages?: Stage[];
   costs: Costs;
   countries: CustomCountry[];
   currentJourney?: boolean;

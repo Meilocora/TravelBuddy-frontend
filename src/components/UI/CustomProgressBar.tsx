@@ -12,10 +12,12 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { GlobalStyles } from '../../constants/styles';
 import { DateProgress, getDateProgress } from '../../utils';
+import { ColorScheme } from '../../models';
 
 interface CustomProgressBarProps {
   startDate: string | null | undefined;
   endDate: string | null | undefined;
+  colorScheme: ColorScheme;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -42,6 +44,7 @@ function getLabels(info: DateProgress): { left: string; right: string } {
 const CustomProgressBar: React.FC<CustomProgressBarProps> = ({
   startDate,
   endDate,
+  colorScheme,
   style,
 }): ReactElement | null => {
   const info = useMemo(
@@ -78,9 +81,15 @@ const CustomProgressBar: React.FC<CustomProgressBarProps> = ({
     extrapolate: 'clamp',
   });
 
-  const accentColor = isCompleted
-    ? GlobalStyles.colors.grayMedium
-    : GlobalStyles.colors.greenAccent;
+  let accentColor = GlobalStyles.colors.greenAccent;
+
+  if (colorScheme === ColorScheme.accent) {
+    accentColor = GlobalStyles.colors.amberAccent;
+  } else if (colorScheme === ColorScheme.complementary) {
+    accentColor = GlobalStyles.colors.purpleAccent;
+  } else if (isCompleted) {
+    accentColor = GlobalStyles.colors.grayMedium;
+  }
 
   return (
     <View

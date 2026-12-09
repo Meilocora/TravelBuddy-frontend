@@ -31,12 +31,12 @@ export const fetchPlaces = async (): Promise<FetchPlacesProps> => {
 };
 
 export const fetchavailablePlacesByCountry = async (
-  minorStageId: number,
+  stageId: number,
   countryName: string,
 ): Promise<FetchPlacesProps> => {
   try {
     const response: AxiosResponse<FetchPlacesProps> = await api.get(
-      `${prefix}/get-available-places-by-country/${minorStageId}/${countryName}`,
+      `${prefix}/get-available-places-by-country/${stageId}/${countryName}`,
     );
 
     return {
@@ -147,38 +147,38 @@ export const toggleVisitedPlace = async (
   }
 };
 
-export const addMinorStageToPlace = async (
+export const addStageToPlace = async (
   placeId: number,
-  minorStageId: number,
+  stageId: number,
 ): Promise<ManagePlaceProps> => {
   try {
     const response: AxiosResponse<ManagePlaceProps> = await api.post(
-      `${prefix}/add-minor-stage-to-place/${placeId}/${minorStageId}`,
+      `${prefix}/add-stage-to-place/${placeId}/${stageId}`,
     );
 
     return { status: response.status };
   } catch (error) {
     return handleBackendRequestError<ManagePlaceProps>(
       error,
-      'Could not change add minor stage to place! Backend request failed.',
+      'Could not change add stage to place! Backend request failed.',
     );
   }
 };
 
-export const removeMinorStageFromPlace = async (
+export const removeStageFromPlace = async (
   placeId: number,
-  minorStageId: number,
+  stageId: number,
 ): Promise<ManagePlaceProps> => {
   try {
     const response: AxiosResponse<ManagePlaceProps> = await api.post(
-      `${prefix}/remove-minor-stage-from-place/${placeId}/${minorStageId}`,
+      `${prefix}/remove-stage-from-place/${placeId}/${stageId}`,
     );
 
     return { status: response.status };
   } catch (error) {
     return handleBackendRequestError<ManagePlaceProps>(
       error,
-      'Could not remove minor stage from place! Backend request failed.',
+      'Could not remove stage from place! Backend request failed.',
     );
   }
 };

@@ -1,8 +1,7 @@
 import { NavigatorScreenParams, RouteProp } from '@react-navigation/native';
 import { Location, MapLocation, MediumLocation } from './map';
 import { ColorScheme } from './ui';
-import { MajorStage } from './major_stage';
-import { MinorStage } from './minor_stage';
+import { Stage } from './stage';
 
 export type BottomTabsParamList = {
   AllJourneys: undefined | { popupText?: string };
@@ -11,30 +10,19 @@ export type BottomTabsParamList = {
   Gallery: { popupText?: string; refresh?: boolean } | undefined;
 };
 
-export type MajorStageStackParamList = {
-  ManageMajorStage: { majorStageId?: number; journeyId: number };
-  ManageMinorStage: {
-    journeyId: number;
-    majorStageId: number;
-    minorStageId?: number;
-  };
+export type StageStackParamList = {
+  ManageStage: { journeyId: number; stageId?: number };
   ManageTransportation: {
-    journeyId?: number;
-    majorStageId?: number;
-    minorStageId?: number;
+    journeyId: number;
+    stageId: number;
     transportationId?: number;
   };
-  MinorStages: {
-    journeyId: number;
-    majorStageId: number;
-    popupText?: string;
-  };
   ManageActivity: {
-    minorStageId: number;
+    stageId: number;
     activityId?: number;
   };
   ManageSpending: {
-    minorStageId: number;
+    stageId: number;
     spendingId?: number;
   };
 };
@@ -42,8 +30,8 @@ export type MajorStageStackParamList = {
 export type JourneyBottomTabsParamsList = {
   Planning: { journeyId: number; popupText?: string };
   Overview: undefined;
-  Map: { majorStage?: MajorStage; minorStage?: MinorStage };
-  MajorStageStackNavigator: NavigatorScreenParams<MajorStageStackParamList>;
+  Map: { stage?: Stage };
+  StageStackNavigator: NavigatorScreenParams<StageStackParamList>;
 };
 
 export type StackParamList = {
@@ -57,7 +45,7 @@ export type StackParamList = {
   ManagePlaceToVisit: {
     placeId: number | null;
     countryId: number | null;
-    majorStageId?: number;
+    stageId?: number;
     lat?: number;
     lng?: number;
   };
@@ -72,8 +60,7 @@ export type StackParamList = {
     customCountryIds?: number[];
     onPressMarker?: (location: MapLocation) => void;
     onAddLocation?: (location: Location) => void;
-    minorStageId?: number;
-    majorStageId?: number;
+    stageId?: number;
     noMapTouch?: boolean;
   };
   ShowMap: {

@@ -1,7 +1,7 @@
 import { ReactElement, useContext, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import MinorStageSelector from './ManageMedia/MinorStageSelector';
+import StageSelector from './ManageMedia/StageSelector';
 import PlaceToVisitSelector from './ManageMedia/PlaceToVisitSelector';
 import Input from '../UI/form/Input';
 import Button from '../UI/Button';
@@ -13,8 +13,8 @@ import { CustomCountryContext } from '../../store/custom-country-context';
 import IconButton from '../UI/IconButton';
 
 interface MediaListFiltersProps {
-  filterMinorStage: number | undefined;
-  setFilterMinorStage: (minorStageId: number | undefined) => void;
+  filterStage: number | undefined;
+  setFilterStage: (stageId: number | undefined) => void;
   filterPlace: number | undefined;
   setFilterPlace: (placeId: number | undefined) => void;
   onClose: () => void;
@@ -23,8 +23,8 @@ interface MediaListFiltersProps {
 }
 
 const MediaListFilters: React.FC<MediaListFiltersProps> = ({
-  filterMinorStage,
-  setFilterMinorStage,
+  filterStage,
+  setFilterStage,
   filterPlace,
   setFilterPlace,
   onClose,
@@ -71,11 +71,11 @@ const MediaListFilters: React.FC<MediaListFiltersProps> = ({
       )}
       <View style={styles.container}>
         <View style={styles.row}>
-          <MinorStageSelector
-            defaultValue={filterMinorStage}
+          <StageSelector
+            defaultValue={filterStage}
             errors={[]}
             invalid={false}
-            onChangeMinorStage={setFilterMinorStage}
+            onChangeStage={setFilterStage}
           />
 
           <PlaceToVisitSelector

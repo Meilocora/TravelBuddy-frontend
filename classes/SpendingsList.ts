@@ -45,34 +45,21 @@ export class SpendingsList {
 
   fillSpendingsList(journeys: Journey[]) {
     for (const journey of journeys) {
-      if (journey.majorStages) {
-        for (const majorStage of journey.majorStages) {
-          majorStage.transportation &&
-            this.addAmount(
-              SpendingCategory.transportation,
-              majorStage.transportation.transportation_costs
-            );
-          if (majorStage.minorStages) {
-            for (const minorStage of majorStage.minorStages) {
-              minorStage.transportation &&
-                this.addAmount(
-                  SpendingCategory.transportation,
-                  minorStage.transportation.transportation_costs
-                );
-              this.addAmount(
-                SpendingCategory.acommodation,
-                minorStage.accommodation.costs
-              );
-              if (minorStage.costs.spendings) {
-                for (const spending of minorStage.costs.spendings) {
-                  this.addAmount(
-                    spending.category as SpendingCategory,
-                    spending.amount
-                  );
-                }
-              }
-            }
-          }
+      for (const stage of journey.stages ?? []) {
+        for (const transportation of stage.transportations ?? []) {
+          this.addAmount(
+            SpendingCategory.transportation,
+            transportation.transportation_costs
+          );
+        }
+        if (stage.accommodation) {
+          this.addAmount(
+            SpendingCategory.acommodation,
+            stage.accommodation.costs
+          );
+        }
+        for (const spending of stage.costs.spendings ?? []) {
+          this.addAmount(spending.category as SpendingCategory, spending.amount);
         }
       }
     }

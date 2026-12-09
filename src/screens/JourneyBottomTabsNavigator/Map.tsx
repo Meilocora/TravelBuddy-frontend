@@ -45,8 +45,7 @@ import {
   findDuplicateLocationMarkerKeys,
   formatMediumToLocation,
   getMapLocationsFromJourney,
-  getMapLocationsFromMajorStage,
-  getMapLocationsFromMinorStage,
+  getMapLocationsFromStage,
   getRegionForLocations,
   getRemainingCountriesPlacesLocations,
   getUniqueLocationMarkerEntries,
@@ -129,35 +128,17 @@ const Map: React.FC<MapProps> = ({ navigation, route }): ReactElement => {
 
   const stagesNavigation = useNavigation<NavigationProp<StackParamList>>();
 
-  const minorStage = route.params?.minorStage;
-  const majorStage = route.params?.majorStage;
+  const stage = route.params?.stage;
 
-  // get all media that are connected to the shown stage
-  let minorStageIds: number[] = [];
-  if (minorStage) {
-    minorStageIds.push(minorStage.id);
-  } else if (majorStage) {
-    if (majorStage.minorStages) {
-      for (const minorStage of majorStage.minorStages) {
-        minorStageIds.push(minorStage.id);
-      }
-    }
-  } else {
-    if (journey?.majorStages) {
-      for (const majorStage of journey.majorStages) {
-        if (majorStage.minorStages) {
-          for (const minorStage of majorStage.minorStages) {
-            minorStageIds.push(minorStage.id);
-          }
-        }
-      }
-    }
-  }
+  // get all media that are connected to the shown stage(s)
+  const stageIds: number[] = stage
+    ? [stage.id]
+    : (journey?.stages ?? []).map((journeyStage) => journeyStage.id);
 
   let mediaLocations: MediumLocation[] = [];
   if (showMedia) {
     for (const m of mediumCtx.media) {
-      if (m.minorStageId && m.minorStageId in minorStageIds) {
+      if (m.stageId && stageIds.includes(m.stageId)) {
         const mLoc = formatMediumToLocation(m);
         mLoc && mediaLocations.push(mLoc);
       }
@@ -166,25 +147,16 @@ const Map: React.FC<MapProps> = ({ navigation, route }): ReactElement => {
 
   // 1) Derive mapScope from RouteParams
   const mapScope = useMemo(() => {
-    if (route.params?.minorStage) {
-      const ms = route.params.minorStage;
-      return { stageType: 'MinorStage' as const, id: ms.id, name: ms.title };
-    }
-    if (route.params?.majorStage) {
-      const ma = route.params.majorStage;
-      return { stageType: 'MajorStage' as const, id: ma.id, name: ma.title };
+    if (route.params?.stage) {
+      const st = route.params.stage;
+      return { stageType: 'Stage' as const, id: st.id, name: st.title };
     }
     return {
       stageType: 'Journey' as const,
       id: journeyId,
       name: journey!.name,
     };
-  }, [
-    route.params?.minorStage?.id,
-    route.params?.majorStage?.id,
-    journeyId,
-    journey?.name,
-  ]);
+  }, [route.params?.stage?.id, journeyId, journey?.name]);
 
   // 2) Change mapScope via RouteParams
   const handleChangeMapScope = useCallback(
@@ -194,57 +166,36 @@ const Map: React.FC<MapProps> = ({ navigation, route }): ReactElement => {
       setRoutePoints(undefined);
       setRouteInfo(null);
 
-      if (next.stageType === 'MinorStage') {
-        const ms = stagesCtx.findMinorStage(next.id)!;
-        navigation.setParams({ minorStage: ms, majorStage: undefined });
-      } else if (next.stageType === 'MajorStage') {
-        const ma = stagesCtx.findMajorStage(next.id)!;
-        navigation.setParams({ majorStage: ma, minorStage: undefined });
+      if (next.stageType === 'Stage') {
+        const st = stagesCtx.findStage(next.id)!;
+        navigation.setParams({ stage: st });
       } else {
-        navigation.setParams({ majorStage: undefined, minorStage: undefined });
+        navigation.setParams({ stage: undefined });
       }
     },
     [navigation, stagesCtx],
   );
 
-  // 3) get Locations, thath belong to the Major- or MinorStage depending on RouteParam
+  // 3) get Locations, that belong to the journey or the stage depending on RouteParam
   const baseLocations = useMemo(() => {
-    if (route.params?.minorStage) {
-      const ms = route.params.minorStage;
-      const parent = stagesCtx.findMinorStagesMajorStage(ms.id)!;
-      return getMapLocationsFromMinorStage(ms, parent, showPastLocations);
-    }
-    if (route.params?.majorStage) {
-      return getMapLocationsFromMajorStage(
-        route.params.majorStage,
-        showPastLocations,
-      );
+    if (route.params?.stage) {
+      return getMapLocationsFromStage(route.params.stage, showPastLocations);
     }
     return getMapLocationsFromJourney(journey!, showPastLocations);
   }, [
-    route.params?.minorStage?.id,
-    route.params?.majorStage?.id,
+    route.params?.stage?.id,
     journey, // falls sich Journey-Daten ändern
     showPastLocations,
-    stagesCtx, // Achtung: sollte stabil sein (Context-Instanz)
   ]);
 
   // 4) get IDs of all involved countries
   const countryIds = useMemo(() => {
-    if (route.params?.minorStage) {
-      const parent = stagesCtx.findMinorStagesMajorStage(
-        route.params.minorStage.id,
-      )!;
-      return [parent.country.id!];
+    if (route.params?.stage) {
+      const countryId = route.params.stage.country?.id;
+      return countryId ? [countryId] : [];
     }
-    if (route.params?.majorStage) return [route.params.majorStage.country.id!];
     return journey?.countries ? journey.countries.map((c) => c.id) : [];
-  }, [
-    route.params?.minorStage?.id,
-    route.params?.majorStage?.id,
-    journey,
-    stagesCtx,
-  ]);
+  }, [route.params?.stage?.id, journey]);
 
   // 5) get all Locations, that are linked to the countries
   const countryLocations = useMemo(() => {
@@ -309,28 +260,12 @@ const Map: React.FC<MapProps> = ({ navigation, route }): ReactElement => {
   }, [baseLocations]);
 
   function handleGoBack() {
-    if (minorStage) {
-      const localMajorStageId = stagesCtx.findMinorStagesMajorStage(
-        minorStage.id,
-      )!.id;
-      stagesNavigation.navigate('JourneyBottomTabsNavigator', {
-        screen: 'MajorStageStackNavigator',
-        params: {
-          screen: 'MinorStages',
-          params: {
-            journeyId: journeyId,
-            majorStageId: localMajorStageId,
-          },
-        },
-      });
-    } else {
-      stagesNavigation.navigate('JourneyBottomTabsNavigator', {
-        screen: 'Planning',
-        params: {
-          journeyId: journeyId,
-        },
-      });
-    }
+    stagesNavigation.navigate('JourneyBottomTabsNavigator', {
+      screen: 'Planning',
+      params: {
+        journeyId: journeyId,
+      },
+    });
   }
 
   useLayoutEffect(() => {
@@ -346,7 +281,7 @@ const Map: React.FC<MapProps> = ({ navigation, route }): ReactElement => {
         />
       ),
     });
-  }, [navigation, majorStage, showSettings]);
+  }, [navigation, stage, showSettings]);
 
   function handlePressListElement(location: Location) {
     setPressedLocation(location);

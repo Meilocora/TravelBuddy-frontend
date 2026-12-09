@@ -21,14 +21,14 @@ import LocalMediaList from '../../Images/LocalMediaList';
 
 interface PlaceContentProps {
   place: PlaceToVisit;
-  minorStageId?: number;
+  stageId?: number;
   addRoutePoint?: (coord: LatLng) => void;
   unsetPressedLocation: () => void;
 }
 
 const PlaceContent: React.FC<PlaceContentProps> = ({
   place,
-  minorStageId,
+  stageId,
   addRoutePoint,
   unsetPressedLocation,
 }): ReactElement => {
@@ -43,23 +43,14 @@ const PlaceContent: React.FC<PlaceContentProps> = ({
 
   const mediumCtx = useContext(MediumContext);
   const stagesCtx = useContext(StagesContext);
-  const majorStage = minorStageId
-    ? stagesCtx.findMinorStagesMajorStage(minorStageId)
-    : undefined;
-  const journey = stagesCtx.findMajorStagesJourney(majorStage?.id!);
+  const journey = stageId ? stagesCtx.findStagesJourney(stageId) : undefined;
 
   const hasMedia = mediumCtx.hasMedia('PlaceToVisit', place.id);
 
   function handleGoToStage() {
-    if (minorStageId) {
-      stagesCtx.setActiveHeaderHandler(minorStageId, 'places');
-      navigation.navigate('MajorStageStackNavigator', {
-        screen: 'MinorStages',
-        params: {
-          journeyId: journey!.id,
-          majorStageId: majorStage!.id,
-        },
-      });
+    if (stageId) {
+      stagesCtx.setActiveHeaderHandler(stageId, 'places');
+      navigation.navigate('Planning', { journeyId: journey!.id });
     }
     return;
   }
@@ -97,7 +88,7 @@ const PlaceContent: React.FC<PlaceContentProps> = ({
               {place.name}
             </TextLink>
           )}
-          {minorStageId && (
+          {stageId && (
             <IconButton
               icon={Icons.goTo}
               onPress={handleGoToStage}

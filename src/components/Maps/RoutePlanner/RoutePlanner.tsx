@@ -145,7 +145,7 @@ const RoutePlanner: React.FC<RoutePlannerProps> = ({
               onRemoveElement={handleRemoveElement}
               onSwitchElements={handleSwitchElements}
             />
-            {plannedButtonVisible && mapScope.name !== 'MinorStage' && (
+            {plannedButtonVisible && (
               <Button
                 style={styles.routeButton}
                 textStyle={styles.routeButtonText}

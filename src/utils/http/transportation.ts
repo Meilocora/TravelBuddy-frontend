@@ -10,36 +10,25 @@ const prefix = `${REACT_APP_BACKEND_URL}/transportation`;
 interface ManageTransportProps {
   transportation?: Transportation;
   transportationFormValues?: TransportationFormValues;
-  backendMajorStageId?: number;
+  backendJourneyId?: number;
   status: number;
   error?: string;
 }
 
 export const createTransportation = async (
+  stageId: number,
   transportationFormValues: TransportationFormValues,
-  majorStageId?: number,
-  minorStageId?: number,
 ): Promise<ManageTransportProps> => {
   try {
-    let response: AxiosResponse<ManageTransportProps>;
-    if (majorStageId) {
-      response = await api.post(
-        `${prefix}/create-major-stage-transportation/${majorStageId}`,
-        transportationFormValues,
-      );
-    } else if (minorStageId) {
-      response = await api.post(
-        `${prefix}/create-minor-stage-transportation/${minorStageId}`,
-        transportationFormValues,
-      );
-    }
+    const response: AxiosResponse<ManageTransportProps> = await api.post(
+      `${prefix}/create-transportation/${stageId}`,
+      transportationFormValues,
+    );
 
     return {
-      transportation: response!.data.transportation,
-      backendMajorStageId: response!.data.backendMajorStageId
-        ? response!.data.backendMajorStageId
-        : undefined,
-      status: response!.status,
+      transportation: response.data.transportation,
+      backendJourneyId: response.data.backendJourneyId,
+      status: response.status,
     };
   } catch (error) {
     return handleBackendRequestError<ManageTransportProps>(
@@ -50,31 +39,20 @@ export const createTransportation = async (
 };
 
 export const updateTransportation = async (
-  transportationFormValues: TransportationFormValues,
+  stageId: number,
   transportationId: number,
-  majorStageId?: number,
-  minorStageId?: number,
+  transportationFormValues: TransportationFormValues,
 ): Promise<ManageTransportProps> => {
   try {
-    let response: AxiosResponse<ManageTransportProps>;
-    if (majorStageId) {
-      response = await api.post(
-        `${prefix}/update-major-stage-transportation/${majorStageId}/${transportationId}`,
-        transportationFormValues,
-      );
-    } else if (minorStageId) {
-      response = await api.post(
-        `${prefix}/update-minor-stage-transportation/${minorStageId}/${transportationId}`,
-        transportationFormValues,
-      );
-    }
+    const response: AxiosResponse<ManageTransportProps> = await api.post(
+      `${prefix}/update-transportation/${stageId}/${transportationId}`,
+      transportationFormValues,
+    );
 
     return {
-      transportation: response!.data.transportation,
-      backendMajorStageId: response!.data.backendMajorStageId
-        ? response!.data.backendMajorStageId
-        : undefined,
-      status: response!.status,
+      transportation: response.data.transportation,
+      backendJourneyId: response.data.backendJourneyId,
+      status: response.status,
     };
   } catch (error) {
     return handleBackendRequestError<ManageTransportProps>(
@@ -85,24 +63,16 @@ export const updateTransportation = async (
 };
 
 export const deleteTransportation = async (
-  majorStageId?: number,
-  minorStageId?: number,
+  transportationId: number,
 ): Promise<ManageTransportProps> => {
   try {
-    let response: AxiosResponse<ManageTransportProps>;
-    if (majorStageId) {
-      response = await api.delete(
-        `${prefix}/delete-major-stage-transportation/${majorStageId}`,
-      );
-    } else if (minorStageId) {
-      response = await api.delete(
-        `${prefix}/delete-minor-stage-transportation/${minorStageId}`,
-      );
-    }
+    const response: AxiosResponse<ManageTransportProps> = await api.delete(
+      `${prefix}/delete-transportation/${transportationId}`,
+    );
 
     return {
-      status: response!.status,
-      backendMajorStageId: response!.data.backendMajorStageId,
+      status: response.status,
+      backendJourneyId: response.data.backendJourneyId,
     };
   } catch (error) {
     return handleBackendRequestError<ManageTransportProps>(

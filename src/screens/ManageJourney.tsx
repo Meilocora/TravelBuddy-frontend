@@ -174,7 +174,7 @@ const ManageJourney: React.FC<ManageJourneyProps> = ({
           title='Are you sure?'
           content={`If you delete ${
             defaultValues!.name
-          }, all related Major and Minor Stages will also be deleted permanently`}
+          }, all related Major and Stages will also be deleted permanently`}
           onConfirm={deleteJourneyHandler}
           onCancel={closeModalHandler}
         />

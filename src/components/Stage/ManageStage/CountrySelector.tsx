@@ -1,0 +1,217 @@
+import React, { ReactElement, useCallback, useContext, useState } from 'react';
+import {
+  Dimensions,
+  Keyboard,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+
+import { GlobalStyles } from '../../../constants/styles';
+import { ButtonMode, ColorScheme } from '../../../models';
+import ListItem from '../../UI/search/ListItem';
+import Input from '../../UI/form/Input';
+import Button from '../../UI/Button';
+import { useFocusEffect } from '@react-navigation/native';
+import OutsidePressHandler from 'react-native-outside-press';
+import { StagesContext } from '../../../store/stages-context';
+
+interface CountrySelectorProps {
+  onChangeCountry: (countryName: string) => void;
+  invalid: boolean;
+  journeyId: number;
+  defaultCountryName: string;
+  errors: string[];
+}
+
+const CountrySelector: React.FC<CountrySelectorProps> = ({
+  onChangeCountry,
+  invalid,
+  journeyId,
+  defaultCountryName,
+  errors,
+}): ReactElement => {
+  const [isInvalid, setIsInvalid] = useState<boolean>(invalid);
+  const [openSelection, setOpenSelection] = useState(false);
+  const [countryName, setCountryName] = useState<string>('');
+
+  const stagesCtx = useContext(StagesContext);
+  const journey = stagesCtx.findJourney(journeyId);
+
+  // A stage can only be in one of the journey's countries
+  const selectedCountry = countryName !== '' ? countryName : defaultCountryName;
+  const journeyCountries = journey?.countries.map((country) => country.name) ?? [];
+  const selectableCountries = journeyCountries.filter(
+    (country) => country !== selectedCountry,
+  );
+  const chosenCountries = selectedCountry ? [selectedCountry] : [];
+
+  function handleOpenModal() {
+    setOpenSelection(true);
+  }
+
+  function handleCloseModal() {
+    setOpenSelection(false);
+    Keyboard.dismiss();
+  }
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        // Cleanup function to reset all states when the screen goes out of focus
+        setCountryName('');
+        setOpenSelection(false);
+        setIsInvalid(false);
+      };
+    }, [journeyId]),
+  );
+
+  function handlePressListElement(item: string) {
+    setCountryName(item);
+    setIsInvalid(false);
+    onChangeCountry(item);
+    setOpenSelection(false);
+  }
+
+  return (
+    <>
+      {openSelection && (
+        <OutsidePressHandler
+          onOutsidePress={handleCloseModal}
+          style={styles.selectionContainer}
+        >
+          <View style={styles.listContainer}>
+            <ScrollView style={styles.list} nestedScrollEnabled={true}>
+              {selectableCountries.length > 0 &&
+                selectableCountries.map((item) => (
+                  <ListItem
+                    key={item}
+                    onPress={() => handlePressListElement(item)}
+                  >
+                    {item}
+                  </ListItem>
+                ))}
+              {chosenCountries.length > 0 && (
+                <View>
+                  <Text style={styles.separatorText}>Selected country</Text>
+                  {chosenCountries.map((item) => (
+                    <ListItem
+                      key={item}
+                      onPress={() => {}}
+                      containerStyles={styles.chosenListElement}
+                      textStyles={styles.chosenText}
+                    >
+                      {item}
+                    </ListItem>
+                  ))}
+                </View>
+              )}
+            </ScrollView>
+            <Button
+              colorScheme={ColorScheme.neutral}
+              mode={ButtonMode.flat}
+              onPress={handleCloseModal}
+              style={styles.button}
+            >
+              Dismiss
+            </Button>
+          </View>
+        </OutsidePressHandler>
+      )}
+      <View style={styles.container}>
+        <View style={styles.headerContainer}>
+          <Pressable onPress={handleOpenModal}>
+            <Input
+              label='Country'
+              maxLength={100}
+              errors={errors}
+              mandatory
+              textInputConfig={{
+                value: selectedCountry,
+                readOnly: true,
+                placeholder: 'Pick Country',
+              }}
+            />
+          </Pressable>
+        </View>
+        {isInvalid && (
+          <View>
+            <Text style={styles.errorText}>Please select a country</Text>
+          </View>
+        )}
+      </View>
+    </>
+  );
+};
+
+const styles = StyleSheet.create({
+  outside: {
+    flex: 1,
+    height: '100%',
+  },
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  headerContainer: {
+    width: '100%',
+  },
+  header: {
+    textAlign: 'center',
+    fontSize: 20,
+    color: GlobalStyles.colors.grayDark,
+  },
+  errorText: {
+    fontSize: 16,
+    color: GlobalStyles.colors.error200,
+    fontStyle: 'italic',
+  },
+  selectionContainer: {
+    position: 'absolute',
+    left: Dimensions.get('window').width / 8,
+    bottom: Dimensions.get('window').height / 8,
+    maxHeight: 300,
+  },
+  listContainer: {
+    marginVertical: 'auto',
+    marginHorizontal: 'auto',
+    paddingTop: 20,
+    paddingHorizontal: 15,
+    width: 200,
+    maxHeight: 300,
+    borderRadius: 20,
+    borderWidth: 1,
+    backgroundColor: 'white',
+    zIndex: 1,
+    elevation: 5,
+  },
+  list: {
+    paddingHorizontal: 10,
+    borderColor: GlobalStyles.colors.grayMedium,
+    borderWidth: 0.5,
+    borderTopRightRadius: 10,
+    borderTopLeftRadius: 10,
+  },
+  separatorText: {
+    color: GlobalStyles.colors.grayDark,
+    fontStyle: 'italic',
+    marginTop: 20,
+    marginBottom: 5,
+    textAlign: 'center',
+  },
+  chosenListElement: {
+    backgroundColor: GlobalStyles.colors.grayMedium,
+    borderWidth: 0,
+  },
+  chosenText: {
+    color: GlobalStyles.colors.grayDark,
+  },
+  button: {
+    marginHorizontal: 'auto',
+  },
+});
+
+export default CountrySelector;

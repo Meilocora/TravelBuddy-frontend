@@ -28,7 +28,7 @@ export interface Location {
   locationType: LocationType;
   data: LocationData;
   done: boolean;
-  minorStageName?: string;
+  stageName?: string;
   description?: string;
   transportationType?: TransportationType;
   color?: string;
@@ -45,6 +45,6 @@ export interface MediumLocation {
   favourite?: boolean;
 }
 
-export type MapScopeType = 'Journey' | 'MajorStage' | 'MinorStage';
+export type MapScopeType = 'Journey' | 'Stage';
 
 export type MapType = 'standard' | 'satellite' | 'hybrid' | 'terrain';

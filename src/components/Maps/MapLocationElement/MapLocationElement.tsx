@@ -55,15 +55,15 @@ const MapLocationElement: React.FC<MapLocationElementProps> = ({
           unsetPressedLocation={unsetPressedLocation}
         />
       );
-      // Case 2: PlaceToVisit aus einer MinorStage
+      // Case 2: PlaceToVisit aus einer Stage
     } else {
       const contextResponse = stagesCtx.findPlaceToVisit(
-        location.minorStageName!,
+        location.stageName!,
         location.id!,
       );
       content = (
         <PlaceContent
-          minorStageId={contextResponse?.minorStageId!}
+          stageId={contextResponse?.stageId!}
           place={contextResponse?.place!}
           addRoutePoint={handleAddRoutePoint}
           unsetPressedLocation={unsetPressedLocation}
@@ -71,23 +71,23 @@ const MapLocationElement: React.FC<MapLocationElementProps> = ({
       );
     }
   } else if (location.locationType === LocationType.accommodation) {
-    const minorStage = stagesCtx.findMinorStage(location.id!);
+    const stage = stagesCtx.findStage(location.id!);
     content = (
       <AccommodationContent
-        minorStageId={minorStage!.id}
-        accommodation={minorStage?.accommodation!}
+        stageId={stage!.id}
+        accommodation={stage?.accommodation!}
         addRoutePoint={handleAddRoutePoint}
       />
     );
   } else if (location.locationType === LocationType.activity) {
     const contextResponse = stagesCtx.findActivity(
-      location.minorStageName!,
+      location.stageName!,
       location.id!,
     );
     content = (
       <ActivityContent
         activity={contextResponse?.activity!}
-        minorStageId={contextResponse?.minorStageId!}
+        stageId={contextResponse?.stageId!}
         addRoutePoint={handleAddRoutePoint}
       />
     );
@@ -95,14 +95,11 @@ const MapLocationElement: React.FC<MapLocationElementProps> = ({
     location.locationType === LocationType.transportation_arrival ||
     location.locationType === LocationType.transportation_departure
   ) {
-    const contextResponse = stagesCtx.findTransportation(
-      location.belonging,
-      location.minorStageName,
-    );
+    // Transportation locations carry the transportation's id
+    const contextResponse = stagesCtx.findTransportation(location.id!);
     content = (
       <TransportationContent
-        minorStageId={contextResponse?.minorStageId}
-        majorStageId={contextResponse?.majorStageId}
+        stageId={contextResponse?.stage.id}
         transportation={contextResponse?.transportation!}
         locType={location.locationType}
         addRoutePoint={handleAddRoutePoint}

@@ -1,19 +1,21 @@
-import { Journey, MajorStage, MinorStageFormValues } from '../models';
+import { Journey } from '../models';
 import { formatDate, parseDate } from './formatting';
 
-export function calculateDatesForMajorStage(
+// Preview of the dates of a stage. The backend recalculates all stage dates
+// from the stage order, starting on the journey's start date.
+export function calculateDatesForStage(
   journey: Journey,
   durationDays: number,
   initialPosition: number,
-  editMajorStageId: number | undefined,
+  editStageId: number | undefined,
 ): [string, string, boolean] {
   let startDate = '';
   let endDate = '';
   let durationExceeded = false;
-  let majorStageDurations: number = 0;
+  let stageDurations: number = 0;
 
   if (initialPosition > 1) {
-    for (const stage of journey.majorStages!) {
+    for (const stage of journey.stages ?? []) {
       if (stage.position === initialPosition - 1) {
         startDate = increaseDateByOneDay(stage.scheduled_end_time);
         endDate = calculateEndDateByDuration(startDate, durationDays);
@@ -23,14 +25,13 @@ export function calculateDatesForMajorStage(
     startDate = journey.scheduled_start_time;
     endDate = calculateEndDateByDuration(startDate, durationDays);
   }
-  if (journey.majorStages && journey.majorStages.length > 0) {
-    for (const stage of journey.majorStages!) {
-      if (stage.id !== editMajorStageId) {
-        majorStageDurations += stage.duration_days;
+  if (journey.stages && journey.stages.length > 0) {
+    for (const stage of journey.stages) {
+      if (stage.id !== editStageId) {
+        stageDurations += stage.duration_days;
       }
     }
-    durationExceeded =
-      majorStageDurations + durationDays > journey.duration_days;
+    durationExceeded = stageDurations + durationDays > journey.duration_days;
   } else {
     durationExceeded =
       parseDate(endDate) > parseDate(journey.scheduled_end_time);
@@ -39,72 +40,21 @@ export function calculateDatesForMajorStage(
   return [startDate, endDate, durationExceeded];
 }
 
-export function calculateMaxDurationDaysForMajorStage(
+// Days of the journey, that are not yet covered by stages (without the edited stage)
+export function calculateMaxDurationDaysForStage(
   journey: Journey | undefined,
+  editStageId?: number,
 ): number {
   if (journey == undefined) {
     return 0;
   }
-  let majorStageDurations = 0;
-  if (journey.majorStages && journey.majorStages.length > 0) {
-    for (const stage of journey.majorStages) {
-      majorStageDurations += stage.duration_days;
+  let stageDurations = 0;
+  for (const stage of journey.stages ?? []) {
+    if (stage.id !== editStageId) {
+      stageDurations += stage.duration_days;
     }
   }
-  return journey.duration_days - majorStageDurations;
-}
-
-export function calculateDatesForMinorStage(
-  majorStage: MajorStage,
-  durationDays: number,
-  initialPosition: number,
-  editMinorStageId: number | undefined,
-): [string, string, boolean] {
-  let startDate = '';
-  let endDate = '';
-  let durationExceeded = false;
-  let minorStageDurations = 0;
-
-  if (initialPosition > 1) {
-    for (const stage of majorStage.minorStages!) {
-      if (stage.position === initialPosition - 1) {
-        startDate = increaseDateByOneDay(stage.scheduled_end_time);
-        endDate = calculateEndDateByDuration(startDate, durationDays);
-      }
-    }
-  } else {
-    startDate = majorStage.scheduled_start_time;
-    endDate = calculateEndDateByDuration(startDate, durationDays);
-  }
-  if (majorStage.minorStages && majorStage.minorStages.length > 0) {
-    for (const stage of majorStage.minorStages!) {
-      if (stage.id !== editMinorStageId) {
-        minorStageDurations += stage.duration_days;
-      }
-    }
-    durationExceeded =
-      minorStageDurations + durationDays > majorStage.duration_days;
-  } else {
-    durationExceeded =
-      parseDate(endDate) > parseDate(majorStage.scheduled_end_time);
-  }
-
-  return [startDate, endDate, durationExceeded];
-}
-
-export function calculateMaxDurationDaysForMinorStage(
-  majorStage: MajorStage | undefined,
-): number {
-  if (majorStage == undefined) {
-    return 0;
-  }
-  let minorStageDurations = 0;
-  if (majorStage.minorStages && majorStage.minorStages.length > 0) {
-    for (const stage of majorStage.minorStages) {
-      minorStageDurations += stage.duration_days;
-    }
-  }
-  return majorStage.duration_days - minorStageDurations;
+  return journey.duration_days - stageDurations;
 }
 
 function calculateEndDateByDuration(
