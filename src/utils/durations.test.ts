@@ -20,6 +20,7 @@ jest.mock('firebase/storage', () => ({
 
 // Importiere die Funktionen, die du testen möchtest
 import {
+  calculateCoveredDays,
   calculateDatesForStage,
   calculateMaxDurationDaysForStage,
 } from './durations';
@@ -83,7 +84,7 @@ describe('durations utilities', () => {
   it('should calculate dates for second stage', () => {
     const journey = createTestJourney();
 
-    // Zweite Stage mit 3 Tagen Dauer (sollte am 06.10 beginnen)
+    // Zweite Stage mit 3 Tagen Dauer (beginnt am Abreisetag von Stage 1, dem 05.10.)
     const [startDate, endDate, durationExceeded] = calculateDatesForStage(
       journey,
       3, // 3 Tage
@@ -91,10 +92,10 @@ describe('durations utilities', () => {
       undefined,
     );
 
-    // Sollte den Tag nach Stage 1 beginnen
-    expect(startDate).toBe('06.10.2026');
-    // Nach 3 Tagen endet es am 08.10.2026
-    expect(endDate).toBe('08.10.2026');
+    // Reisetag wird geteilt: Anreise am Abreisetag von Stage 1
+    expect(startDate).toBe('05.10.2026');
+    // 3 Tage: 05.10. bis 07.10.
+    expect(endDate).toBe('07.10.2026');
   });
 
   /**
@@ -134,12 +135,34 @@ describe('durations utilities', () => {
 
     const [, , durationExceeded] = calculateDatesForStage(
       journey,
-      6, // 5 + 6 Tage > 10 Tage
+      7, // 5 + 7 Tage mit einem geteilten Reisetag = 11 Tage > 10 Tage
       2,
       undefined,
     );
 
     expect(durationExceeded).toBe(true);
+  });
+
+  it('should accept a stage that fills the journey sharing the travel day', () => {
+    const journey = createTestJourney();
+
+    // 5 + 6 Tage mit einem geteilten Reisetag = genau 10 Tage
+    const [, endDate, durationExceeded] = calculateDatesForStage(
+      journey,
+      6,
+      2,
+      undefined,
+    );
+
+    expect(endDate).toBe('10.10.2026');
+    expect(durationExceeded).toBe(false);
+  });
+
+  it('should count shared travel days only once', () => {
+    expect(calculateCoveredDays([])).toBe(0);
+    expect(calculateCoveredDays([5])).toBe(5);
+    expect(calculateCoveredDays([5, 6])).toBe(10);
+    expect(calculateCoveredDays([2, 1, 1])).toBe(2);
   });
 
   it('should ignore the edited stage when checking the duration', () => {
@@ -153,7 +176,8 @@ describe('durations utilities', () => {
   it('should calculate the remaining days of the journey', () => {
     const journey = createTestJourney();
 
-    expect(calculateMaxDurationDaysForStage(journey)).toBe(5);
+    // Stage 1 belegt den 01.–05.10.; eine neue Stage kann vom 05. bis 10.10. dauern
+    expect(calculateMaxDurationDaysForStage(journey)).toBe(6);
     expect(calculateMaxDurationDaysForStage(journey, 1)).toBe(10);
     expect(calculateMaxDurationDaysForStage(undefined)).toBe(0);
   });
