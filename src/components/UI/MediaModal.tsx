@@ -340,6 +340,7 @@ const MediaModal: React.FC<MediuaModalProps> = ({
                     <IconButton
                       icon={Icons.edit}
                       onPress={handleEdit}
+                      requiresConnection
                       color={GlobalStyles.colors.edit}
                       size={28}
                     />
@@ -347,6 +348,7 @@ const MediaModal: React.FC<MediuaModalProps> = ({
                       <IconButton
                         icon={Icons.delete}
                         onPress={handleDelete}
+                        requiresConnection
                         color={GlobalStyles.colors.error200}
                         size={28}
                       />

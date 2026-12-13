@@ -109,7 +109,11 @@ const AllJourneys: React.FC<AllJourneysProps> = ({
       <CurrentElementList />
       {popupText && <Popup content={popupText} onClose={handleClosePopup} />}
       {content}
-      <FloatingButton onPress={handleAddJourney} icon={Icons.add} />
+      <FloatingButton
+        onPress={handleAddJourney}
+        icon={Icons.add}
+        requiresConnection
+      />
     </View>
   );
 };

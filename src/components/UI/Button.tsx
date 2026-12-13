@@ -10,6 +10,7 @@ import {
 
 import { GlobalStyles } from '../../constants/styles';
 import { ButtonMode, ColorScheme } from '../../models';
+import { useIsOffline } from '../../utils/offline/connectivity';
 
 interface ButtonProps {
   children: string;
@@ -19,6 +20,8 @@ interface ButtonProps {
   style?: ViewStyle;
   textStyle?: TextStyle;
   disabled?: boolean;
+  /** Writes to the backend: greyed out and disabled while offline. */
+  requiresConnection?: boolean;
 }
 
 const Button: React.FC<ButtonProps> = ({
@@ -29,7 +32,10 @@ const Button: React.FC<ButtonProps> = ({
   colorScheme,
   textStyle,
   disabled = false,
+  requiresConnection = false,
 }): ReactElement => {
+  const isOffline = useIsOffline();
+  const blockedOffline = requiresConnection && isOffline;
   let schemeStyles = primaryStyles;
 
   if (colorScheme === ColorScheme.accent) {
@@ -43,10 +49,17 @@ const Button: React.FC<ButtonProps> = ({
   }
 
   return (
-    <View style={[generalStyles.container, style && style]}>
+    <View
+      style={[
+        generalStyles.container,
+        style && style,
+        blockedOffline && generalStyles.offline,
+      ]}
+    >
       <Pressable
         onPress={onPress}
-        disabled={disabled}
+        disabled={disabled || blockedOffline}
+        accessibilityState={{ disabled: disabled || blockedOffline }}
         style={({ pressed }) => [
           pressed && [generalStyles.pressed, schemeStyles.pressed],
         ]}
@@ -93,6 +106,9 @@ const generalStyles = StyleSheet.create({
   pressed: {
     opacity: 0.75,
     borderRadius: 4,
+  },
+  offline: {
+    opacity: 0.35,
   },
 });
 

@@ -163,6 +163,7 @@ const ManageMedium: React.FC<ManageMediumProps> = ({
               icon={Icons.delete}
               color={GlobalStyles.colors.error200}
               onPress={deleteHandler}
+              requiresConnection
               size={FormLimits.deleteSize}
             />
           </View>

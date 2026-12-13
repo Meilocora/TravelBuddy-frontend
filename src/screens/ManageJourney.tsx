@@ -196,6 +196,7 @@ const ManageJourney: React.FC<ManageJourneyProps> = ({
               icon={Icons.delete}
               color={GlobalStyles.colors.error200}
               onPress={deleteHandler}
+              requiresConnection
               size={FormLimits.deleteSize}
             />
           </View>

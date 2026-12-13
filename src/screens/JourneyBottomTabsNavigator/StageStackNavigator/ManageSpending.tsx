@@ -155,6 +155,7 @@ const ManageSpending: React.FC<ManageSpendingProps> = ({
               icon={Icons.delete}
               color={GlobalStyles.colors.error200}
               onPress={deleteHandler}
+              requiresConnection
               size={FormLimits.deleteSize}
             />
           </View>

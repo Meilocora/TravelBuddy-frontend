@@ -146,6 +146,7 @@ const TransportationBoxItem: React.FC<TransportationBoxItemProps> = ({
           icon={Icons.edit}
           color={GlobalStyles.colors.purpleDark}
           onPress={() => onPressEdit(transportation.id)}
+          requiresConnection
           style={styles.button}
         />
       </View>

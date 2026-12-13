@@ -128,6 +128,7 @@ const PlacesListItem: React.FC<PlacesListItemProps> = ({
               <IconButton
                 icon={place.favorite ? Icons.heartFilled : Icons.heartOutline}
                 onPress={handleToggleFavorite}
+                requiresConnection
                 color={GlobalStyles.colors.favorite}
                 containerStyle={styles.button}
               />
@@ -136,12 +137,14 @@ const PlacesListItem: React.FC<PlacesListItemProps> = ({
                   place.visited ? Icons.checkmarkFilled : Icons.checkmarkOutline
                 }
                 onPress={handleToggleVisited}
+                requiresConnection
                 color={GlobalStyles.colors.visited}
                 containerStyle={styles.button}
               />
               <IconButton
                 icon={Icons.editFilled}
                 onPress={handleEdit}
+                requiresConnection
                 color={GlobalStyles.colors.edit}
                 containerStyle={styles.button}
               />
@@ -149,6 +152,7 @@ const PlacesListItem: React.FC<PlacesListItemProps> = ({
                 <IconButton
                   icon={Icons.remove}
                   onPress={handleRemove}
+                  requiresConnection
                   color={GlobalStyles.colors.error200}
                   containerStyle={styles.button}
                 />

@@ -291,6 +291,7 @@ const PlaceForm: React.FC<PlaceFormProps> = ({
                 onPress={validateInputs}
                 colorScheme={ColorScheme.neutral}
                 disabled={isSubmitting}
+                requiresConnection
               >
                 {isSubmitting ? 'Submitting...' : submitButtonLabel}
               </Button>
@@ -300,6 +301,7 @@ const PlaceForm: React.FC<PlaceFormProps> = ({
             <IconButton
               icon={Icons.delete}
               onPress={deleteHandler}
+              requiresConnection
               size={62}
               color={GlobalStyles.colors.error500}
             />

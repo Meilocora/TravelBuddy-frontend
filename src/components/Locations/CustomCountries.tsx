@@ -101,6 +101,7 @@ const CustomCountries: React.FC<CustomCountriesProps> = (): ReactElement => {
         <IconButton
           icon={Icons.add}
           onPress={() => setIsAddCountry((prevState) => !prevState)}
+          requiresConnection
         />
         <IconButton
           icon={Icons.search}

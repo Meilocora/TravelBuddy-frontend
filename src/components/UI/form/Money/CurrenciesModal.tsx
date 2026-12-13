@@ -138,6 +138,7 @@ const CurrenciesModal: React.FC<CurrenciesModalProps> = ({
             <IconButton
               icon={Icons.add}
               onPress={handleTapAddCurrency}
+              requiresConnection
               color={GlobalStyles.colors.grayDark}
             />
             <IconButton

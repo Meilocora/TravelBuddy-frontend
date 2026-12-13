@@ -154,6 +154,7 @@ const ManageCustomCurrency: React.FC<ManageCustomCurrencyProps> = ({
               icon={Icons.delete}
               color={GlobalStyles.colors.error200}
               onPress={deleteHandler}
+              requiresConnection
               size={FormLimits.deleteSize}
             />
           </View>

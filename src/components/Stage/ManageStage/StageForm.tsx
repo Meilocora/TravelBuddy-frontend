@@ -483,6 +483,7 @@ const StageForm: React.FC<StageFormProps> = ({
             onPress={validateInputs}
             colorScheme={ColorScheme.neutral}
             disabled={isSubmitting || durationError}
+            requiresConnection
           >
             {isSubmitting ? 'Submitting...' : submitButtonLabel}
           </Button>

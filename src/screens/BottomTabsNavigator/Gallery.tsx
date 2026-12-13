@@ -206,11 +206,16 @@ const Gallery: React.FC<GalleryProps> = ({
       {deletingMedia && deletingMedia.length > 0 ? (
         <FloatingButton
           onPress={() => setIsDeleting(true)}
+          requiresConnection
           icon={Icons.delete}
           color={GlobalStyles.colors.error200}
         />
       ) : (
-        <FloatingButton onPress={handleAddMedium} icon={Icons.add} />
+        <FloatingButton
+          onPress={handleAddMedium}
+          icon={Icons.add}
+          requiresConnection
+        />
       )}
       {popupText && <Popup content={popupText} onClose={handleClosePopup} />}
     </View>
