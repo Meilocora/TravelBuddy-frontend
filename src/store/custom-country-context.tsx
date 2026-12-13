@@ -2,6 +2,7 @@ import { createContext, useState } from 'react';
 
 import { CustomCountry, Location, PlaceToVisit } from '../models';
 import { fetchCustomCountries } from '../utils/http/custom_country';
+import { loadCachedDataIfOffline, saveToCache } from '../utils/offline/cache';
 
 interface CustomCountryContextType {
   customCountries: CustomCountry[];
@@ -44,8 +45,8 @@ export default function CustomCountryContextProvider({
   function deleteCustomCountry(customCountryId: number) {
     setCustomCountries((prevCustomCountries) =>
       prevCustomCountries.filter(
-        (customCountry) => customCountry.id !== customCountryId
-      )
+        (customCountry) => customCountry.id !== customCountryId,
+      ),
     );
   }
 
@@ -54,8 +55,8 @@ export default function CustomCountryContextProvider({
       prevCustomCountries.map((customCountry) =>
         customCountry.id === updatedCustomCountry.id
           ? updatedCustomCountry
-          : customCountry
-      )
+          : customCountry,
+      ),
     );
   }
 
@@ -64,10 +65,19 @@ export default function CustomCountryContextProvider({
 
     if (response.data) {
       setCustomCountries(response.data);
+      saveToCache('customCountries', response.data);
+      return;
     }
-    {
-      return response.error;
+
+    const cached = await loadCachedDataIfOffline<CustomCountry[]>(
+      'customCountries',
+      response.status,
+    );
+    if (cached) {
+      setCustomCountries(cached);
+      return;
     }
+    return response.error;
   }
 
   function findCountriesPlaces(countryId: number) {

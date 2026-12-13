@@ -56,6 +56,7 @@ import MediumContextProvider from './src/store/medium-context';
 import ManageMedium from './src/screens/ManageMedium';
 import MediaShowMap from './src/screens/MediaShowMap';
 import ManageCustomCurrency from './src/screens/ManageCustomCurrency';
+import OfflineBanner from './src/components/UI/OfflineBanner';
 
 // PRIO 1 \\
 // TODO: Add push notifications
@@ -273,14 +274,8 @@ const StageStackNavigator = () => {
         name='ManageTransportation'
         component={ManageTransportation}
       />
-      <StageStack.Screen
-        name='ManageActivity'
-        component={ManageActivity}
-      />
-      <StageStack.Screen
-        name='ManageSpending'
-        component={ManageSpending}
-      />
+      <StageStack.Screen name='ManageActivity' component={ManageActivity} />
+      <StageStack.Screen name='ManageSpending' component={ManageSpending} />
     </StageStack.Navigator>
   );
 };
@@ -373,6 +368,7 @@ const Navigation = () => {
         {!authCtx.isAuthenticated && <AuthStack />}
         {authCtx.isAuthenticated && <AuthenticatedStack />}
       </NavigationContainer>
+      {authCtx.isAuthenticated && <OfflineBanner />}
     </GestureHandlerRootView>
   );
 };

@@ -1,5 +1,9 @@
 import { createContext, useEffect, useState } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  loadCachedDataIfOffline,
+  loadFromCache,
+  saveToCache,
+} from '../utils/offline/cache';
 
 import {
   Activity,
@@ -160,12 +164,12 @@ export default function StagesContextProvider({
 
   const [shouldSetStages, setShouldSetStages] = useState(false);
 
-  // If user is offline, the local stored data is used
+  // Show the last loaded journeys right away, until fresh data arrives
   useEffect(() => {
     (async () => {
-      const storedJourneys = await AsyncStorage.getItem('journeys');
-      if (storedJourneys) {
-        setJourneys(JSON.parse(storedJourneys));
+      const cached = await loadFromCache<Journey[]>('journeys');
+      if (cached) {
+        setJourneys(cached.data);
         setShouldSetStages(true);
       }
     })();
@@ -176,11 +180,21 @@ export default function StagesContextProvider({
 
     if (response.journeys) {
       setJourneys(response.journeys);
-      AsyncStorage.setItem('journeys', JSON.stringify(response.journeys));
+      saveToCache('journeys', response.journeys);
       setShouldSetStages(true); // trigger effect
-    } else {
-      return response.error;
+      return;
     }
+
+    const cached = await loadCachedDataIfOffline<Journey[]>(
+      'journeys',
+      response.status,
+    );
+    if (cached) {
+      setJourneys(cached);
+      setShouldSetStages(true);
+      return;
+    }
+    return response.error;
   }
 
   useEffect(() => {
@@ -292,7 +306,11 @@ export default function StagesContextProvider({
       ),
     );
     const currentStage = currentJourney?.stages?.find((stage) =>
-      isCurrent(stage.scheduled_start_time, stage.scheduled_end_time, currentDate),
+      isCurrent(
+        stage.scheduled_start_time,
+        stage.scheduled_end_time,
+        currentDate,
+      ),
     );
 
     setJourneys((prevJourneys) =>
@@ -368,14 +386,20 @@ export default function StagesContextProvider({
     }
 
     return journey.stages
-      .filter((stage) => stage.country?.id === countryId && stage.id !== stageId)
+      .filter(
+        (stage) => stage.country?.id === countryId && stage.id !== stageId,
+      )
       .flatMap((stage) => stage.placesToVisit || []);
   }
 
   function findStageByDate(timestamp: Date) {
     const stages = findAllStages();
     return stages?.find((stage) =>
-      isCurrent(stage.scheduled_start_time, stage.scheduled_end_time, timestamp),
+      isCurrent(
+        stage.scheduled_start_time,
+        stage.scheduled_end_time,
+        timestamp,
+      ),
     );
   }
 

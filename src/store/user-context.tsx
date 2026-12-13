@@ -8,6 +8,14 @@ import { onAuthStateChanged, signInAnonymously } from 'firebase/auth';
 import { auth } from '../firebase';
 import { MediaStorageMode } from '../models/media';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { loadCachedDataIfOffline, saveToCache } from '../utils/offline/cache';
+
+interface CachedUserData {
+  userId?: number;
+  timezoneOffset: number;
+  localCurrency: CurrencyInfo;
+  currencies: CurrencyInfo[];
+}
 
 export function useFirebaseAuth() {
   const [firebaseUserId, setFirebaseUserId] = useState<string | null>(null);
@@ -87,27 +95,45 @@ export default function UserContextProvider({
     }
 
     if (userDataResponse.error) {
+      const cached = await loadCachedDataIfOffline<CachedUserData>(
+        'userData',
+        userDataResponse.status,
+      );
+      if (cached) {
+        setUserId(cached.userId);
+        setTimezoneOffset(cached.timezoneOffset);
+        setLocalCurrency(cached.localCurrency);
+        setCurrencies(cached.currencies);
+        return;
+      }
       return userDataResponse.error;
-    } else {
-      setUserId(userDataResponse.userId);
-      setTimezoneOffset(userDataResponse.offset || 0);
-      setLocalCurrency({
-        code: userDataResponse.localCurrency?.code || 'EUR',
-        name: userDataResponse.localCurrency?.name || 'Euro',
-        symbol: userDataResponse.localCurrency?.symbol || '€',
-        conversionRate: userDataResponse.localCurrency?.conversionRate || 1,
-      });
     }
+
+    const newLocalCurrency: CurrencyInfo = {
+      code: userDataResponse.localCurrency?.code || 'EUR',
+      name: userDataResponse.localCurrency?.name || 'Euro',
+      symbol: userDataResponse.localCurrency?.symbol || '€',
+      conversionRate: userDataResponse.localCurrency?.conversionRate || 1,
+    };
+    setUserId(userDataResponse.userId);
+    setTimezoneOffset(userDataResponse.offset || 0);
+    setLocalCurrency(newLocalCurrency);
 
     const currencyResponse = await fetchCurrencies();
     if (currencyResponse.error) {
       return currencyResponse.error;
     } else if (currencyResponse.currencies) {
-      sortCurrencies(currencyResponse.currencies);
+      const sortedCurrencies = sortCurrencies(currencyResponse.currencies);
+      saveToCache<CachedUserData>('userData', {
+        userId: userDataResponse.userId,
+        timezoneOffset: userDataResponse.offset || 0,
+        localCurrency: newLocalCurrency,
+        currencies: sortedCurrencies,
+      });
     }
   }
 
-  function sortCurrencies(currencies: CurrencyInfo[]) {
+  function sortCurrencies(currencies: CurrencyInfo[]): CurrencyInfo[] {
     // Get standard currencies first
     const eur = currencies.filter((c) => c.code === 'EUR')[0];
     const usd = currencies.filter((c) => c.code === 'USD')[0];
@@ -129,6 +155,7 @@ export default function UserContextProvider({
     ].filter((c): c is CurrencyInfo => c?.code !== undefined);
 
     setCurrencies(sorted);
+    return sorted;
   }
 
   async function loadStorageMode() {
