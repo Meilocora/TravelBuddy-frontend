@@ -20,6 +20,7 @@ jest.mock('firebase/storage', () => ({
 
 import {
   addColor,
+  getFocusLocations,
   getMapLocationsFromJourney,
   getMapLocationsFromStage,
   getMapPreview,
@@ -198,7 +199,10 @@ function createStage(id: number, countryName: string): Stage {
 
 describe('location utilities - stages', () => {
   it('creates departure and arrival locations for every transportation of a stage', () => {
-    const locations = getMapLocationsFromStage(createStage(1, 'Portugal'), true)!;
+    const locations = getMapLocationsFromStage(
+      createStage(1, 'Portugal'),
+      true,
+    )!;
 
     const transportLocations = locations.filter(
       (location) =>
@@ -210,9 +214,9 @@ describe('location utilities - stages', () => {
     expect(transportLocations.map((location) => location.id)).toEqual([
       11, 11, 12, 12,
     ]);
-    expect(locations.every((location) => location.stageName === 'Stage 1')).toBe(
-      true,
-    );
+    expect(
+      locations.every((location) => location.stageName === 'Stage 1'),
+    ).toBe(true);
     expect(
       locations.some(
         (location) => location.locationType === LocationType.accommodation,
@@ -225,7 +229,10 @@ describe('location utilities - stages', () => {
       stages: [createStage(1, 'Portugal'), createStage(2, 'Spain')],
     } as unknown as Journey;
 
-    const locations = addColor(getMapLocationsFromJourney(journey, true)!, 'Journey');
+    const locations = addColor(
+      getMapLocationsFromJourney(journey, true)!,
+      'Journey',
+    );
 
     const colorOf = (country: string) =>
       new Set(
@@ -242,5 +249,71 @@ describe('location utilities - stages', () => {
     expect(
       getMapLocationsFromJourney({ stages: [] } as unknown as Journey, true),
     ).toBeUndefined();
+  });
+});
+
+describe('location utilities - getFocusLocations', () => {
+  function pastStage(): Stage {
+    return {
+      ...createStage(1, 'Portugal'),
+      scheduled_start_time: '01.01.2020',
+      scheduled_end_time: '02.01.2020',
+      transportations: [createTransportation(11, '01.01.2020 10:00')],
+    } as Stage;
+  }
+
+  it('frames stays and leaves out transportation points', () => {
+    const locations = getMapLocationsFromStage(
+      createStage(1, 'Portugal'),
+      true,
+    )!;
+
+    const focus = getFocusLocations(locations);
+
+    expect(focus.map((location) => location.locationType)).toEqual([
+      LocationType.accommodation,
+    ]);
+  });
+
+  it('falls back to the hidden past locations when nothing upcoming is left', () => {
+    const journey = { stages: [pastStage()] } as unknown as Journey;
+    const upcoming = getMapLocationsFromJourney(journey, false);
+    const all = getMapLocationsFromJourney(journey, true);
+
+    expect(upcoming).toEqual([]);
+    expect(getFocusLocations(upcoming, all).map((l) => l.data.name)).toEqual([
+      'Hotel',
+    ]);
+  });
+
+  it('uses transportation points if a list has nothing else', () => {
+    const stage = {
+      ...createStage(1, 'Portugal'),
+      accommodation: undefined,
+    } as unknown as Stage;
+
+    const focus = getFocusLocations(getMapLocationsFromStage(stage, true));
+
+    expect(focus).toHaveLength(4);
+  });
+
+  it('skips locations without coordinates and returns an empty list if none are left', () => {
+    const stage = {
+      ...createStage(1, 'Portugal'),
+      accommodation: undefined,
+      transportations: [
+        {
+          ...createTransportation(11, '01.01.2099 10:00'),
+          departure_latitude: null,
+          departure_longitude: null,
+          arrival_latitude: null,
+          arrival_longitude: null,
+        },
+      ],
+    } as unknown as Stage;
+
+    expect(
+      getFocusLocations(getMapLocationsFromStage(stage, true), undefined),
+    ).toEqual([]);
   });
 });

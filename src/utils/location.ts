@@ -281,6 +281,47 @@ export function getMapLocationsFromStage(
   return locations;
 }
 
+function isTransportationLocation(location: Location): boolean {
+  return (
+    location.locationType === LocationType.transportation_departure ||
+    location.locationType === LocationType.transportation_arrival
+  );
+}
+
+function hasCoordinates(location: Location): boolean {
+  return (
+    Number.isFinite(location.data.latitude) &&
+    Number.isFinite(location.data.longitude)
+  );
+}
+
+/**
+ * The locations the map should frame, taken from the first candidate list
+ * that has any.
+ *
+ * Accommodations, activities and places are preferred: departure and
+ * arrival points of flights would stretch the map over half the globe, so a
+ * list only falls back to them if it has nothing else. Locations without
+ * coordinates are skipped.
+ */
+export function getFocusLocations(
+  ...candidates: (Location[] | undefined)[]
+): Location[] {
+  for (const locations of candidates) {
+    const located = (locations ?? []).filter(hasCoordinates);
+    const stays = located.filter(
+      (location) => !isTransportationLocation(location),
+    );
+    if (stays.length > 0) {
+      return stays;
+    }
+    if (located.length > 0) {
+      return located;
+    }
+  }
+  return [];
+}
+
 export function addColor(
   locations: Location[],
   stageType: MapScopeType,
