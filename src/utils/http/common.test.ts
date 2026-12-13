@@ -1,6 +1,7 @@
-import { describe, expect, it } from '@jest/globals';
+import { afterEach, describe, expect, it } from '@jest/globals';
 
-import { handleBackendRequestError } from './common';
+import { handleBackendRequestError, OFFLINE_STATUS } from './common';
+import { isOffline, markOnline } from '../offline/connectivity';
 
 /**
  * Diese Tests überprüfen die handleBackendRequestError() Funktion
@@ -273,5 +274,34 @@ describe('http/common utilities - handleBackendRequestError', () => {
         expect(typeof result.status).toBe('number');
       });
     });
+  });
+});
+
+describe('http/common utilities - offline detection', () => {
+  afterEach(() => {
+    markOnline();
+  });
+
+  it('reports a request without any response as offline', () => {
+    const networkError = {
+      isAxiosError: true,
+      message: 'Network Error',
+    } as any;
+
+    const result = handleBackendRequestError(networkError, 'Request failed');
+
+    expect(result).toEqual({ status: OFFLINE_STATUS, error: 'Request failed' });
+    expect(isOffline()).toBe(true);
+  });
+
+  it('does not treat errors with a response as offline', () => {
+    const serverError = {
+      isAxiosError: true,
+      response: { status: 503, data: {} },
+    } as any;
+
+    handleBackendRequestError(serverError, 'Request failed');
+
+    expect(isOffline()).toBe(false);
   });
 });

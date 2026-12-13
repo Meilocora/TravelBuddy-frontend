@@ -2,6 +2,17 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useEffect, useState } from 'react';
 import { Buffer } from 'buffer';
 import { fetchUserInfos, refreshAuthToken } from '../utils/http';
+import { OFFLINE_STATUS } from '../utils/http/common';
+import {
+  clearCache,
+  loadCachedDataIfOffline,
+  saveToCache,
+} from '../utils/offline/cache';
+
+interface CachedUserInfo {
+  username: string | null;
+  email: string | null;
+}
 
 interface AuthContextType {
   fetchUserInfo: () => Promise<void | string>;
@@ -56,6 +67,12 @@ export default function AuthContextProvider({
             setRefreshToken(newRefreshToken);
             AsyncStorage.setItem('token', newToken);
             AsyncStorage.setItem('refreshToken', newRefreshToken);
+          } else if (status === OFFLINE_STATUS) {
+            // Offline the token cannot be renewed. Stay logged in with the
+            // expired one to show the cached data; once online again, the
+            // first request gets a 401 and the api client renews the token.
+            setAuthToken(storedToken);
+            setRefreshToken(storedRefreshToken);
           } else {
             return;
           }
@@ -86,6 +103,8 @@ export default function AuthContextProvider({
     setUsername(null);
     AsyncStorage.removeItem('token');
     AsyncStorage.removeItem('refreshToken');
+    // The cached travel data belongs to this user only
+    clearCache();
   }
 
   async function useRefreshToken(refreshToken: string) {
@@ -107,9 +126,23 @@ export default function AuthContextProvider({
     if (!response.error) {
       setUsername(response.username!);
       setEmail(response.email!);
-    } else {
-      return response.error;
+      saveToCache<CachedUserInfo>('userInfo', {
+        username: response.username ?? null,
+        email: response.email ?? null,
+      });
+      return;
     }
+
+    const cached = await loadCachedDataIfOffline<CachedUserInfo>(
+      'userInfo',
+      response.status,
+    );
+    if (cached) {
+      setUsername(cached.username);
+      setEmail(cached.email);
+      return;
+    }
+    return response.error;
   }
 
   const value = {

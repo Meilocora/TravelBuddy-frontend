@@ -1,11 +1,21 @@
 import axios, { AxiosResponse } from 'axios';
 
+import { markOffline } from '../offline/connectivity';
+
 const REACT_APP_BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const prefix = `${REACT_APP_BACKEND_URL}/auth`;
+
+/** Status of a request that got no response at all (no internet, server unreachable). */
+export const OFFLINE_STATUS = 0;
 
 export function handleBackendRequestError<
   T extends { status: number; error?: string },
 >(error: unknown, fallbackErrorMessage: string): T {
+  if (axios.isAxiosError(error) && !error.response) {
+    markOffline();
+    return { status: OFFLINE_STATUS, error: fallbackErrorMessage } as T;
+  }
+
   if (
     axios.isAxiosError(error) &&
     error.response?.status.toString()[0] === '4'

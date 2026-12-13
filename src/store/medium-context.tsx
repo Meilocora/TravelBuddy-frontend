@@ -2,6 +2,7 @@ import { createContext, useState } from 'react';
 
 import { MediaStorageMode, Medium } from '../models/media';
 import { fetchAllMedia } from '../utils/http/media';
+import { loadCachedDataIfOffline, saveToCache } from '../utils/offline/cache';
 
 interface MediumContextType {
   media: Medium[];
@@ -38,9 +39,19 @@ export default function MediumContextProvider({
     const response = await fetchAllMedia(storageMode);
     if (!response.error) {
       setMedia(response.media || []);
-    } else {
-      return response.error;
+      saveToCache('media', response.media || []);
+      return;
     }
+
+    const cached = await loadCachedDataIfOffline<Medium[]>(
+      'media',
+      response.status,
+    );
+    if (cached) {
+      setMedia(cached);
+      return;
+    }
+    return response.error;
   }
 
   function findMedium(mediumId: number) {
@@ -78,8 +89,7 @@ export default function MediumContextProvider({
       }
     } else if (mode === 'Stages' && idArray) {
       for (const medium of media) {
-        if (medium.stageId && idArray.includes(medium.stageId))
-          return true;
+        if (medium.stageId && idArray.includes(medium.stageId)) return true;
       }
     } else if (mode === 'PlaceToVisit') {
       for (const medium of media) {

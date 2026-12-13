@@ -2,6 +2,7 @@ import { createContext, useState } from 'react';
 
 import { MapLocation, PlaceToVisit } from '../models';
 import { fetchPlaces } from '../utils/http';
+import { loadCachedDataIfOffline, saveToCache } from '../utils/offline/cache';
 import { calculateDistance } from '../utils/location';
 import { LatLng } from 'react-native-maps';
 
@@ -43,9 +44,19 @@ export default function PlaceContextProvider({
 
     if (!response.error) {
       setPlacesToVisit(response.places || []);
-    } else {
-      return response.error;
+      saveToCache('placesToVisit', response.places || []);
+      return;
     }
+
+    const cached = await loadCachedDataIfOffline<PlaceToVisit[]>(
+      'placesToVisit',
+      response.status,
+    );
+    if (cached) {
+      setPlacesToVisit(cached);
+      return;
+    }
+    return response.error;
   }
 
   function addPlace(place: PlaceToVisit) {
@@ -55,36 +66,36 @@ export default function PlaceContextProvider({
   function toggleFavorite(placeId: number) {
     setPlacesToVisit((prevPlaces) =>
       prevPlaces.map((place) =>
-        place.id === placeId ? { ...place, favorite: !place.favorite } : place
-      )
+        place.id === placeId ? { ...place, favorite: !place.favorite } : place,
+      ),
     );
   }
 
   function toggleVisited(placeId: number) {
     setPlacesToVisit((prevPlaces) =>
       prevPlaces.map((place) =>
-        place.id === placeId ? { ...place, visited: !place.visited } : place
-      )
+        place.id === placeId ? { ...place, visited: !place.visited } : place,
+      ),
     );
   }
 
   function deletePlace(placesToVisitId: number) {
     setPlacesToVisit((prevPlaces) =>
-      prevPlaces.filter((place) => place.id !== placesToVisitId)
+      prevPlaces.filter((place) => place.id !== placesToVisitId),
     );
   }
 
   function updatePlace(updatedPlace: PlaceToVisit) {
     setPlacesToVisit((prevPlaces) =>
       prevPlaces.map((place) =>
-        place.id === updatedPlace.id ? updatedPlace : place
-      )
+        place.id === updatedPlace.id ? updatedPlace : place,
+      ),
     );
   }
 
   function getPlacesByCountry(countryId: number) {
     const foundPlaces = placesToVisit.filter(
-      (place) => place.countryId === countryId
+      (place) => place.countryId === countryId,
     );
     return foundPlaces;
   }
@@ -98,7 +109,7 @@ export default function PlaceContextProvider({
         currentLocation.latitude,
         currentLocation.longitude,
         place.latitude,
-        place.longitude
+        place.longitude,
       );
 
       if (localDistance < 500 && localDistance < nearestDistance) {
