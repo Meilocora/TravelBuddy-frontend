@@ -45,6 +45,7 @@ import {
   findDuplicateLocationMarkerKeys,
   formatMediumToLocation,
   getMapLocationsFromJourney,
+  getFocusLocations,
   getMapLocationsFromStage,
   getRegionForLocations,
   getRemainingCountriesPlacesLocations,
@@ -188,6 +189,20 @@ const Map: React.FC<MapProps> = ({ navigation, route }): ReactElement => {
     showPastLocations,
   ]);
 
+  // 3b) All locations including past ones: when every location is in the
+  // past and hidden, the map still frames the journey instead of staying blank.
+  const allLocations = useMemo(() => {
+    if (route.params?.stage) {
+      return getMapLocationsFromStage(route.params.stage, true);
+    }
+    return getMapLocationsFromJourney(journey!, true);
+  }, [route.params?.stage?.id, journey]);
+
+  const onlyPastLocationsHidden =
+    !showPastLocations &&
+    (baseLocations?.length ?? 0) === 0 &&
+    (allLocations?.length ?? 0) > 0;
+
   // 4) get IDs of all involved countries
   const countryIds = useMemo(() => {
     if (route.params?.stage) {
@@ -238,26 +253,25 @@ const Map: React.FC<MapProps> = ({ navigation, route }): ReactElement => {
     }
   }, [shownLocations]);
 
-  // 7) Calculate initial region
+  // 7) Locations the map frames: the shown ones, else the hidden past ones,
+  // else the country's places
+  const focusLocations = useMemo(
+    () => getFocusLocations(baseLocations, allLocations, shownLocations),
+    [baseLocations, allLocations, shownLocations],
+  );
+
+  // 8) Calculate initial region
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      if (!baseLocations) {
-        return;
-      }
-      const relevant = baseLocations.filter(
-        (l) =>
-          l.locationType !== 'transportation_departure' &&
-          l.locationType !== 'transportation_arrival',
-      );
-      if (relevant.length === 0) return;
-      const next = await getRegionForLocations(relevant);
+      if (focusLocations.length === 0) return;
+      const next = await getRegionForLocations(focusLocations);
       if (!cancelled) setRegion(next);
     })();
     return () => {
       cancelled = true;
     };
-  }, [baseLocations]);
+  }, [focusLocations]);
 
   function handleGoBack() {
     stagesNavigation.navigate('JourneyBottomTabsNavigator', {
@@ -346,28 +360,11 @@ const Map: React.FC<MapProps> = ({ navigation, route }): ReactElement => {
 
   const coords: LatLng[] = useMemo(
     () =>
-      baseLocations
-        ? baseLocations
-            .filter(
-              (l) =>
-                l.locationType !== 'transportation_departure' &&
-                l.locationType !== 'transportation_arrival',
-            )
-            .map((l) => ({
-              latitude: l.data.latitude,
-              longitude: l.data.longitude,
-            }))
-        : shownLocations
-            .filter(
-              (l) =>
-                l.locationType !== 'transportation_departure' &&
-                l.locationType !== 'transportation_arrival',
-            )
-            .map((l) => ({
-              latitude: l.data.latitude,
-              longitude: l.data.longitude,
-            })),
-    [baseLocations, shownLocations],
+      focusLocations.map((l) => ({
+        latitude: l.data.latitude,
+        longitude: l.data.longitude,
+      })),
+    [focusLocations],
   );
 
   useEffect(() => {
@@ -527,7 +524,7 @@ const Map: React.FC<MapProps> = ({ navigation, route }): ReactElement => {
           provider={PROVIDER_GOOGLE}
           style={{ flex: 1 }}
           mapType={mapType}
-          userInterfaceStyle='light'
+          userInterfaceStyle="light"
           customMapStyle={lightMapStyle}
           // Clustering-Feintuning: je nach Dichte kannst du radius/extents anpassen
           radius={RADIUS}
@@ -546,8 +543,8 @@ const Map: React.FC<MapProps> = ({ navigation, route }): ReactElement => {
                 routePoints.length > 2 ? routePoints.slice(1, -1) : undefined
               }
               strokeWidth={4}
-              strokeColor='blue'
-              precision='high'
+              strokeColor="blue"
+              precision="high"
               mode={directionsMode}
               onError={() => setRouteInfo({ display: true })}
               onReady={(result) => {
@@ -566,7 +563,7 @@ const Map: React.FC<MapProps> = ({ navigation, route }): ReactElement => {
                 coordinate={pt}
                 draggable
                 tracksViewChanges={false}
-                pinColor='blue'
+                pinColor="blue"
                 onDragEnd={(e) => {
                   const { latitude, longitude } = e.nativeEvent.coordinate;
                   setRoutePoints((prev) => {
@@ -605,6 +602,24 @@ const Map: React.FC<MapProps> = ({ navigation, route }): ReactElement => {
             })}
         </ClusteredMapView>
       )}
+      {focusLocations.length === 0 && (
+        <View style={styles.emptyState}>
+          <Text style={styles.emptyStateText}>
+            No locations with coordinates yet. Add an accommodation, activity or
+            place with a location to see it on the map.
+          </Text>
+        </View>
+      )}
+      {onlyPastLocationsHidden && (
+        <Pressable
+          style={styles.pastHint}
+          onPress={() => setShowPastLocations(true)}
+        >
+          <Text style={styles.pastHintText}>
+            All locations are in the past. Tap to show them.
+          </Text>
+        </Pressable>
+      )}
       {routeInfo?.display && (
         <RouteInfo
           onClose={() => setRouteInfo(null)}
@@ -639,6 +654,33 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: '90%',
     left: '80%',
+  },
+  emptyState: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 32,
+  },
+  emptyStateText: {
+    color: GlobalStyles.colors.grayDark,
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  pastHint: {
+    position: 'absolute',
+    bottom: 24,
+    left: 16,
+    right: 16,
+    zIndex: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    backgroundColor: GlobalStyles.colors.grayDark,
+  },
+  pastHintText: {
+    color: GlobalStyles.colors.graySoft,
+    fontSize: 14,
+    textAlign: 'center',
   },
   cluster: {
     backgroundColor: GlobalStyles.colors.grayDark,
