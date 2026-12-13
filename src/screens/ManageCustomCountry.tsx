@@ -60,6 +60,7 @@ const ManageCustomCountry: React.FC<ManageCustomCountryProps> = ({
         <IconButton
           icon={Icons.edit}
           onPress={handleChangeEdit}
+          requiresConnection
           color={
             isEditing
               ? GlobalStyles.colors.greenAccent

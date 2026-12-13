@@ -122,6 +122,7 @@ const PlaceContent: React.FC<PlaceContentProps> = ({
           <IconButton
             icon={Icons.edit}
             onPress={handleEditPlace}
+            requiresConnection
             color={GlobalStyles.colors.grayDark}
             containerStyle={styles.button}
             size={24}

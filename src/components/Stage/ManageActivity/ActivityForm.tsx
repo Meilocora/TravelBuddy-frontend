@@ -284,6 +284,7 @@ const ActivityForm: React.FC<ActivityFormProps> = ({
             onPress={validateInputs}
             colorScheme={ColorScheme.neutral}
             disabled={isSubmitting}
+            requiresConnection
           >
             {isSubmitting ? 'Submitting...' : submitButtonLabel}
           </Button>

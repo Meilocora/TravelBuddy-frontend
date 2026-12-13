@@ -61,7 +61,7 @@ See TravelBuddy in action:
   Maintain travel currencies and conversion rates for multi-country journeys.
 
 - **Offline viewing**  
-  The app keeps a copy of the last loaded journeys, countries, places and media entries on the device. Without internet (e.g. on a plane) it shows this copy with a banner stating when it was loaded, and you stay logged in even if your session expired meanwhile. Changes still need a connection. Map tiles and photos stored in the cloud need internet; the cached copy is deleted on logout.
+  The app keeps a copy of the last loaded journeys, countries, places and media entries on the device. Without internet (e.g. on a plane) it shows this copy with a banner stating when it was loaded, and you stay logged in even if your session expired meanwhile. Changes still need a connection: while offline, the buttons that add, edit, delete or mark entries are greyed out. Map tiles and photos stored in the cloud need internet; the cached copy is deleted on logout.
 
 - **Secure user-specific data**  
   JWT authentication and resource-level authorization ensure that users can only access and modify their own data.

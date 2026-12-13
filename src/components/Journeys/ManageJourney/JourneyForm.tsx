@@ -348,6 +348,7 @@ const JourneyForm: React.FC<JourneyFormProps> = ({
                 onPress={validateInputs.bind(this, undefined)}
                 colorScheme={ColorScheme.neutral}
                 disabled={isSubmitting}
+                requiresConnection
               >
                 {isSubmitting ? 'Submitting...' : submitButtonLabel}
               </Button>

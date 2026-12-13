@@ -435,6 +435,7 @@ const CustomCountryForm: React.FC<CustomCountryFormProps> = ({
               <IconButton
                 icon={Icons.delete}
                 onPress={deleteHandler}
+                requiresConnection
                 size={FormLimits.deleteSize}
                 color={GlobalStyles.colors.error500}
               />
@@ -446,6 +447,7 @@ const CustomCountryForm: React.FC<CustomCountryFormProps> = ({
                   onPress={validateInputs}
                   disabled={isSubmitting}
                   style={styles.button}
+                  requiresConnection
                 >
                   {buttonLabel}
                 </Button>

@@ -117,6 +117,7 @@ const JourneyListElement: React.FC<JourneyListElementProps> = ({
             icon={Icons.edit}
             color={GlobalStyles.colors.greenAccent}
             onPress={handleEdit}
+            requiresConnection
             containerStyle={styles.button}
           />
           {hasMedia && (

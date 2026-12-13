@@ -213,6 +213,7 @@ const SpendingForm: React.FC<SpendingFormProps> = ({
             onPress={validateInputs}
             colorScheme={ColorScheme.neutral}
             disabled={isSubmitting}
+            requiresConnection
           >
             {isSubmitting ? 'Submitting...' : submitButtonLabel}
           </Button>

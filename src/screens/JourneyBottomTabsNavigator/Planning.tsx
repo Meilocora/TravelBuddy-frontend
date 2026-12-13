@@ -67,7 +67,12 @@ const Planning: React.FC<PlanningProps> = ({
     navigation.setOptions({
       title: journey?.name,
       headerRight: () => (
-        <IconButton icon={Icons.add} onPress={handleAddStage} size={32} />
+        <IconButton
+          icon={Icons.add}
+          onPress={handleAddStage}
+          size={32}
+          requiresConnection
+        />
       ),
     });
   }, [navigation, journey]);

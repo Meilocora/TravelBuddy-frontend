@@ -160,6 +160,7 @@ const ManageActivity: React.FC<ManageActivityProps> = ({
               icon={Icons.delete}
               color={GlobalStyles.colors.error200}
               onPress={deleteHandler}
+              requiresConnection
               size={FormLimits.deleteSize}
             />
           </View>

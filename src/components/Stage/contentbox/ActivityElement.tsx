@@ -80,12 +80,14 @@ const ActivityListElement: React.FC<ActivityListElementProps> = ({
             <IconButton
               icon={Icons.editFilled}
               onPress={handleEdit.bind(null, activity.id!)}
+              requiresConnection
               color={GlobalStyles.colors.edit}
               containerStyle={listElementStyles.button}
             />
             <IconButton
               icon={Icons.remove}
               onPress={handleDelete.bind(null, activity.id!)}
+              requiresConnection
               color={GlobalStyles.colors.error200}
               containerStyle={listElementStyles.button}
             />

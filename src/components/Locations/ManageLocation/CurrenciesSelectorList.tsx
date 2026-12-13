@@ -162,6 +162,7 @@ const CurrenciesSelectorList: React.FC<CurrenciesSelectorListProps> = ({
             <IconButton
               icon={Icons.add}
               onPress={handleTapAddCurrency}
+              requiresConnection
               color={GlobalStyles.colors.grayDark}
             />
             <IconButton

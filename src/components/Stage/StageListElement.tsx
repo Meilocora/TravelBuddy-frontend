@@ -159,6 +159,7 @@ const StageListElement: React.FC<StageListElementProps> = ({
             icon={Icons.edit}
             color={GlobalStyles.colors.purpleAccent}
             onPress={handleEdit}
+            requiresConnection
             containerStyle={styles.icon}
           />
           {hasMedia && (

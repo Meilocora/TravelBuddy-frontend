@@ -4,6 +4,7 @@ import { ReactElement } from 'react';
 
 import { Icons } from '../../models';
 import { GlobalStyles } from '../../constants/styles';
+import { useIsOffline } from '../../utils/offline/connectivity';
 
 interface IconButtonProps {
   icon: Icons;
@@ -13,6 +14,8 @@ interface IconButtonProps {
   style?: ViewStyle;
   onPress: () => void;
   disabled?: boolean;
+  /** Writes to the backend: greyed out and disabled while offline. */
+  requiresConnection?: boolean;
 }
 
 const IconButton: React.FC<IconButtonProps> = ({
@@ -23,12 +26,21 @@ const IconButton: React.FC<IconButtonProps> = ({
   style,
   onPress,
   disabled = false,
+  requiresConnection = false,
 }): ReactElement => {
+  const isOffline = useIsOffline();
+  const blockedOffline = requiresConnection && isOffline;
+
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => [pressed && styles.pressed, style]}
-      disabled={disabled}
+      style={({ pressed }) => [
+        pressed && styles.pressed,
+        style,
+        blockedOffline && styles.offline,
+      ]}
+      disabled={disabled || blockedOffline}
+      accessibilityState={{ disabled: disabled || blockedOffline }}
     >
       <View
         style={[
@@ -51,6 +63,9 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.75,
+  },
+  offline: {
+    opacity: 0.35,
   },
 });
 

@@ -464,6 +464,7 @@ const TransportationForm: React.FC<TransportationFormProps> = ({
             onPress={validateInputs}
             colorScheme={ColorScheme.neutral}
             disabled={isSubmitting}
+            requiresConnection
           >
             {isSubmitting ? 'Submitting...' : submitButtonLabel}
           </Button>
