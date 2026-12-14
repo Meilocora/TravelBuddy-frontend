@@ -63,7 +63,7 @@ const StageSelector: React.FC<StageSelectorProps> = ({
               icon={Icons.delete}
               onPress={() => onChangeStage(undefined)}
               style={styles.deleteButton}
-              color={GlobalStyles.colors.graySoft}
+              color={GlobalStyles.colors.surfaceMuted}
               disabled={disabled}
             />
           )}

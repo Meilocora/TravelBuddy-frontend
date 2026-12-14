@@ -25,7 +25,7 @@ const HeaderTitle: React.FC<InfoTextProps> = ({ title }): ReactElement => {
 
 const styles = StyleSheet.create({
   title: {
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
     fontSize: 20,
     textAlign: 'center',
     fontWeight: 'bold',

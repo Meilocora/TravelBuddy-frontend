@@ -55,7 +55,7 @@ const ActivityContent: React.FC<ActivityContentProps> = ({
                   longitude: activity.longitude!,
                 })
               }
-              color={GlobalStyles.colors.grayDark}
+              color={GlobalStyles.colors.ink}
               containerStyle={styles.button}
               size={24}
             />
@@ -63,7 +63,7 @@ const ActivityContent: React.FC<ActivityContentProps> = ({
           <IconButton
             icon={Icons.goTo}
             onPress={handleGoToActivity}
-            color={GlobalStyles.colors.grayDark}
+            color={GlobalStyles.colors.ink}
             containerStyle={styles.button}
             size={24}
           />
@@ -79,7 +79,7 @@ const ActivityContent: React.FC<ActivityContentProps> = ({
           <IconButton
             icon={Icons.location}
             onPress={() => {}}
-            color='black'
+            color={GlobalStyles.colors.ink}
             containerStyle={styles.icon}
           />
           <Text style={styles.text} ellipsizeMode='tail' numberOfLines={1}>
@@ -90,7 +90,7 @@ const ActivityContent: React.FC<ActivityContentProps> = ({
           <IconButton
             icon={Icons.currency}
             onPress={() => {}}
-            color='black'
+            color={GlobalStyles.colors.ink}
             containerStyle={styles.icon}
           />
           <Text style={styles.text} ellipsizeMode='tail' numberOfLines={1}>
@@ -129,14 +129,14 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: 'bold',
     textAlign: 'center',
-    color: 'black',
+    color: GlobalStyles.colors.ink,
     maxWidth: '80%',
   },
   linkHeader: {
     fontSize: 20,
     fontWeight: 'bold',
     textAlign: 'center',
-    color: 'black',
+    color: GlobalStyles.colors.ink,
     textDecorationLine: 'underline',
   },
   description: {

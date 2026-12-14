@@ -1,3 +1,4 @@
+import { GlobalStyles } from '../../../constants/styles';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ReactElement } from 'react';
 
@@ -12,8 +13,7 @@ const MainGradient: React.FC = (): ReactElement => {
         right: 0,
         bottom: 0,
       }}
-      colors={['#F1FAF3', '#d3f3dfff', '#b5f1c6']}
-      locations={[0.6, 0.8, 1]}
+      colors={[GlobalStyles.colors.bg, GlobalStyles.colors.bg]}
     />
   );
 };

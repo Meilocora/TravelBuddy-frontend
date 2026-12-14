@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import {
-  BottomTabsParamList,
   Icons,
   FormLimits,
   StackParamList,
@@ -13,11 +12,7 @@ import { GlobalStyles } from '../constants/styles';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import Modal from '../components/UI/Modal';
 import ErrorOverlay from '../components/UI/ErrorOverlay';
-import {
-  NavigationProp,
-  RouteProp,
-  useNavigation,
-} from '@react-navigation/native';
+import { RouteProp } from '@react-navigation/native';
 import { MediumContext } from '../store/medium-context';
 import { Medium, MediumValues } from '../models/media';
 import { UserContext } from '../store/user-context';
@@ -41,9 +36,6 @@ const ManageMedium: React.FC<ManageMediumProps> = ({
 }): ReactElement => {
   const [error, setError] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
-
-  const galleryNavigation =
-    useNavigation<NavigationProp<BottomTabsParamList>>();
 
   const mediumCtx = useContext(MediumContext);
   const userCtx = useContext(UserContext);
@@ -81,9 +73,9 @@ const ManageMedium: React.FC<ManageMediumProps> = ({
       );
       if (status.toString()[0] === '2') {
         const popupText = 'Medium successfully deleted!';
-        galleryNavigation.navigate('Gallery', {
-          popupText: popupText,
-          refresh: true,
+        navigation.navigate('BottomTabsNavigator', {
+          screen: 'Gallery',
+          params: { popupText: popupText, refresh: true },
         });
       } else {
         setError(error!);
@@ -161,7 +153,7 @@ const ManageMedium: React.FC<ManageMediumProps> = ({
           <View style={styles.btnContainer}>
             <IconButton
               icon={Icons.delete}
-              color={GlobalStyles.colors.error200}
+              color={GlobalStyles.colors.danger}
               onPress={deleteHandler}
               requiresConnection
               size={FormLimits.deleteSize}

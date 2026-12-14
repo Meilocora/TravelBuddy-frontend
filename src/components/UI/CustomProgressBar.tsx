@@ -81,14 +81,14 @@ const CustomProgressBar: React.FC<CustomProgressBarProps> = ({
     extrapolate: 'clamp',
   });
 
-  let accentColor = GlobalStyles.colors.greenAccent;
+  let accentColor = GlobalStyles.colors.primary;
 
   if (colorScheme === ColorScheme.accent) {
-    accentColor = GlobalStyles.colors.amberAccent;
+    accentColor = GlobalStyles.colors.primary;
   } else if (colorScheme === ColorScheme.complementary) {
-    accentColor = GlobalStyles.colors.purpleAccent;
+    accentColor = GlobalStyles.colors.primary;
   } else if (isCompleted) {
-    accentColor = GlobalStyles.colors.grayMedium;
+    accentColor = GlobalStyles.colors.inkMuted;
   }
 
   return (
@@ -152,18 +152,18 @@ const styles = StyleSheet.create({
   labelRight: {
     fontSize: 12,
     fontStyle: 'italic',
-    color: GlobalStyles.colors.grayMedium,
+    color: GlobalStyles.colors.inkMuted,
   },
   track: {
     height: 8,
     borderRadius: 4,
     overflow: 'hidden',
-    backgroundColor: GlobalStyles.colors.graySoft,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
   },
   trackUpcoming: {
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: GlobalStyles.colors.grayMedium,
+    borderColor: GlobalStyles.colors.inkMuted,
     backgroundColor: 'transparent',
   },
   fill: {

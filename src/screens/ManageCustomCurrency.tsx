@@ -5,11 +5,10 @@ import React, {
   useState,
 } from 'react';
 import { View, StyleSheet } from 'react-native';
-import { RouteProp, useNavigation } from '@react-navigation/native';
+import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import {
-  BottomTabsParamList,
   CustomCurrencyValues,
   FormLimits,
   Icons,
@@ -37,9 +36,6 @@ const ManageCustomCurrency: React.FC<ManageCustomCurrencyProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const allJourneysNavigation =
-    useNavigation<NativeStackNavigationProp<BottomTabsParamList>>();
-
   const userCtx = useContext(UserContext);
 
   const currencyId = route.params.currencyId;
@@ -59,7 +55,7 @@ const ManageCustomCurrency: React.FC<ManageCustomCurrencyProps> = ({
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      headerTintColor: GlobalStyles.colors.grayDark,
+      headerTintColor: GlobalStyles.colors.ink,
       headerTitle: () => (
         <HeaderTitle title={`${currencyId ? 'Manage' : 'Add'} Currency`} />
       ),
@@ -72,8 +68,9 @@ const ManageCustomCurrency: React.FC<ManageCustomCurrencyProps> = ({
       if (!error && status === 200) {
         userCtx.fetchUserData();
         const popupText = 'Currency successfully deleted!';
-        allJourneysNavigation.navigate('AllJourneys', {
-          popupText: popupText,
+        navigation.navigate('BottomTabsNavigator', {
+          screen: 'AllJourneys',
+          params: { popupText: popupText },
         });
       } else {
         setError(error!);
@@ -95,7 +92,7 @@ const ManageCustomCurrency: React.FC<ManageCustomCurrencyProps> = ({
   }
 
   function cancelHandler() {
-    allJourneysNavigation.navigate('AllJourneys', {});
+    navigation.navigate('BottomTabsNavigator', { screen: 'AllJourneys' });
   }
 
   async function confirmHandler({ status, error }: ManageCurrencyProps) {
@@ -106,8 +103,9 @@ const ManageCustomCurrency: React.FC<ManageCustomCurrencyProps> = ({
       } else {
         userCtx.fetchUserData();
         const popupText = 'Currency successfully updated!';
-        allJourneysNavigation.navigate('AllJourneys', {
-          popupText: popupText,
+        navigation.navigate('BottomTabsNavigator', {
+          screen: 'AllJourneys',
+          params: { popupText: popupText },
         });
       }
     } else {
@@ -117,8 +115,9 @@ const ManageCustomCurrency: React.FC<ManageCustomCurrencyProps> = ({
       } else {
         userCtx.fetchUserData();
         const popupText = 'Currency successfully added!';
-        allJourneysNavigation.navigate('AllJourneys', {
-          popupText: popupText,
+        navigation.navigate('BottomTabsNavigator', {
+          screen: 'AllJourneys',
+          params: { popupText: popupText },
         });
       }
     }
@@ -152,7 +151,7 @@ const ManageCustomCurrency: React.FC<ManageCustomCurrencyProps> = ({
           <View style={styles.btnContainer}>
             <IconButton
               icon={Icons.delete}
-              color={GlobalStyles.colors.error200}
+              color={GlobalStyles.colors.danger}
               onPress={deleteHandler}
               requiresConnection
               size={FormLimits.deleteSize}

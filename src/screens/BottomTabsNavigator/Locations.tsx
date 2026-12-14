@@ -62,7 +62,7 @@ const Locations: React.FC<LocationsProps> = ({
         <View style={{ flexDirection: 'row' }}>
           {/* <IconButton icon={Icons.currency} onPress={() => {}} size={24} /> */}
           <IconButton
-            color={GlobalStyles.colors.grayDark}
+            color={GlobalStyles.colors.ink}
             size={24}
             icon={Icons.person}
             onPress={() => {

@@ -52,11 +52,11 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
     }
   }, [pickedLocation]);
 
-  let iconStandardColor = GlobalStyles.colors.greenAccent;
+  let iconStandardColor = GlobalStyles.colors.primary;
   if (colorScheme === ColorScheme.complementary) {
-    iconStandardColor = GlobalStyles.colors.purpleAccent;
+    iconStandardColor = GlobalStyles.colors.primary;
   } else if (colorScheme === ColorScheme.accent) {
-    iconStandardColor = GlobalStyles.colors.amberAccent;
+    iconStandardColor = GlobalStyles.colors.primary;
   }
 
   async function pickOnMapHandler() {
@@ -134,10 +134,10 @@ const styles = StyleSheet.create({
     width: 60,
   },
   mapButton: {
-    backgroundColor: GlobalStyles.colors.grayMedium,
+    backgroundColor: GlobalStyles.colors.inkMuted,
   },
   activeMapButton: {
-    backgroundColor: GlobalStyles.colors.graySoft,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
   },
 });
 

@@ -38,7 +38,7 @@ const CustomCheckBox: React.FC<CustomCheckBoxProps> = ({
           icon={value ? Icons.heartFilled : Icons.heartOutline}
           onPress={onPress}
           color={
-            value ? GlobalStyles.colors.favorite : GlobalStyles.colors.grayDark
+            value ? GlobalStyles.colors.favorite : GlobalStyles.colors.ink
           }
           containerStyle={styles.icon}
           size={30}
@@ -48,7 +48,7 @@ const CustomCheckBox: React.FC<CustomCheckBoxProps> = ({
           icon={value ? Icons.eye : Icons.eyeOn}
           onPress={onPress}
           color={
-            value ? GlobalStyles.colors.visited : GlobalStyles.colors.grayDark
+            value ? GlobalStyles.colors.visited : GlobalStyles.colors.ink
           }
           containerStyle={styles.icon}
           size={30}
@@ -57,7 +57,7 @@ const CustomCheckBox: React.FC<CustomCheckBoxProps> = ({
         <IconButton
           icon={value ? Icons.bookFilled : Icons.bookOutline}
           onPress={onPress}
-          color={GlobalStyles.colors.grayDark}
+          color={GlobalStyles.colors.ink}
           containerStyle={styles.icon}
           size={30}
         />
@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
     marginBottom: '5%',
   },
   checkBoxLabel: {
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
   },
   icon: {
     margin: 0,

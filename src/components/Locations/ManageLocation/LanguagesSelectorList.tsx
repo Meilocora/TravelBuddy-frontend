@@ -108,7 +108,7 @@ const LanguagesSelectorList: React.FC<LanguagesSelectorListProps> = ({
             <IconButton
               icon={Icons.filter}
               onPress={handleTapSort}
-              color={GlobalStyles.colors.grayDark}
+              color={GlobalStyles.colors.ink}
               style={
                 sort === 'desc'
                   ? { transform: [{ rotate: '180deg' }] }
@@ -120,7 +120,7 @@ const LanguagesSelectorList: React.FC<LanguagesSelectorListProps> = ({
               onPress={handleTapSearch}
               color={
                 search || searchTerm
-                  ? GlobalStyles.colors.greenAccent
+                  ? GlobalStyles.colors.primary
                   : undefined
               }
             />
@@ -171,8 +171,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 24,
     paddingTop: 24,
-    backgroundColor: GlobalStyles.colors.graySoft,
-    borderColor: GlobalStyles.colors.grayMedium,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
+    borderColor: GlobalStyles.colors.inkMuted,
     borderWidth: 1,
     borderRadius: 20,
     zIndex: 2,
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   header: {
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
     fontSize: 20,
     fontWeight: 'bold',
     textAlign: 'center',
@@ -201,13 +201,13 @@ const styles = StyleSheet.create({
     height: 375,
   },
   chosenListElementContainer: {
-    borderColor: GlobalStyles.colors.greenAccent,
+    borderColor: GlobalStyles.colors.primary,
   },
   chosenListElement: {
-    color: GlobalStyles.colors.greenAccent,
+    color: GlobalStyles.colors.primary,
   },
   mapButton: {
-    backgroundColor: GlobalStyles.colors.grayMedium,
+    backgroundColor: GlobalStyles.colors.inkMuted,
   },
   iconButtonsContainer: {
     flexDirection: 'row',
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 'auto',
   },
   dismissButtonText: {
-    color: GlobalStyles.colors.grayMedium,
+    color: GlobalStyles.colors.inkMuted,
   },
 });
 

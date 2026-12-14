@@ -78,46 +78,46 @@ const styles = StyleSheet.create({
 
 const neutralStyles = StyleSheet.create({
   container: {
-    borderColor: GlobalStyles.colors.grayMedium,
+    borderColor: GlobalStyles.colors.inkMuted,
   },
   popupContent: {
-    color: GlobalStyles.colors.grayMedium,
+    color: GlobalStyles.colors.inkMuted,
   },
 });
 
 const primaryStyles = StyleSheet.create({
   container: {
-    borderColor: GlobalStyles.colors.greenAccent,
+    borderColor: GlobalStyles.colors.primary,
   },
   popupContent: {
-    color: GlobalStyles.colors.greenAccent,
+    color: GlobalStyles.colors.primary,
   },
 });
 
 const accentStyles = StyleSheet.create({
   container: {
-    borderColor: GlobalStyles.colors.amberAccent,
+    borderColor: GlobalStyles.colors.primary,
   },
   popupContent: {
-    color: GlobalStyles.colors.amberAccent,
+    color: GlobalStyles.colors.primary,
   },
 });
 
 const complementaryStyles = StyleSheet.create({
   container: {
-    borderColor: GlobalStyles.colors.purpleAccent,
+    borderColor: GlobalStyles.colors.primary,
   },
   popupContent: {
-    color: GlobalStyles.colors.purpleAccent,
+    color: GlobalStyles.colors.primary,
   },
 });
 
 const errorStyles = StyleSheet.create({
   container: {
-    borderColor: GlobalStyles.colors.error200,
+    borderColor: GlobalStyles.colors.danger,
   },
   popupContent: {
-    color: GlobalStyles.colors.error200,
+    color: GlobalStyles.colors.danger,
   },
 });
 

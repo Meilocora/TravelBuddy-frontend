@@ -1,16 +1,10 @@
 import { ReactElement } from 'react';
-import {
-  Pressable,
-  View,
-  Text,
-  StyleSheet,
-  ViewStyle,
-  TextStyle,
-} from 'react-native';
+import { View, Text, StyleSheet, ViewStyle, TextStyle } from 'react-native';
 
 import { GlobalStyles } from '../../constants/styles';
 import { ButtonMode, ColorScheme } from '../../models';
 import { useIsOffline } from '../../utils/offline/connectivity';
+import PressableScale from './PressableScale';
 
 interface ButtonProps {
   children: string;
@@ -36,6 +30,7 @@ const Button: React.FC<ButtonProps> = ({
 }): ReactElement => {
   const isOffline = useIsOffline();
   const blockedOffline = requiresConnection && isOffline;
+  const isFlat = mode === ButtonMode.flat;
   let schemeStyles = primaryStyles;
 
   if (colorScheme === ColorScheme.accent) {
@@ -53,36 +48,31 @@ const Button: React.FC<ButtonProps> = ({
       style={[
         generalStyles.container,
         style && style,
-        blockedOffline && generalStyles.offline,
+        (blockedOffline || disabled) && generalStyles.inactive,
       ]}
     >
-      <Pressable
+      <PressableScale
         onPress={onPress}
         disabled={disabled || blockedOffline}
+        accessibilityRole='button'
         accessibilityState={{ disabled: disabled || blockedOffline }}
-        style={({ pressed }) => [
-          pressed && [generalStyles.pressed, schemeStyles.pressed],
+        style={[
+          generalStyles.button,
+          schemeStyles.button,
+          isFlat && generalStyles.flat,
         ]}
       >
-        <View
+        <Text
           style={[
-            generalStyles.button,
-            schemeStyles.button,
-            mode === 'flat' && generalStyles.flat,
+            generalStyles.buttonText,
+            schemeStyles.buttonText,
+            isFlat && schemeStyles.flatText,
+            textStyle,
           ]}
         >
-          <Text
-            style={[
-              generalStyles.buttonText,
-              schemeStyles.buttonText,
-              mode === 'flat' && schemeStyles.flatText,
-              textStyle,
-            ]}
-          >
-            {children}
-          </Text>
-        </View>
-      </Pressable>
+          {children}
+        </Text>
+      </PressableScale>
     </View>
   );
 };
@@ -92,98 +82,84 @@ const generalStyles = StyleSheet.create({
     marginVertical: 4,
   },
   button: {
-    borderRadius: 4,
-    padding: 4,
+    minHeight: 44,
+    borderRadius: GlobalStyles.radius.md,
+    paddingVertical: 10,
+    paddingHorizontal: 18,
+    justifyContent: 'center',
   },
   flat: {
     backgroundColor: 'transparent',
   },
   buttonText: {
     textAlign: 'center',
-    fontSize: 16,
-    paddingHorizontal: 4,
+    fontSize: 15,
+    fontWeight: '600',
+    letterSpacing: 0.2,
   },
-  pressed: {
-    opacity: 0.75,
-    borderRadius: 4,
-  },
-  offline: {
-    opacity: 0.35,
+  inactive: {
+    opacity: 0.4,
   },
 });
 
 const neutralStyles = StyleSheet.create({
   button: {
-    backgroundColor: GlobalStyles.colors.grayDark,
+    backgroundColor: GlobalStyles.colors.ink,
   },
   buttonText: {
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.surface,
   },
   flatText: {
-    color: GlobalStyles.colors.grayDark,
-  },
-  pressed: {
-    backgroundColor: GlobalStyles.colors.grayMedium,
+    color: GlobalStyles.colors.ink,
   },
 });
 
 const primaryStyles = StyleSheet.create({
   button: {
-    backgroundColor: GlobalStyles.colors.greenAccent,
+    backgroundColor: GlobalStyles.colors.primary,
   },
   buttonText: {
-    color: GlobalStyles.colors.greenSoft,
+    color: GlobalStyles.colors.onPrimary,
   },
   flatText: {
-    color: GlobalStyles.colors.greenAccent,
-  },
-  pressed: {
-    backgroundColor: GlobalStyles.colors.greenBg,
+    color: GlobalStyles.colors.primary,
   },
 });
 
 const accentStyles = StyleSheet.create({
   button: {
-    backgroundColor: GlobalStyles.colors.amberAccent,
+    backgroundColor: GlobalStyles.colors.accent,
   },
   buttonText: {
-    color: GlobalStyles.colors.amberSoft,
+    color: GlobalStyles.colors.onAccent,
   },
   flatText: {
-    color: GlobalStyles.colors.amberAccent,
-  },
-  pressed: {
-    backgroundColor: GlobalStyles.colors.amberBg,
+    color: GlobalStyles.colors.accentText,
   },
 });
 
+/** Tonal button: soft teal surface, for secondary actions. */
 const complementaryStyles = StyleSheet.create({
   button: {
-    backgroundColor: GlobalStyles.colors.purpleAccent,
+    backgroundColor: GlobalStyles.colors.primarySoft,
   },
   buttonText: {
-    color: GlobalStyles.colors.purpleSoft,
+    color: GlobalStyles.colors.primaryText,
   },
   flatText: {
-    color: GlobalStyles.colors.purpleAccent,
-  },
-  pressed: {
-    backgroundColor: GlobalStyles.colors.purpleBg,
+    color: GlobalStyles.colors.primaryText,
   },
 });
 
 const errorStyles = StyleSheet.create({
   button: {
-    backgroundColor: GlobalStyles.colors.error500,
+    backgroundColor: GlobalStyles.colors.danger,
   },
   buttonText: {
-    color: 'white',
+    color: GlobalStyles.colors.surface,
   },
   flatText: {
-    color: GlobalStyles.colors.error500,
-  },
-  pressed: {
-    backgroundColor: GlobalStyles.colors.error50,
+    color: GlobalStyles.colors.danger,
   },
 });
 

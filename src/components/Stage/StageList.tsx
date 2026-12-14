@@ -14,11 +14,12 @@ import { swapStages, validateIsOver, validateOrders } from '../../utils';
 import IconButton from '../UI/IconButton';
 import FilterSettings from '../UI/FilterSettings';
 import DraggableFlatList from 'react-native-draggable-flatlist';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { GlobalStyles } from '../../constants/styles';
 import ErrorOverlay from '../UI/ErrorOverlay';
 import InfoModal from '../UI/InfoModal';
 import { StagesContext } from '../../store/stages-context';
+import { listItemEntering } from '../../constants/motion';
 
 interface StageListProps {
   journey: Journey;
@@ -89,7 +90,7 @@ const StageList: React.FC<StageListProps> = ({
         <IconButton
           icon={openModal ? Icons.settingsFilled : Icons.settingsOutline}
           onPress={() => setOpenModal((prevValue) => !prevValue)}
-          color={GlobalStyles.colors.grayMedium}
+          color={GlobalStyles.colors.inkMuted}
         />
       </View>
       {openModal && (
@@ -121,26 +122,24 @@ const StageList: React.FC<StageListProps> = ({
           return (
             <>
               {showCountryHeader && (
-                <Text style={styles.countryHeader}>
-                  {item.country?.name ?? 'Unknown country'}
-                </Text>
+                <View style={styles.countryRow}>
+                  <View style={styles.countryRail}>
+                    {index > 0 && <View style={styles.countryLine} />}
+                  </View>
+                  <Text style={styles.countryHeader}>
+                    {item.country?.name ?? 'Unknown country'}
+                  </Text>
+                </View>
               )}
-              <Animated.View
-                entering={FadeInDown.delay(index * 200).duration(500)}
-              >
+              <Animated.View entering={listItemEntering(index)}>
                 <StageListElement
                   onLongPress={drag}
                   journeyId={journey.id}
                   stage={item}
                   isActive={isActive}
+                  isLast={index === shownStages.length - 1}
                 />
               </Animated.View>
-              {index !== shownStages.length - 1 && (
-                <View style={styles.separatorContainer}>
-                  <View style={styles.seperator}></View>
-                  <View style={styles.arrowDown} />
-                </View>
-              )}
               {index === shownStages.length - 1 && (
                 <View style={{ height: 75 }}></View>
               )}
@@ -168,35 +167,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  countryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    minHeight: 40,
+  },
+  countryRail: {
+    width: 28,
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  countryLine: {
+    flex: 1,
+    width: 2,
+    backgroundColor: GlobalStyles.colors.line,
+  },
   countryHeader: {
-    marginTop: 8,
-    marginBottom: 6,
-    textAlign: 'center',
-    fontSize: 18,
-    fontWeight: 'bold',
-    fontStyle: 'italic',
-    color: GlobalStyles.colors.amberText,
-  },
-  separatorContainer: {
-    marginVertical: 4,
-  },
-  seperator: {
-    width: '50.3%',
-    height: 22,
-    alignSelf: 'flex-start',
-    borderRightWidth: 2,
-    borderColor: GlobalStyles.colors.grayDark,
-  },
-  arrowDown: {
-    alignSelf: 'center',
-    width: 0,
-    height: 0,
-    borderLeftWidth: 8,
-    borderRightWidth: 8,
-    borderTopWidth: 10,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderTopColor: GlobalStyles.colors.grayDark,
+    paddingTop: 8,
+    paddingBottom: 4,
+    fontSize: 13,
+    fontWeight: '800',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+    color: GlobalStyles.colors.primaryText,
   },
 });
 

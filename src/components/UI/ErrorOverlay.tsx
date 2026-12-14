@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
   scroll: {
     borderTopWidth: 0.5,
     borderBottomWidth: 0.5,
-    borderColor: GlobalStyles.colors.error500,
+    borderColor: GlobalStyles.colors.dangerDark,
     width: '80%',
     marginHorizontal: 'auto',
   },
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     textAlign: 'center',
     marginVertical: 12,
-    color: GlobalStyles.colors.error500,
+    color: GlobalStyles.colors.dangerDark,
   },
   button: {
     marginVertical: 20,

@@ -44,7 +44,7 @@ const Search: React.FC<SearchProps> = ({
       </View>
       <IconButton
         icon={Icons.delete}
-        color={GlobalStyles.colors.graySoft}
+        color={GlobalStyles.colors.surfaceMuted}
         onPress={() => setSearchTerm('')}
         size={32}
         style={styles.icon}
@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
     height: 75,
   },
   input: {
-    backgroundColor: GlobalStyles.colors.grayMedium,
+    backgroundColor: GlobalStyles.colors.inkMuted,
   },
   icon: {
     position: 'absolute',

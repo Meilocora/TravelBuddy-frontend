@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   container: {
-    backgroundColor: GlobalStyles.colors.graySoft,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
     borderRadius: 12,
     overflow: 'hidden',
     paddingVertical: 6,

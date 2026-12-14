@@ -63,7 +63,7 @@ const TransportationBox: React.FC<TransportationBoxProps> = ({
     >
       <Pressable
         onPress={() => setOpenInfoBox((prevState) => !prevState)}
-        android_ripple={{ color: GlobalStyles.colors.purpleSoft }}
+        android_ripple={{ color: GlobalStyles.colors.primarySoft }}
         style={({ pressed }) => [
           styles.innerContainer,
           pressed && styles.pressed,
@@ -144,7 +144,7 @@ const TransportationBoxItem: React.FC<TransportationBoxItemProps> = ({
         <Text style={styles.itemTitle}>{transportation.type}</Text>
         <IconButton
           icon={Icons.edit}
-          color={GlobalStyles.colors.purpleDark}
+          color={GlobalStyles.colors.primaryDark}
           onPress={() => onPressEdit(transportation.id)}
           requiresConnection
           style={styles.button}
@@ -174,22 +174,18 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   outerContainer: {
-    width: '95%',
-    marginVertical: 10,
-    borderWidth: 1,
-    borderColor: GlobalStyles.colors.purpleDark,
-    borderBottomLeftRadius: 10,
-    borderBottomRightRadius: 10,
+    width: '100%',
+    marginTop: 12,
+    borderRadius: GlobalStyles.radius.md,
     overflow: 'hidden',
-    backgroundColor: GlobalStyles.colors.purpleBg,
+    backgroundColor: GlobalStyles.colors.primarySoft,
   },
   inactiveOuterContainer: {
-    borderColor: GlobalStyles.colors.grayMedium,
-    backgroundColor: GlobalStyles.colors.graySoft,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
   },
   innerContainer: {
-    marginHorizontal: 10,
-    marginVertical: 4,
+    marginHorizontal: 12,
+    marginVertical: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -198,15 +194,15 @@ const styles = StyleSheet.create({
   },
   comment: {
     textAlign: 'center',
-    fontStyle: 'italic',
-    color: GlobalStyles.colors.purpleText,
+    fontSize: 13,
+    color: GlobalStyles.colors.primaryText,
   },
   itemContainer: {
     width: '100%',
     marginTop: 8,
     paddingTop: 4,
-    borderTopWidth: 1,
-    borderTopColor: GlobalStyles.colors.purpleText,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: GlobalStyles.colors.primaryBg,
   },
   itemHeader: {
     flexDirection: 'row',
@@ -214,8 +210,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   itemTitle: {
-    fontWeight: 'bold',
-    color: GlobalStyles.colors.purpleDark,
+    fontWeight: '700',
+    color: GlobalStyles.colors.primaryText,
   },
   pressed: {
     opacity: 0.5,

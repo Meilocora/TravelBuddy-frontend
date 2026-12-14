@@ -14,11 +14,9 @@ const ElementComment: React.FC<ElementCommentProps> = ({
 
 const styles = StyleSheet.create({
   comment: {
-    fontSize: 14,
-    fontStyle: 'italic',
-    textAlign: 'center',
-    color: GlobalStyles.colors.grayMedium,
-    opacity: 0.7,
+    fontSize: 13,
+    marginTop: 2,
+    color: GlobalStyles.colors.inkMuted,
   },
 });
 

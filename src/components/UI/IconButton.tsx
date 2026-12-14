@@ -1,10 +1,11 @@
-import { Pressable, StyleSheet, View, ViewStyle } from 'react-native';
+import { StyleSheet, View, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ReactElement } from 'react';
 
 import { Icons } from '../../models';
 import { GlobalStyles } from '../../constants/styles';
 import { useIsOffline } from '../../utils/offline/connectivity';
+import PressableScale from './PressableScale';
 
 interface IconButtonProps {
   icon: Icons;
@@ -21,7 +22,7 @@ interface IconButtonProps {
 const IconButton: React.FC<IconButtonProps> = ({
   icon,
   size = 24,
-  color = GlobalStyles.colors.grayDark,
+  color = GlobalStyles.colors.ink,
   containerStyle,
   style,
   onPress,
@@ -32,14 +33,13 @@ const IconButton: React.FC<IconButtonProps> = ({
   const blockedOffline = requiresConnection && isOffline;
 
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
-      style={({ pressed }) => [
-        pressed && styles.pressed,
-        style,
-        blockedOffline && styles.offline,
-      ]}
+      scaleTo={0.9}
+      hitSlop={8}
+      style={[style, blockedOffline && styles.offline]}
       disabled={disabled || blockedOffline}
+      accessibilityRole='button'
       accessibilityState={{ disabled: disabled || blockedOffline }}
     >
       <View
@@ -50,7 +50,7 @@ const IconButton: React.FC<IconButtonProps> = ({
       >
         <Ionicons name={icon} size={size} color={color} />
       </View>
-    </Pressable>
+    </PressableScale>
   );
 };
 
@@ -60,9 +60,6 @@ const styles = StyleSheet.create({
     padding: 6,
     marginHorizontal: 8,
     marginVertical: 2,
-  },
-  pressed: {
-    opacity: 0.75,
   },
   offline: {
     opacity: 0.35,

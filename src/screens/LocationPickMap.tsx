@@ -267,12 +267,7 @@ const LocationPickMap: React.FC<LocationPickMapProps> = ({
     }
   }
 
-  let mainColor = GlobalStyles.colors.greenBg;
-  if (initialColorScheme === ColorScheme.complementary) {
-    mainColor = GlobalStyles.colors.purpleBg;
-  } else if (initialColorScheme === ColorScheme.accent) {
-    mainColor = GlobalStyles.colors.amberBg;
-  }
+  const mainColor = GlobalStyles.colors.bg;
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -285,7 +280,7 @@ const LocationPickMap: React.FC<LocationPickMapProps> = ({
         />
       ),
       headerStyle: { backgroundColor: mainColor },
-      headerTintColor: GlobalStyles.colors.grayDark,
+      headerTintColor: GlobalStyles.colors.ink,
     });
   }, []);
 
@@ -479,7 +474,7 @@ const styles = StyleSheet.create({
   searchInput: {
     height: 40,
     borderRadius: 5,
-    backgroundColor: GlobalStyles.colors.graySoft,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
     paddingHorizontal: 10,
   },
   map: {

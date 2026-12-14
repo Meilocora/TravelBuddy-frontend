@@ -141,8 +141,8 @@ const MediaShowMap: React.FC<MediaShowMapProps> = ({
           />
         </>
       ),
-      headerStyle: { backgroundColor: GlobalStyles.colors.greenBg },
-      headerTintColor: GlobalStyles.colors.grayDark,
+      headerStyle: { backgroundColor: GlobalStyles.colors.bg },
+      headerTintColor: GlobalStyles.colors.ink,
     });
   }, [isFav]);
 
@@ -339,14 +339,14 @@ const MediaShowMap: React.FC<MediaShowMapProps> = ({
         <IconButton
           icon={Icons.zoomIn}
           size={42}
-          color={GlobalStyles.colors.grayDark}
+          color={GlobalStyles.colors.ink}
           containerStyle={styles.zoomButton}
           onPress={handleZoomIn}
         />
         <IconButton
           icon={Icons.zoomOut}
           size={42}
-          color={GlobalStyles.colors.grayDark}
+          color={GlobalStyles.colors.ink}
           containerStyle={styles.zoomButton}
           onPress={handleZoomOut}
         />
@@ -377,10 +377,10 @@ const styles = StyleSheet.create({
     margin: 0,
   },
   cluster: {
-    backgroundColor: GlobalStyles.colors.grayDark,
+    backgroundColor: GlobalStyles.colors.ink,
     borderRadius: 50,
     borderWidth: 2,
-    borderColor: GlobalStyles.colors.graySoft,
+    borderColor: GlobalStyles.colors.surfaceMuted,
     minWidth: 44,
     height: 44,
     paddingHorizontal: 8,
@@ -388,7 +388,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   clusterText: {
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.surfaceMuted,
     fontWeight: '700',
     fontSize: 24,
   },
@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   zoomButton: {
-    backgroundColor: GlobalStyles.colors.graySoftSemi,
+    backgroundColor: GlobalStyles.colors.surfaceMutedSemi,
     borderRadius: 10,
     padding: 4,
     margin: 0,

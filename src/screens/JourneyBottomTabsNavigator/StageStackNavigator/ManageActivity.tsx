@@ -74,7 +74,7 @@ const ManageActivity: React.FC<ManageActivityProps> = ({
       headerTitle: () => (
         <HeaderTitle title={isEditing ? 'Edit Activity' : 'Add Activity'} />
       ),
-      headerStyle: { backgroundColor: GlobalStyles.colors.purpleBg },
+      headerStyle: { backgroundColor: GlobalStyles.colors.bg },
     });
   }, [navigation]);
 
@@ -158,7 +158,7 @@ const ManageActivity: React.FC<ManageActivityProps> = ({
           <View style={styles.btnContainer}>
             <IconButton
               icon={Icons.delete}
-              color={GlobalStyles.colors.error200}
+              color={GlobalStyles.colors.danger}
               onPress={deleteHandler}
               requiresConnection
               size={FormLimits.deleteSize}

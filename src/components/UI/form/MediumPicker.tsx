@@ -257,7 +257,7 @@ const CustomMediumPicker: React.FC<CustomMediumPickerProps> = ({
             icon={Icons.folderOpen}
             onPress={handlePickMedium}
             color={
-              url ? GlobalStyles.colors.graySoft : GlobalStyles.colors.grayDark
+              url ? GlobalStyles.colors.surfaceMuted : GlobalStyles.colors.ink
             }
             containerStyle={url ? styles.iconContainer : undefined}
             size={32}
@@ -267,7 +267,7 @@ const CustomMediumPicker: React.FC<CustomMediumPickerProps> = ({
             icon={Icons.cameraOutline}
             onPress={openPhotoCamera}
             color={
-              url ? GlobalStyles.colors.graySoft : GlobalStyles.colors.grayDark
+              url ? GlobalStyles.colors.surfaceMuted : GlobalStyles.colors.ink
             }
             containerStyle={url ? styles.iconContainer : undefined}
             size={32}
@@ -277,7 +277,7 @@ const CustomMediumPicker: React.FC<CustomMediumPickerProps> = ({
             icon={Icons.videocam}
             onPress={openVideoCamera}
             color={
-              url ? GlobalStyles.colors.graySoft : GlobalStyles.colors.grayDark
+              url ? GlobalStyles.colors.surfaceMuted : GlobalStyles.colors.ink
             }
             containerStyle={url ? styles.iconContainer : undefined}
             size={32}
@@ -299,14 +299,14 @@ const styles = StyleSheet.create({
   },
   mediumContainer: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.grayMedium,
+    backgroundColor: GlobalStyles.colors.inkMuted,
   },
   video: {
     width: '100%',
     height: '100%',
   },
   iconContainer: {
-    backgroundColor: GlobalStyles.colors.grayDark,
+    backgroundColor: GlobalStyles.colors.ink,
     borderRadius: 15,
     padding: 4,
   },

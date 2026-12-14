@@ -95,7 +95,7 @@ const OverviewDetails: React.FC<OverviewDetailsProps> = ({
           <IconButton
             icon={Icons.duration}
             onPress={() => {}}
-            color={GlobalStyles.colors.grayMedium}
+            color={GlobalStyles.colors.inkMuted}
             containerStyle={styles.icon}
           />
           <Text style={styles.text}>
@@ -106,7 +106,7 @@ const OverviewDetails: React.FC<OverviewDetailsProps> = ({
           <IconButton
             icon={Icons.location}
             onPress={() => {}}
-            color={GlobalStyles.colors.grayMedium}
+            color={GlobalStyles.colors.inkMuted}
             containerStyle={styles.icon}
           />
           <Text style={styles.text}>
@@ -118,7 +118,7 @@ const OverviewDetails: React.FC<OverviewDetailsProps> = ({
           <IconButton
             icon={Icons.images}
             onPress={() => {}}
-            color={GlobalStyles.colors.grayMedium}
+            color={GlobalStyles.colors.inkMuted}
             containerStyle={styles.icon}
           />
           <Text style={styles.text}>{media}</Text>
@@ -129,8 +129,8 @@ const OverviewDetails: React.FC<OverviewDetailsProps> = ({
             onPress={() => {}}
             color={
               budgetExceeded
-                ? GlobalStyles.colors.error200
-                : GlobalStyles.colors.grayMedium
+                ? GlobalStyles.colors.danger
+                : GlobalStyles.colors.inkMuted
             }
             containerStyle={styles.icon}
           />
@@ -162,20 +162,20 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: 6,
     width: '40%',
-    borderColor: GlobalStyles.colors.grayDark,
+    borderColor: GlobalStyles.colors.ink,
     borderWidth: 0.75,
     borderRadius: 10,
   },
   subtitle: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: GlobalStyles.colors.grayMedium,
+    color: GlobalStyles.colors.inkMuted,
   },
   text: {
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
   },
   errorText: {
-    color: GlobalStyles.colors.error200,
+    color: GlobalStyles.colors.danger,
   },
   icon: {
     marginVertical: 0,

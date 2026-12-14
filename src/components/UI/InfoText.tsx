@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     marginTop: 20,
     marginHorizontal: 30,
-    color: GlobalStyles.colors.grayMedium,
+    color: GlobalStyles.colors.inkMuted,
   },
 });
 

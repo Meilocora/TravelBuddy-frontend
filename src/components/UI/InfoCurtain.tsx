@@ -46,62 +46,61 @@ const InfoCurtain: React.FC<InfoCurtainProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    padding: 10,
-    paddingVertical: 20,
-    marginHorizontal: 20,
-    borderRadius: 10,
-    borderBottomRightRadius: 70,
-    borderBottomLeftRadius: 70,
-    margin: 10,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    marginHorizontal: 16,
+    marginVertical: 8,
+    borderRadius: GlobalStyles.radius.lg,
   },
   text: {
-    fontSize: 16,
+    fontSize: 14,
+    lineHeight: 20,
     textAlign: 'center',
   },
 });
 
 const neutralStyles = StyleSheet.create({
   container: {
-    backgroundColor: GlobalStyles.colors.graySoft,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
   },
   text: {
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
   },
 });
 
 const primaryStyles = StyleSheet.create({
   container: {
-    backgroundColor: GlobalStyles.colors.greenBg,
+    backgroundColor: GlobalStyles.colors.primarySoft,
   },
   text: {
-    color: GlobalStyles.colors.greenText,
+    color: GlobalStyles.colors.primaryText,
   },
 });
 
 const accentStyles = StyleSheet.create({
   container: {
-    backgroundColor: GlobalStyles.colors.amberBg,
+    backgroundColor: GlobalStyles.colors.primarySoft,
   },
   text: {
-    color: GlobalStyles.colors.amberText,
+    color: GlobalStyles.colors.primaryText,
   },
 });
 
 const complementaryStyles = StyleSheet.create({
   container: {
-    backgroundColor: GlobalStyles.colors.purpleBg,
+    backgroundColor: GlobalStyles.colors.primarySoft,
   },
   text: {
-    color: GlobalStyles.colors.purpleText,
+    color: GlobalStyles.colors.primaryText,
   },
 });
 
 const errorStyles = StyleSheet.create({
   container: {
-    backgroundColor: GlobalStyles.colors.error500,
+    backgroundColor: GlobalStyles.colors.dangerDark,
   },
   text: {
-    color: GlobalStyles.colors.error50,
+    color: GlobalStyles.colors.dangerSoft,
   },
 });
 

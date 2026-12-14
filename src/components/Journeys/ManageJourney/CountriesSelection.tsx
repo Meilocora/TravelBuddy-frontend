@@ -15,7 +15,7 @@ import { GlobalStyles } from '../../../constants/styles';
 import ListItem from '../../UI/search/ListItem';
 import { FetchCustomCountryResponseProps } from '../../../utils/http/custom_country';
 import Button from '../../UI/Button';
-import { BottomTabsParamList, ColorScheme, Icons } from '../../../models';
+import { ColorScheme, Icons, StackParamList } from '../../../models';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import IconButton from '../../UI/IconButton';
 import Search from '../../Locations/Search';
@@ -42,7 +42,7 @@ const CountriesSelection = ({
   top,
   singleSelect = false,
 }: CountriesSelectionProps): ReactElement => {
-  const navigation = useNavigation<NavigationProp<BottomTabsParamList>>();
+  const navigation = useNavigation<NavigationProp<StackParamList>>();
   const [fetchedData, setFetchedData] = useState<string[]>([]);
   const [sort, setSort] = useState<'asc' | 'desc'>('asc');
   const [search, setSearch] = useState(false);
@@ -84,7 +84,7 @@ const CountriesSelection = ({
   }
 
   function handlePressAdd() {
-    navigation.navigate('Locations');
+    navigation.navigate('BottomTabsNavigator', { screen: 'Locations' });
   }
 
   function handleTapSort() {
@@ -194,7 +194,7 @@ const CountriesSelection = ({
                 icon={Icons.filter}
                 onPress={handleTapSort}
                 color={
-                  sort === 'desc' ? GlobalStyles.colors.greenAccent : undefined
+                  sort === 'desc' ? GlobalStyles.colors.primary : undefined
                 }
                 style={
                   sort === 'desc'
@@ -207,7 +207,7 @@ const CountriesSelection = ({
                 onPress={handleTapSearch}
                 color={
                   search || searchTerm
-                    ? GlobalStyles.colors.greenAccent
+                    ? GlobalStyles.colors.primary
                     : undefined
                 }
               />
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     zIndex: 30,
     paddingVertical: 5,
     paddingHorizontal: 10,
-    backgroundColor: GlobalStyles.colors.greenSoft,
+    backgroundColor: GlobalStyles.colors.primarySoft,
     borderTopRightRadius: 30,
     borderTopLeftRadius: 30,
     borderWidth: 2,
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   header: {
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
     fontSize: 20,
     fontWeight: 'bold',
     textAlign: 'center',

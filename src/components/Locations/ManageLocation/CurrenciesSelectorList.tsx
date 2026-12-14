@@ -112,19 +112,19 @@ const CurrenciesSelectorList: React.FC<CurrenciesSelectorListProps> = ({
                   key={currencyObj.code}
                   style={[
                     styles.listRow,
-                    { borderColor: GlobalStyles.colors.greenAccent },
+                    { borderColor: GlobalStyles.colors.primary },
                     currencyObj.id
-                      ? { backgroundColor: GlobalStyles.colors.amberSoft }
+                      ? { backgroundColor: GlobalStyles.colors.primarySoft }
                       : undefined,
                   ]}
                   onPress={() => deleteCurrency(currencyObj.code)}
                   onLongPress={() => handleLongPress(currencyObj)}
-                  android_ripple={{ color: GlobalStyles.colors.grayMedium }}
+                  android_ripple={{ color: GlobalStyles.colors.inkMuted }}
                 >
                   <Text
                     style={[
                       styles.symbol,
-                      { color: GlobalStyles.colors.greenAccent },
+                      { color: GlobalStyles.colors.primary },
                     ]}
                   >
                     {currencyObj.symbol}
@@ -132,7 +132,7 @@ const CurrenciesSelectorList: React.FC<CurrenciesSelectorListProps> = ({
                   <Text
                     style={[
                       styles.name,
-                      { color: GlobalStyles.colors.greenAccent },
+                      { color: GlobalStyles.colors.primary },
                     ]}
                   >
                     ({currencyObj.name})
@@ -140,7 +140,7 @@ const CurrenciesSelectorList: React.FC<CurrenciesSelectorListProps> = ({
                   <Text
                     style={[
                       styles.conversionRate,
-                      { color: GlobalStyles.colors.greenAccent },
+                      { color: GlobalStyles.colors.primary },
                     ]}
                   >
                     {(1 / currencyObj.conversionRate).toFixed(4).toString()} €
@@ -151,7 +151,7 @@ const CurrenciesSelectorList: React.FC<CurrenciesSelectorListProps> = ({
                   key={defaultCurrency}
                   style={styles.listRow}
                   onPress={() => deleteCurrency(defaultCurrency)}
-                  android_ripple={{ color: GlobalStyles.colors.grayMedium }}
+                  android_ripple={{ color: GlobalStyles.colors.inkMuted }}
                 >
                   <Text style={styles.symbol}>{defaultCurrency}</Text>
                 </Pressable>
@@ -163,12 +163,12 @@ const CurrenciesSelectorList: React.FC<CurrenciesSelectorListProps> = ({
               icon={Icons.add}
               onPress={handleTapAddCurrency}
               requiresConnection
-              color={GlobalStyles.colors.grayDark}
+              color={GlobalStyles.colors.ink}
             />
             <IconButton
               icon={Icons.filter}
               onPress={handleTapSort}
-              color={GlobalStyles.colors.grayDark}
+              color={GlobalStyles.colors.ink}
               style={
                 sort === 'desc'
                   ? { transform: [{ rotate: '180deg' }] }
@@ -180,7 +180,7 @@ const CurrenciesSelectorList: React.FC<CurrenciesSelectorListProps> = ({
               onPress={handleTapSearch}
               color={
                 search || searchTerm
-                  ? GlobalStyles.colors.greenAccent
+                  ? GlobalStyles.colors.primary
                   : undefined
               }
             />
@@ -202,12 +202,12 @@ const CurrenciesSelectorList: React.FC<CurrenciesSelectorListProps> = ({
                   style={[
                     styles.listRow,
                     item.id
-                      ? { backgroundColor: GlobalStyles.colors.amberSoft }
+                      ? { backgroundColor: GlobalStyles.colors.primarySoft }
                       : undefined,
                   ]}
                   onPress={() => changeCurrency(item.code)}
                   onLongPress={() => handleLongPress(item)}
-                  android_ripple={{ color: GlobalStyles.colors.grayMedium }}
+                  android_ripple={{ color: GlobalStyles.colors.inkMuted }}
                 >
                   <Text style={styles.symbol}>{item.symbol}</Text>
                   <Text style={styles.name}>({item.name})</Text>
@@ -245,8 +245,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 24,
     paddingTop: 24,
-    backgroundColor: GlobalStyles.colors.graySoft,
-    borderColor: GlobalStyles.colors.grayMedium,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
+    borderColor: GlobalStyles.colors.inkMuted,
     borderWidth: 1,
     borderRadius: 20,
     zIndex: 2,
@@ -258,19 +258,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   header: {
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
     fontSize: 20,
     fontWeight: 'bold',
     textAlign: 'center',
   },
   chosenListElementContainer: {
-    borderColor: GlobalStyles.colors.greenAccent,
+    borderColor: GlobalStyles.colors.primary,
   },
   chosenListElement: {
-    color: GlobalStyles.colors.greenAccent,
+    color: GlobalStyles.colors.primary,
   },
   mapButton: {
-    backgroundColor: GlobalStyles.colors.grayMedium,
+    backgroundColor: GlobalStyles.colors.inkMuted,
   },
   iconButtonsContainer: {
     flexDirection: 'row',
@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: 5,
     borderWidth: 1,
-    borderColor: GlobalStyles.colors.grayDark,
+    borderColor: GlobalStyles.colors.ink,
     marginVertical: 3,
     alignItems: 'center',
   },
@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 'auto',
   },
   dismissButtonText: {
-    color: GlobalStyles.colors.grayMedium,
+    color: GlobalStyles.colors.inkMuted,
   },
 });
 

@@ -139,12 +139,12 @@ const CurrenciesModal: React.FC<CurrenciesModalProps> = ({
               icon={Icons.add}
               onPress={handleTapAddCurrency}
               requiresConnection
-              color={GlobalStyles.colors.grayDark}
+              color={GlobalStyles.colors.ink}
             />
             <IconButton
               icon={Icons.filter}
               onPress={handleTapSort}
-              color={GlobalStyles.colors.grayDark}
+              color={GlobalStyles.colors.ink}
               style={
                 sort === 'desc'
                   ? { transform: [{ rotate: '180deg' }] }
@@ -156,7 +156,7 @@ const CurrenciesModal: React.FC<CurrenciesModalProps> = ({
               onPress={handleTapSearch}
               color={
                 search || searchTerm
-                  ? GlobalStyles.colors.amberAccent
+                  ? GlobalStyles.colors.primary
                   : undefined
               }
             />
@@ -176,12 +176,12 @@ const CurrenciesModal: React.FC<CurrenciesModalProps> = ({
               style={[
                 styles.listRow,
                 item.id
-                  ? { backgroundColor: GlobalStyles.colors.amberSoft }
+                  ? { backgroundColor: GlobalStyles.colors.primarySoft }
                   : undefined,
               ]}
               onPress={() => onSelectCurrency(item)}
               onLongPress={() => handleLongPress(item)}
-              android_ripple={{ color: GlobalStyles.colors.grayMedium }}
+              android_ripple={{ color: GlobalStyles.colors.inkMuted }}
             >
               <Text style={styles.symbol}>{item.symbol}</Text>
               <Text style={styles.name}>({item.name})</Text>
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
     height: '91%',
     flexDirection: 'column',
     justifyContent: 'flex-start',
-    backgroundColor: GlobalStyles.colors.graySoft,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
     borderTopRightRadius: 30,
     borderTopLeftRadius: 30,
     borderWidth: 2,
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   header: {
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
     fontSize: 20,
     fontWeight: 'bold',
     textAlign: 'center',
@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
     marginHorizontal: '5%',
     borderRadius: 5,
     borderWidth: 1,
-    borderColor: GlobalStyles.colors.grayDark,
+    borderColor: GlobalStyles.colors.ink,
     marginVertical: 3,
     alignItems: 'center',
   },

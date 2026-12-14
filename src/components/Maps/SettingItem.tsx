@@ -1,8 +1,6 @@
 import { ReactElement } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Switch } from 'react-native';
 
-import IconButton from '../UI/IconButton';
-import { Icons } from '../../models';
 import { GlobalStyles } from '../../constants/styles';
 
 interface SettingItemProps {
@@ -19,14 +17,16 @@ const SettingItem: React.FC<SettingItemProps> = ({
   return (
     <View style={styles.settingContainer}>
       <Text style={styles.settingText}>{children}</Text>
-      <IconButton
-        icon={Icons.toggle}
-        onPress={onPress}
-        style={
-          !state ? { transform: [{ scaleX: -1 }], opacity: 0.5 } : undefined
+      <Switch
+        value={state}
+        onValueChange={onPress}
+        trackColor={{
+          false: GlobalStyles.colors.line,
+          true: GlobalStyles.colors.primaryBg,
+        }}
+        thumbColor={
+          state ? GlobalStyles.colors.primary : GlobalStyles.colors.surface
         }
-        size={32}
-        color={GlobalStyles.colors.graySoft}
       />
     </View>
   );
@@ -35,15 +35,15 @@ const SettingItem: React.FC<SettingItemProps> = ({
 const styles = StyleSheet.create({
   settingContainer: {
     flexDirection: 'row',
-    width: '85%',
-    marginHorizontal: 'auto',
     justifyContent: 'space-between',
     alignItems: 'center',
+    minHeight: 44,
   },
   settingText: {
-    color: GlobalStyles.colors.graySoft,
-    fontSize: 16,
-    marginRight: 6,
+    flex: 1,
+    color: GlobalStyles.colors.ink,
+    fontSize: 15,
+    marginRight: 12,
   },
 });
 

@@ -73,7 +73,7 @@ const ManageTransportation: React.FC<ManageTransportationProps> = ({
 
   useLayoutEffect(() => {
     planningNavigation.setOptions({
-      headerStyle: { backgroundColor: GlobalStyles.colors.purpleBg },
+      headerStyle: { backgroundColor: GlobalStyles.colors.bg },
       headerTitle: () => (
         <HeaderTitle
           title={isEditing ? `Manage Transportation` : 'Add Transportation'}
@@ -144,7 +144,7 @@ const ManageTransportation: React.FC<ManageTransportationProps> = ({
             <View style={styles.btnContainer}>
               <IconButton
                 icon={Icons.delete}
-                color={GlobalStyles.colors.error200}
+                color={GlobalStyles.colors.danger}
                 onPress={deleteHandler}
                 requiresConnection
                 size={FormLimits.deleteSize}

@@ -1,6 +1,8 @@
 import { ReactElement } from 'react';
 import { Text, StyleSheet, TextStyle } from 'react-native';
 
+import { GlobalStyles } from '../../../constants/styles';
+
 interface ElementTitleProps {
   children: string;
   style?: TextStyle;
@@ -19,9 +21,10 @@ const ElementTitle: React.FC<ElementTitleProps> = ({
 
 const styles = StyleSheet.create({
   title: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    textAlign: 'center',
+    fontSize: 18,
+    fontWeight: '700',
+    letterSpacing: -0.2,
+    color: GlobalStyles.colors.ink,
   },
 });
 

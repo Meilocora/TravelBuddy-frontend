@@ -153,7 +153,7 @@ const PlacesListItem: React.FC<PlacesListItemProps> = ({
                   icon={Icons.remove}
                   onPress={handleRemove}
                   requiresConnection
-                  color={GlobalStyles.colors.error200}
+                  color={GlobalStyles.colors.danger}
                   containerStyle={styles.button}
                 />
               )}
@@ -169,7 +169,7 @@ const PlacesListItem: React.FC<PlacesListItemProps> = ({
                     <IconButton
                       icon={Icons.image}
                       onPress={() => setShowImage(true)}
-                      color={GlobalStyles.colors.graySoft}
+                      color={GlobalStyles.colors.inkMuted}
                     />
                   </View>
                 ) : (
@@ -201,7 +201,7 @@ const PlacesListItem: React.FC<PlacesListItemProps> = ({
                   <IconButton
                     icon={Icons.images}
                     onPress={() => setShowMedia(true)}
-                    color={GlobalStyles.colors.graySoft}
+                    color={GlobalStyles.colors.inkMuted}
                   />
                 )}
               </View>
@@ -218,24 +218,24 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     paddingHorizontal: 4,
     marginVertical: 5,
-    backgroundColor: GlobalStyles.colors.grayDark,
-    borderRadius: 16,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
+    borderRadius: GlobalStyles.radius.md,
   },
   name: {
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.ink,
     fontSize: 14,
     maxWidth: '60%',
     flexGrow: 3,
     paddingLeft: 6,
   },
   description: {
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.ink,
     fontSize: 12,
     fontStyle: 'italic',
     marginLeft: 4,
   },
   detail: {
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.ink,
     fontSize: 14,
   },
   row: {

@@ -1,6 +1,6 @@
 import { ReactElement, useContext, useState } from 'react';
 import { FlatList, StyleSheet, View, RefreshControlProps } from 'react-native';
-import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { Icons } from '../../models';
 import JourneyListElement from './JourneysListElement';
@@ -11,6 +11,7 @@ import { StagesContext } from '../../store/stages-context';
 import { GlobalStyles } from '../../constants/styles';
 import InfoText from '../UI/InfoText';
 import { usePersistedState } from '../../hooks/usePersistedState';
+import { listItemEntering, listItemExiting } from '../../constants/motion';
 
 interface JourneysListProps {
   refreshControl?: React.ReactElement<RefreshControlProps>;
@@ -45,7 +46,7 @@ const JourneysList: React.FC<JourneysListProps> = ({
         <IconButton
           icon={openModal ? Icons.settingsFilled : Icons.settingsOutline}
           onPress={() => setOpenModal(!openModal)}
-          color={GlobalStyles.colors.grayDark}
+          color={GlobalStyles.colors.ink}
         />
       </View>
       {openModal && (
@@ -58,8 +59,8 @@ const JourneysList: React.FC<JourneysListProps> = ({
           refreshControl={refreshControl}
           renderItem={({ item, index }) => (
             <Animated.View
-              entering={FadeInDown.delay(index * 200).duration(1000)}
-              exiting={FadeOutDown}
+              entering={listItemEntering(index)}
+              exiting={listItemExiting}
             >
               <JourneyListElement journey={item} />
               {index === shownJourneys.length - 1 && (

@@ -47,7 +47,7 @@ const ValidationModal: React.FC<ValidationModalProps> = ({
                 <Pressable
                   key={item.subtitle + index}
                   style={({ pressed }) => pressed && styles.pressed}
-                  android_ripple={{ color: GlobalStyles.colors.grayMedium }}
+                  android_ripple={{ color: GlobalStyles.colors.inkMuted }}
                   onPress={() => onTapItem(item)}
                 >
                   <View style={styles.logElement}>
@@ -86,8 +86,8 @@ const styles = StyleSheet.create({
     marginVertical: 'auto',
     paddingHorizontal: 15,
     paddingVertical: 5,
-    backgroundColor: GlobalStyles.colors.grayMedium,
-    borderColor: GlobalStyles.colors.graySoft,
+    backgroundColor: GlobalStyles.colors.inkMuted,
+    borderColor: GlobalStyles.colors.surfaceMuted,
     borderRadius: 20,
     borderWidth: 1,
     maxHeight: '90%',
@@ -102,21 +102,21 @@ const styles = StyleSheet.create({
     fontSize: 22,
     textAlign: 'center',
     fontWeight: 'bold',
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.surfaceMuted,
     marginBottom: 5,
   },
   titleDescription: {
     fontStyle: 'italic',
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.surfaceMuted,
     opacity: 0.7,
     textAlign: 'center',
   },
   subtitle: {
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.surfaceMuted,
     textDecorationLine: 'underline',
   },
   description: {
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.surfaceMuted,
     opacity: 0.8,
   },
   button: {

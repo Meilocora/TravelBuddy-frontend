@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
   },
   blurcontainer: {
     flex: 1,
-    backgroundColor: GlobalStyles.colors.graySoft,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
     opacity: 0.4,
   },
   container: {
@@ -64,10 +64,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: '100%',
     padding: 24,
-    backgroundColor: GlobalStyles.colors.graySoft,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
     borderTopWidth: 1,
     borderBottomWidth: 1,
-    borderColor: GlobalStyles.colors.grayMedium,
+    borderColor: GlobalStyles.colors.inkMuted,
   },
   contentRow: {
     flexDirection: 'row',
@@ -76,14 +76,14 @@ const styles = StyleSheet.create({
   },
   content: {
     fontSize: 18,
-    color: GlobalStyles.colors.grayMedium,
+    color: GlobalStyles.colors.inkMuted,
     flexWrap: 'wrap',
     textAlign: 'center',
   },
   dots: {
     width: 24,
     fontSize: 18,
-    color: GlobalStyles.colors.grayMedium,
+    color: GlobalStyles.colors.inkMuted,
     textAlign: 'left',
   },
 });

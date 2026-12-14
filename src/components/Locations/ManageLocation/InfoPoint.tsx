@@ -29,25 +29,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 12,
-    backgroundColor: GlobalStyles.colors.greenSoft,
+    backgroundColor: GlobalStyles.colors.primarySoft,
     borderWidth: 0.25,
     marginVertical: 4,
     marginHorizontal: 4,
   },
   touchable: {
-    borderColor: 'gold',
-    shadowColor: 'gold',
+    borderColor: GlobalStyles.colors.primary,
+    shadowColor: GlobalStyles.colors.primary,
     elevation: 4,
     borderWidth: 1,
   },
   value: {
     fontSize: 16,
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
     marginBottom: 2,
   },
   title: {
     fontSize: 12,
-    color: GlobalStyles.colors.grayMedium,
+    color: GlobalStyles.colors.inkMuted,
   },
 });
 

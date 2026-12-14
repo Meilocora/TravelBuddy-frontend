@@ -10,7 +10,7 @@ import {
 
 import TextLink from '../TextLink';
 import { Icons } from '../../../models';
-import IconButton from '../IconButton';
+import { Ionicons } from '@expo/vector-icons';
 import { GlobalStyles } from '../../../constants/styles';
 
 interface ElementDetailProps {
@@ -39,22 +39,23 @@ const ElementDetail = ({
           {title}
         </Text>
       ) : icon ? (
-        <IconButton
-          icon={icon}
-          onPress={() => {}}
-          color={GlobalStyles.colors.grayMedium}
-          containerStyle={styles.icon}
+        <Ionicons
+          name={icon}
+          size={18}
+          color={GlobalStyles.colors.inkMuted}
+          style={styles.icon}
         />
       ) : undefined}
       {!link && (
         <Pressable onPress={onPress}>
-          <Text style={textStyle} numberOfLines={1}>
+          <Text style={[styles.value, textStyle]} numberOfLines={1}>
             {value}
           </Text>
         </Pressable>
       )}
       {link && (
-        <TextLink link={link} textStyle={textStyle}>
+        <TextLink link={link} textStyle={StyleSheet.flatten([styles.value, textStyle])}
+        >
           {value}
         </TextLink>
       )}
@@ -65,22 +66,26 @@ const ElementDetail = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
-    marginTop: 8,
-    marginHorizontal: 4,
-    paddingVertical: 4,
-    minWidth: 100,
-    borderWidth: 0.75,
-    borderRadius: 10,
+    minWidth: 96,
+    alignItems: 'flex-start',
+    gap: 2,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: GlobalStyles.radius.md,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
   },
   title: {
-    fontWeight: 'bold',
-    textAlign: 'center',
-    color: GlobalStyles.colors.grayMedium,
+    fontSize: 12,
+    fontWeight: '500',
+    color: GlobalStyles.colors.inkMuted,
   },
   icon: {
-    marginVertical: 0,
-    paddingVertical: 0,
+    marginBottom: 2,
+  },
+  value: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: GlobalStyles.colors.ink,
   },
 });
 

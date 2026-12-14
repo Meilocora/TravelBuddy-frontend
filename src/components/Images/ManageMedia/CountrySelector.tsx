@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
   },
   header: {
     textAlign: 'center',
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
     borderWidth: 1,
     paddingVertical: 4,
     borderRadius: 20,
@@ -98,16 +98,16 @@ const styles = StyleSheet.create({
   openHeader: {
     borderBottomLeftRadius: 0,
     borderBottomRightRadius: 0,
-    backgroundColor: GlobalStyles.colors.greenSoft,
+    backgroundColor: GlobalStyles.colors.primarySoft,
   },
   errorText: {
     fontSize: 16,
-    color: GlobalStyles.colors.error200,
+    color: GlobalStyles.colors.danger,
     fontStyle: 'italic',
   },
   selectionContainer: {
     position: 'absolute',
-    backgroundColor: GlobalStyles.colors.greenSoft,
+    backgroundColor: GlobalStyles.colors.primarySoft,
     right: 0,
     top: 30,
     zIndex: 1,

@@ -40,11 +40,12 @@ const styles = StyleSheet.create({
     marginHorizontal: 4,
   },
   innerContainer: {
-    backgroundColor: GlobalStyles.colors.grayDark,
-    color: 'white',
-    padding: 6,
-    borderRadius: 6,
-    fontSize: 18,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
+    color: GlobalStyles.colors.ink,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: GlobalStyles.radius.md,
+    fontSize: 16,
     marginVertical: 2,
   },
   containerRow: {
@@ -54,16 +55,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   text: {
-    color: 'white',
+    color: GlobalStyles.colors.ink,
     fontSize: 14,
     flexWrap: 'wrap',
   },
   errorText: {
-    color: GlobalStyles.colors.error200,
+    color: GlobalStyles.colors.danger,
   },
   dateText: {
     textAlign: 'right',
-    color: 'white',
+    color: GlobalStyles.colors.ink,
     fontSize: 14,
     flexWrap: 'wrap',
   },

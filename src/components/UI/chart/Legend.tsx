@@ -66,13 +66,13 @@ const styles = StyleSheet.create({
   text: {
     fontSize: 12,
     flexWrap: 'nowrap',
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
   },
   value: {
     fontSize: 12,
     flexWrap: 'nowrap',
     marginLeft: 2,
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
     fontWeight: 'bold',
   },
 });

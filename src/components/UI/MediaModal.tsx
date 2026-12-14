@@ -256,7 +256,7 @@ const MediaModal: React.FC<MediuaModalProps> = ({
                           ? styles.rotateBackIcon
                           : styles.rotateIcon
                       }
-                      color={GlobalStyles.colors.graySoft}
+                      color={GlobalStyles.colors.surfaceMuted}
                     />
                   ) : (
                     currentMedium &&
@@ -264,7 +264,7 @@ const MediaModal: React.FC<MediuaModalProps> = ({
                     isRotating && (
                       <View style={styles.loaderWrap}>
                         <ActivityIndicator
-                          color={GlobalStyles.colors.graySoft}
+                          color={GlobalStyles.colors.surfaceMuted}
                           size={24}
                         />
                       </View>
@@ -276,7 +276,7 @@ const MediaModal: React.FC<MediuaModalProps> = ({
                   <IconButton
                     icon={Icons.close}
                     onPress={onClose}
-                    color={GlobalStyles.colors.graySoft}
+                    color={GlobalStyles.colors.surfaceMuted}
                     size={30}
                     style={styles.closeIcon}
                   />
@@ -302,7 +302,7 @@ const MediaModal: React.FC<MediuaModalProps> = ({
                         onPress={handlePlayVideo}
                         style={styles.playIcon}
                         size={60}
-                        color={GlobalStyles.colors.graySoft}
+                        color={GlobalStyles.colors.surfaceMuted}
                       />
                     </View>
                   )}
@@ -316,7 +316,7 @@ const MediaModal: React.FC<MediuaModalProps> = ({
                       <IconButton
                         icon={Icons.download}
                         onPress={handleDownload}
-                        color={GlobalStyles.colors.graySoft}
+                        color={GlobalStyles.colors.surfaceMuted}
                         size={28}
                       />
                     )}
@@ -324,7 +324,7 @@ const MediaModal: React.FC<MediuaModalProps> = ({
                       <IconButton
                         icon={Icons.routePlanner}
                         onPress={handleCalcRouteInternal}
-                        color={GlobalStyles.colors.graySoft}
+                        color={GlobalStyles.colors.surfaceMuted}
                         size={28}
                       />
                     )}
@@ -349,7 +349,7 @@ const MediaModal: React.FC<MediuaModalProps> = ({
                         icon={Icons.delete}
                         onPress={handleDelete}
                         requiresConnection
-                        color={GlobalStyles.colors.error200}
+                        color={GlobalStyles.colors.danger}
                         size={28}
                       />
                     )}
@@ -393,7 +393,7 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   timestamp: {
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.surfaceMuted,
     fontStyle: 'italic',
   },
   closeIcon: {
@@ -406,7 +406,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   headerHint: {
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.surfaceMuted,
     fontSize: 12,
   },
   footer: {
@@ -416,7 +416,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.55)',
   },
   description: {
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.surfaceMuted,
     textAlign: 'center',
     marginBottom: 8,
   },
@@ -427,7 +427,7 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   counter: {
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.surfaceMuted,
     textAlign: 'center',
     marginTop: 8,
     fontSize: 12,

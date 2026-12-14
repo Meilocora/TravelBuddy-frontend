@@ -92,7 +92,7 @@ const PlaceContent: React.FC<PlaceContentProps> = ({
             <IconButton
               icon={Icons.goTo}
               onPress={handleGoToStage}
-              color={GlobalStyles.colors.grayDark}
+              color={GlobalStyles.colors.ink}
               containerStyle={styles.button}
               size={24}
             />
@@ -106,7 +106,7 @@ const PlaceContent: React.FC<PlaceContentProps> = ({
                   longitude: place.longitude,
                 })
               }
-              color={GlobalStyles.colors.grayDark}
+              color={GlobalStyles.colors.ink}
               containerStyle={styles.button}
               size={24}
             />
@@ -115,7 +115,7 @@ const PlaceContent: React.FC<PlaceContentProps> = ({
             <IconButton
               icon={Icons.images}
               onPress={() => setShowMedia(true)}
-              color={GlobalStyles.colors.grayDark}
+              color={GlobalStyles.colors.ink}
               containerStyle={styles.button}
             />
           )}
@@ -123,7 +123,7 @@ const PlaceContent: React.FC<PlaceContentProps> = ({
             icon={Icons.edit}
             onPress={handleEditPlace}
             requiresConnection
-            color={GlobalStyles.colors.grayDark}
+            color={GlobalStyles.colors.ink}
             containerStyle={styles.button}
             size={24}
           />
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: 'bold',
     textAlign: 'center',
-    color: 'black',
+    color: GlobalStyles.colors.ink,
     maxWidth: '80%',
     flexWrap: 'wrap',
   },
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: 'bold',
     textAlign: 'center',
-    color: 'black',
+    color: GlobalStyles.colors.ink,
     textDecorationLine: 'underline',
   },
   description: {

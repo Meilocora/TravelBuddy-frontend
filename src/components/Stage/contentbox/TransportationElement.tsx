@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
   },
   itemSeparator: {
     borderTopWidth: 1,
-    borderTopColor: GlobalStyles.colors.purpleText,
+    borderTopColor: GlobalStyles.colors.primaryText,
     paddingTop: 6,
   },
   container: {

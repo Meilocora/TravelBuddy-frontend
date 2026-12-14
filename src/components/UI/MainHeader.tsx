@@ -90,13 +90,17 @@ interface MainHeaderProps {
 }
 
 /**
- * MainHeader with gradient green title using react-native-svg (Expo friendly).
+ * MainHeader with a teal-to-coral gradient title using react-native-svg (Expo friendly).
  */
 const MainHeader: React.FC<MainHeaderProps> = ({
   title,
   containerStyle,
   titleStyle,
-  gradientColors = ['#008000', '#70E000', '#FFFBE6'],
+  gradientColors = [
+    GlobalStyles.colors.primaryDark,
+    GlobalStyles.colors.primary,
+    GlobalStyles.colors.accent,
+  ],
   gradientStart = { x: 0, y: 0.1 },
   gradientEnd = { x: 0, y: 1.5 },
 }): ReactElement => {
@@ -130,7 +134,7 @@ const styles = StyleSheet.create({
     textShadowColor: 'rgba(0,0,0,0.08)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
-    color: GlobalStyles?.colors?.grayMedium ?? '#E7E7E7',
+    color: GlobalStyles.colors.inkMuted,
   },
 });
 

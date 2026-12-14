@@ -90,14 +90,18 @@ const InAppCameraModal: React.FC<Props> = ({
   const [isRecording, setIsRecording] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
 
-  // Hide status bar
+  // Hide the status bar only while the camera is open: the modal stays
+  // mounted in the media form, so hiding on mount hid it for the whole form
   useEffect(() => {
+    if (!visible) {
+      return;
+    }
     StatusBar.setHidden(true, 'none');
 
     return () => {
       StatusBar.setHidden(false, 'none');
     };
-  }, []);
+  }, [visible]);
 
   // Reset state when reopened
   useEffect(() => {

@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
   },
   formContainer: {
     width: '80%',
-    backgroundColor: GlobalStyles.colors.graySoft,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
     borderRadius: 20,
     borderWidth: 1,
   },

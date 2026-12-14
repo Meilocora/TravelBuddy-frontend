@@ -141,7 +141,7 @@ const Gallery: React.FC<GalleryProps> = ({
         <View style={{ flexDirection: 'row' }}>
           {/* <IconButton icon={Icons.currency} onPress={() => {}} size={24} /> */}
           <IconButton
-            color={GlobalStyles.colors.grayDark}
+            color={GlobalStyles.colors.ink}
             size={24}
             icon={Icons.person}
             onPress={() => {
@@ -171,8 +171,8 @@ const Gallery: React.FC<GalleryProps> = ({
           <RefreshControl
             refreshing={false}
             onRefresh={() => mediumCtx.fetchMedia(userCtx.storageMode)}
-            colors={[GlobalStyles.colors.greenAccent]}
-            tintColor={GlobalStyles.colors.greenAccent}
+            colors={[GlobalStyles.colors.primary]}
+            tintColor={GlobalStyles.colors.primary}
           />
         }
       />
@@ -208,7 +208,7 @@ const Gallery: React.FC<GalleryProps> = ({
           onPress={() => setIsDeleting(true)}
           requiresConnection
           icon={Icons.delete}
-          color={GlobalStyles.colors.error200}
+          color={GlobalStyles.colors.danger}
         />
       ) : (
         <FloatingButton
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   indicatorContainer: {
-    backgroundColor: GlobalStyles.colors.graySoftSemi,
+    backgroundColor: GlobalStyles.colors.surfaceMutedSemi,
     opacity: 0.8,
     position: 'absolute',
     width: '100%',

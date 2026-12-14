@@ -53,7 +53,7 @@ const LinkImageModal: React.FC<LinkImageModalProps> = ({
             <IconButton
               icon={Icons.close}
               onPress={handleClose}
-              color={GlobalStyles.colors.graySoft}
+              color={GlobalStyles.colors.surfaceMuted}
               size={32}
             />
           </View>
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   description: {
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.surfaceMuted,
     marginBottom: 6,
     maxWidth: '80%',
   },

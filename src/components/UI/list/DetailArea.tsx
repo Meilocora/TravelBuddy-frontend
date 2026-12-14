@@ -47,10 +47,9 @@ const styles = StyleSheet.create({
   detailsContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    marginTop: 12,
-    paddingTop: 6,
-    width: '95%',
+    gap: 8,
+    marginTop: 14,
+    width: '100%',
   },
 });
 

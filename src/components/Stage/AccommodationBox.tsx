@@ -71,7 +71,7 @@ const AccommodationBox: React.FC<AccommodationBoxProps> = ({
           <IconButton
             icon={Icons.place}
             onPress={() => {}}
-            color={GlobalStyles.colors.grayMedium}
+            color={GlobalStyles.colors.inkMuted}
             containerStyle={styles.icon}
           />
           {stage.accommodation.link ? (
@@ -90,7 +90,7 @@ const AccommodationBox: React.FC<AccommodationBoxProps> = ({
             <IconButton
               icon={Icons.currency}
               onPress={() => {}}
-              color={GlobalStyles.colors.grayMedium}
+              color={GlobalStyles.colors.inkMuted}
               containerStyle={styles.icon}
             />
             <Text style={styles.content}>
@@ -106,14 +106,14 @@ const AccommodationBox: React.FC<AccommodationBoxProps> = ({
                 icon={Icons.checkmarkOutline}
                 onPress={() => {}}
                 containerStyle={styles.icon}
-                color={GlobalStyles.colors.purpleAccent}
+                color={GlobalStyles.colors.primary}
               />
             ) : (
               <IconButton
                 icon={Icons.remove}
                 onPress={() => {}}
                 containerStyle={styles.icon}
-                color={GlobalStyles.colors.purpleAccent}
+                color={GlobalStyles.colors.primary}
               />
             )}
           </Text>
@@ -124,7 +124,7 @@ const AccommodationBox: React.FC<AccommodationBoxProps> = ({
               <IconButton
                 icon={Icons.location}
                 onPress={handleShowLocation}
-                color={GlobalStyles.colors.purpleAccent}
+                color={GlobalStyles.colors.primary}
                 containerStyle={styles.button}
                 size={30}
               />
@@ -138,52 +138,42 @@ const AccommodationBox: React.FC<AccommodationBoxProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 10,
-    marginVertical: 10,
-    borderRadius: 8,
-    borderWidth: 1.5,
-    borderColor: GlobalStyles.colors.grayDark,
+    padding: 12,
+    marginTop: 12,
+    borderRadius: GlobalStyles.radius.md,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
   },
-  titleContainer: {
-    position: 'absolute',
-    left: '50%',
-    top: -12,
-    transform: [{ translateX: -60 }],
-    backgroundColor: GlobalStyles.colors.purpleSoft,
-    paddingHorizontal: 10,
-  },
+  titleContainer: {},
   title: {
-    fontSize: 16,
-    fontWeight: 'bold',
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    color: GlobalStyles.colors.inkMuted,
   },
   inactiveTitleContainer: {
-    position: 'absolute',
-    left: '50%',
-    top: -12,
-    transform: [{ translateX: -60 }],
-    backgroundColor: GlobalStyles.colors.purpleSoft,
-    paddingHorizontal: 10,
+    opacity: 0.6,
   },
   row: {
-    marginTop: 10,
+    marginTop: 8,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
   },
   subtitle: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: GlobalStyles.colors.grayMedium,
+    fontSize: 12,
+    fontWeight: '600',
+    color: GlobalStyles.colors.inkMuted,
     textAlign: 'center',
   },
   content: {
     fontSize: 14,
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
     textAlign: 'center',
   },
   link: {
     fontSize: 14,
-    color: 'blue',
+    color: GlobalStyles.colors.primary,
     textDecorationLine: 'underline',
   },
   button: {

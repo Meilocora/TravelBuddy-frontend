@@ -88,7 +88,7 @@ const ActivityListElement: React.FC<ActivityListElementProps> = ({
               icon={Icons.remove}
               onPress={handleDelete.bind(null, activity.id!)}
               requiresConnection
-              color={GlobalStyles.colors.error200}
+              color={GlobalStyles.colors.danger}
               containerStyle={listElementStyles.button}
             />
           </View>
@@ -154,11 +154,11 @@ const listElementStyles = StyleSheet.create({
     paddingVertical: 2,
     paddingHorizontal: 4,
     marginVertical: 5,
-    backgroundColor: GlobalStyles.colors.grayDark,
-    borderRadius: 16,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
+    borderRadius: GlobalStyles.radius.md,
   },
   name: {
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.ink,
     fontSize: 14,
     maxWidth: '65%',
   },
@@ -195,12 +195,12 @@ const listElementStyles = StyleSheet.create({
   },
   subtitle: {
     marginRight: 2,
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.ink,
     fontWeight: 'bold',
   },
   description: {
     marginVertical: 2,
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.ink,
     fontSize: 12,
     fontStyle: 'italic',
   },

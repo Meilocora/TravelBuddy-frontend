@@ -1,9 +1,8 @@
 import { ReactElement, useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import Animated, {
   Easing,
   interpolate,
-  interpolateColor,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
@@ -15,7 +14,7 @@ import { GlobalStyles } from '../../constants/styles';
 const PLACEHOLDER_COUNT = 3;
 
 interface SkeletonBlockProps {
-  style?: object;
+  style?: StyleProp<ViewStyle>;
   shimmerStyle: object;
 }
 
@@ -42,58 +41,44 @@ const JourneysListSkeleton: React.FC = (): ReactElement => {
 
   const shimmerStyle = useAnimatedStyle(() => {
     return {
-      opacity: interpolate(animation.value, [0, 1], [0.4, 1]),
+      opacity: interpolate(animation.value, [0, 1], [0.45, 1]),
     };
   });
 
+  // Same layout as JourneysListElement, so nothing jumps when data arrives
   return (
     <View style={styles.container}>
       {Array.from({ length: PLACEHOLDER_COUNT }).map((_, index) => (
-        <Animated.View key={index} style={[styles.card, shimmerStyle]}>
-          <View style={styles.actionsColumn}>
+        <View key={index} style={styles.card}>
+          <View style={styles.headerRow}>
+            <View style={styles.headerText}>
+              <SkeletonBlock style={styles.title} shimmerStyle={shimmerStyle} />
+              <SkeletonBlock style={styles.date} shimmerStyle={shimmerStyle} />
+            </View>
+            <SkeletonBlock style={styles.action} shimmerStyle={shimmerStyle} />
+            <SkeletonBlock style={styles.action} shimmerStyle={shimmerStyle} />
+          </View>
+
+          <View style={styles.tiles}>
+            {[0, 1, 2].map((tile) => (
+              <SkeletonBlock
+                key={tile}
+                style={styles.tile}
+                shimmerStyle={shimmerStyle}
+              />
+            ))}
+          </View>
+
+          <View style={styles.chips}>
+            <SkeletonBlock style={styles.chip} shimmerStyle={shimmerStyle} />
             <SkeletonBlock
-              style={styles.actionIcon}
-              shimmerStyle={shimmerStyle}
-            />
-            <SkeletonBlock
-              style={styles.actionIcon}
+              style={[styles.chip, styles.chipShort]}
               shimmerStyle={shimmerStyle}
             />
           </View>
 
-          <View style={styles.content}>
-            <SkeletonBlock style={styles.title} shimmerStyle={shimmerStyle} />
-            <SkeletonBlock
-              style={styles.subtitle}
-              shimmerStyle={shimmerStyle}
-            />
-
-            <View style={styles.detailsGrid}>
-              <SkeletonBlock
-                style={styles.detailCell}
-                shimmerStyle={shimmerStyle}
-              />
-              <SkeletonBlock
-                style={styles.detailCell}
-                shimmerStyle={shimmerStyle}
-              />
-              <SkeletonBlock
-                style={styles.detailCell}
-                shimmerStyle={shimmerStyle}
-              />
-              <SkeletonBlock
-                style={styles.detailCell}
-                shimmerStyle={shimmerStyle}
-              />
-            </View>
-
-            <View style={styles.badgesRow}>
-              <SkeletonBlock style={styles.badge} shimmerStyle={shimmerStyle} />
-              <SkeletonBlock style={styles.badge} shimmerStyle={shimmerStyle} />
-              <SkeletonBlock style={styles.badge} shimmerStyle={shimmerStyle} />
-            </View>
-          </View>
-        </Animated.View>
+          <SkeletonBlock style={styles.progress} shimmerStyle={shimmerStyle} />
+        </View>
       ))}
     </View>
   );
@@ -101,85 +86,73 @@ const JourneysListSkeleton: React.FC = (): ReactElement => {
 
 const styles = StyleSheet.create({
   container: {
-    paddingTop: 12,
+    paddingTop: 8,
     paddingBottom: 32,
   },
   card: {
-    borderColor: GlobalStyles.colors.greenDark,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderLeftWidth: 4,
-    borderRightWidth: 4,
-    borderRadius: 6,
     marginVertical: 8,
-    marginHorizontal: 32,
-    overflow: 'hidden',
-    backgroundColor: GlobalStyles.colors.greenSoft,
-    elevation: 5,
-    shadowColor: GlobalStyles.colors.grayDark,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
+    marginHorizontal: 16,
+    padding: 16,
+    borderRadius: GlobalStyles.radius.lg,
+    backgroundColor: GlobalStyles.colors.surface,
+    ...GlobalStyles.shadow.card,
   },
-  actionsColumn: {
-    position: 'absolute',
-    right: 0,
-    top: 0,
-    zIndex: 1,
-    marginTop: 10,
-    marginRight: 10,
-    gap: 10,
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
   },
-  actionIcon: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-  },
-  content: {
-    padding: 12,
-    alignItems: 'center',
+  headerText: {
+    flex: 1,
+    gap: 8,
   },
   title: {
     height: 18,
-    width: '65%',
-    borderRadius: 6,
-    marginTop: 10,
-    marginBottom: 10,
+    width: '60%',
+    borderRadius: GlobalStyles.radius.sm,
   },
-  subtitle: {
-    height: 14,
-    width: '50%',
-    borderRadius: 6,
-    marginBottom: 12,
+  date: {
+    height: 12,
+    width: '45%',
+    borderRadius: GlobalStyles.radius.sm,
   },
-  detailsGrid: {
-    width: '100%',
+  action: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+  },
+  tiles: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    rowGap: 8,
-    marginTop: 12,
-    marginBottom: 12,
-  },
-  detailCell: {
-    height: 34,
-    width: '40%',
-    borderRadius: 6,
-  },
-  badgesRow: {
-    width: '100%',
-    flexDirection: 'row',
-    justifyContent: 'center',
     gap: 8,
-    flexWrap: 'wrap',
+    marginTop: 14,
   },
-  badge: {
-    width: 68,
-    height: 24,
-    borderRadius: 10,
+  tile: {
+    flex: 1,
+    height: 60,
+    borderRadius: GlobalStyles.radius.md,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
+  },
+  chips: {
+    flexDirection: 'row',
+    gap: 6,
+    marginTop: 12,
+  },
+  chip: {
+    width: 84,
+    height: 26,
+    borderRadius: GlobalStyles.radius.pill,
+  },
+  chipShort: {
+    width: 64,
+  },
+  progress: {
+    height: 6,
+    marginTop: 14,
+    borderRadius: GlobalStyles.radius.pill,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
   },
   skeletonBase: {
-    backgroundColor: GlobalStyles.colors.greenBg,
+    backgroundColor: GlobalStyles.colors.line,
   },
 });
 

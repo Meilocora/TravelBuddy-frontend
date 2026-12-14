@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.95)',
     justifyContent: 'flex-start',
     borderWidth: 2,
-    borderColor: GlobalStyles.colors.grayDark,
+    borderColor: GlobalStyles.colors.ink,
     borderTopLeftRadius: 30,
     borderTopRightRadius: 30,
   },

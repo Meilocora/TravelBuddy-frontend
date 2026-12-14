@@ -147,7 +147,7 @@ const PlacesSelection = ({
           <IconButton
             icon={Icons.map}
             onPress={handlePressMapButton}
-            color={GlobalStyles.colors.graySoft}
+            color={GlobalStyles.colors.surfaceMuted}
             containerStyle={styles.mapButton}
           />
           <Text style={styles.mapText}>Pick on map!</Text>
@@ -162,7 +162,7 @@ const PlacesSelection = ({
                 ,
                 pressed && styles.pressed,
               ]}
-              android_ripple={{ color: GlobalStyles.colors.grayMedium }}
+              android_ripple={{ color: GlobalStyles.colors.inkMuted }}
             >
               <Text style={[styles.listElementText]} numberOfLines={1}>
                 {item.name}
@@ -187,7 +187,7 @@ const PlacesSelection = ({
         <IconButton
           icon={Icons.map}
           onPress={handlePressMapButton}
-          color={GlobalStyles.colors.graySoft}
+          color={GlobalStyles.colors.surfaceMuted}
           containerStyle={styles.mapButton}
         />
         <InfoText content='No items found...' style={styles.info} />
@@ -247,20 +247,20 @@ const styles = StyleSheet.create({
   },
   mapButtonContainer: { marginVertical: 5 },
   mapButton: {
-    backgroundColor: GlobalStyles.colors.grayDark,
+    backgroundColor: GlobalStyles.colors.ink,
     alignSelf: 'center',
   },
   mapText: {
-    color: GlobalStyles.colors.grayMedium,
+    color: GlobalStyles.colors.inkMuted,
     fontStyle: 'italic',
     fontSize: 10,
     textAlign: 'center',
   },
   pressable: {
     paddingVertical: 5,
-    backgroundColor: GlobalStyles.colors.purpleSoft,
+    backgroundColor: GlobalStyles.colors.primarySoft,
     borderWidth: 2,
-    borderColor: GlobalStyles.colors.grayMedium,
+    borderColor: GlobalStyles.colors.inkMuted,
     borderRadius: 10,
     zIndex: 2,
     elevation: 5,
@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: 5,
     borderWidth: 1,
-    borderColor: GlobalStyles.colors.grayDark,
+    borderColor: GlobalStyles.colors.ink,
     marginVertical: 5,
   },
   pressed: {
@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
   },
   listElementText: {
     fontSize: 20,
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
     flexWrap: 'wrap',
   },
 });

@@ -35,13 +35,13 @@ const TransportTypeSelector: React.FC<TransportTypeSelectorProps> = ({
   const [openSelection, setOpenSelection] = useState(false);
   const [transportType, setTransportType] = useState<string>('');
 
-  let bg = GlobalStyles.colors.amberSoft;
-  let bgChosen = GlobalStyles.colors.amberAccent;
-  let textChosen = GlobalStyles.colors.amberSoft;
+  let bg = GlobalStyles.colors.primarySoft;
+  let bgChosen = GlobalStyles.colors.primary;
+  let textChosen = GlobalStyles.colors.primarySoft;
   if (colorscheme === ColorScheme.complementary) {
-    bg = GlobalStyles.colors.purpleSoft;
-    bgChosen = GlobalStyles.colors.purpleAccent;
-    textChosen = bg = GlobalStyles.colors.purpleSoft;
+    bg = GlobalStyles.colors.primarySoft;
+    bgChosen = GlobalStyles.colors.primary;
+    textChosen = bg = GlobalStyles.colors.primarySoft;
   }
 
   useEffect(() => {
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   header: {
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
     fontSize: 20,
     fontWeight: 'bold',
     textAlign: 'center',
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
 
   errorText: {
     fontSize: 16,
-    color: GlobalStyles.colors.error200,
+    color: GlobalStyles.colors.danger,
     fontStyle: 'italic',
   },
   outerSelectionContainer: {
@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
     height: 370,
     paddingHorizontal: 24,
     elevation: 5,
-    borderColor: GlobalStyles.colors.grayMedium,
+    borderColor: GlobalStyles.colors.inkMuted,
     borderWidth: 1,
     borderRadius: 20,
     zIndex: 1,

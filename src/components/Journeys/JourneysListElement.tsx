@@ -1,4 +1,4 @@
-import { View, Pressable, StyleSheet } from 'react-native';
+import { View, StyleSheet, Text } from 'react-native';
 import { ReactElement, useContext, useState } from 'react';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 
@@ -21,6 +21,7 @@ import CountryElement from '../UI/CountryElement';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { MediumContext } from '../../store/medium-context';
 import LocalMediaList from '../Images/LocalMediaList';
+import PressableScale from '../UI/PressableScale';
 
 interface JourneyListElementProps {
   journey: Journey;
@@ -72,7 +73,7 @@ const JourneyListElement: React.FC<JourneyListElementProps> = ({
       icon: Icons.currency,
       value: `${moneyPlanned} / ${moneyAvailable}`,
       textStyle: journey.costs.money_exceeded
-        ? { color: GlobalStyles.colors.error200 }
+        ? { color: GlobalStyles.colors.danger }
         : undefined,
     },
     { title: 'Stages', value: stagesQty.toString() },
@@ -105,124 +106,119 @@ const JourneyListElement: React.FC<JourneyListElementProps> = ({
         handleClose={() => setshowMedia(false)}
         stageIds={stageIds}
       />
-      <View
-        style={[
-          styles.outerContainer,
-          isOver && styles.inactiveOuterContainer,
-          journey.currentJourney && styles.currentOuterContainer,
-        ]}
+      <PressableScale
+        onPress={handleOnPress}
+        accessibilityRole='button'
+        accessibilityLabel={`Open ${journey.name}`}
+        style={[styles.card, isOver && styles.cardOver]}
       >
-        <View style={styles.buttonsContainer}>
-          <IconButton
-            icon={Icons.edit}
-            color={GlobalStyles.colors.greenAccent}
-            onPress={handleEdit}
-            requiresConnection
-            containerStyle={styles.button}
-          />
-          {hasMedia && (
-            <IconButton
-              icon={Icons.images}
-              color={GlobalStyles.colors.greenAccent}
-              onPress={() => setshowMedia(true)}
-              containerStyle={styles.button}
-            />
-          )}
-        </View>
-        <Pressable
-          style={({ pressed }) => pressed && styles.pressed}
-          android_ripple={{ color: GlobalStyles.colors.greenAccent }}
-          onPress={handleOnPress}
-        >
-          <View style={styles.innerContainer}>
-            <View style={styles.headerContainer}>
-              <ElementTitle>{journey.name}</ElementTitle>
-            </View>
-            <ElementComment content={`${startDate} - ${endDate}`} />
-            <DetailArea elementDetailInfo={elementDetailInfo} />
-            <View style={styles.countryRow}>
-              {countryList.map((country, index) => (
-                <CountryElement
-                  country={country}
-                  currentCountry={country.name === currentCountry}
-                  isLast={index === journey.countries.length - 1}
-                  key={`${country.id}+${journey.id}`}
-                />
-              ))}
-              <CustomProgressBar
-                startDate={journey.scheduled_start_time}
-                endDate={journey.scheduled_end_time}
-                colorScheme={ColorScheme.primary}
-              />
-            </View>
+        <View style={styles.headerRow}>
+          <View style={styles.headerText}>
+            <ElementTitle>{journey.name}</ElementTitle>
+            <ElementComment content={`${startDate} – ${endDate}`} />
           </View>
-        </Pressable>
-      </View>
+          <View style={styles.actions}>
+            {journey.currentJourney && (
+              <Text style={[styles.badge, styles.badgeOngoing]}>Ongoing</Text>
+            )}
+            {isOver && (
+              <Text style={[styles.badge, styles.badgeOver]}>Completed</Text>
+            )}
+            {hasMedia && (
+              <IconButton
+                icon={Icons.images}
+                color={GlobalStyles.colors.inkMuted}
+                onPress={() => setshowMedia(true)}
+                containerStyle={styles.iconButton}
+              />
+            )}
+            <IconButton
+              icon={Icons.edit}
+              color={GlobalStyles.colors.inkMuted}
+              onPress={handleEdit}
+              requiresConnection
+              containerStyle={styles.iconButton}
+            />
+          </View>
+        </View>
+        <DetailArea elementDetailInfo={elementDetailInfo} />
+        {countryList.length > 0 && (
+          <View style={styles.countryRow}>
+            {countryList.map((country) => (
+              <CountryElement
+                country={country}
+                currentCountry={country.name === currentCountry}
+                key={`${country.id}+${journey.id}`}
+              />
+            ))}
+          </View>
+        )}
+        <CustomProgressBar
+          startDate={journey.scheduled_start_time}
+          endDate={journey.scheduled_end_time}
+          colorScheme={ColorScheme.primary}
+          style={styles.progress}
+        />
+      </PressableScale>
     </>
   );
 };
 
 const styles = StyleSheet.create({
-  outerContainer: {
-    flex: 1,
-    borderColor: GlobalStyles.colors.greenDark,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderLeftWidth: 4,
-    borderRightWidth: 4,
-    borderRadius: 6,
+  card: {
     marginVertical: 8,
-    marginHorizontal: 32,
-    overflow: 'hidden',
-    backgroundColor: 'transparent',
-    elevation: 5,
-    shadowColor: GlobalStyles.colors.grayDark,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.4,
-    shadowRadius: 4,
+    marginHorizontal: 16,
+    padding: 16,
+    borderRadius: GlobalStyles.radius.lg,
+    backgroundColor: GlobalStyles.colors.surface,
+    ...GlobalStyles.shadow.card,
   },
-  currentOuterContainer: {
-    borderColor: 'gold',
-    elevation: 10,
-    shadowColor: 'gold',
+  cardOver: {
+    opacity: 0.65,
   },
-  inactiveOuterContainer: {
-    borderColor: GlobalStyles.colors.grayMedium,
-    opacity: 0.5,
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
   },
-  pressed: {
-    opacity: 0.5,
-  },
-  innerContainer: {
-    backgroundColor: GlobalStyles.colors.greenSoft,
-    padding: 10,
-    alignItems: 'center',
-  },
-  headerContainer: {
+  headerText: {
     flex: 1,
-    width: '85%',
-    marginRight: '10%',
-    justifyContent: 'center',
   },
-  buttonsContainer: {
-    position: 'absolute',
-    justifyContent: 'flex-end',
-    zIndex: 1,
-    right: 0,
-    top: 0,
-    marginTop: 10,
+  actions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
-  button: {
-    marginHorizontal: 10,
-    marginBottom: 10,
-    padding: 0,
+  iconButton: {
+    margin: 0,
+    padding: 6,
+  },
+  badge: {
+    fontSize: 11,
+    fontWeight: '700',
+    paddingVertical: 3,
+    paddingHorizontal: 9,
+    borderRadius: GlobalStyles.radius.pill,
+    overflow: 'hidden',
+  },
+  badgeOngoing: {
+    color: GlobalStyles.colors.accentText,
+    backgroundColor: GlobalStyles.colors.accentSoft,
+  },
+  badgeOver: {
+    color: GlobalStyles.colors.inkMuted,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
   },
   countryRow: {
-    maxHeight: 60,
-    marginVertical: 4,
-    justifyContent: 'center',
     flexDirection: 'row',
     flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 12,
+  },
+  progress: {
+    width: '100%',
+    marginTop: 14,
+    marginBottom: 0,
   },
 });
 

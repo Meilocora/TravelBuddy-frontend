@@ -162,11 +162,11 @@ const styles = StyleSheet.create({
   header: {
     textAlign: 'center',
     fontSize: 20,
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
   },
   errorText: {
     fontSize: 16,
-    color: GlobalStyles.colors.error200,
+    color: GlobalStyles.colors.danger,
     fontStyle: 'italic',
   },
   selectionContainer: {
@@ -190,24 +190,24 @@ const styles = StyleSheet.create({
   },
   list: {
     paddingHorizontal: 10,
-    borderColor: GlobalStyles.colors.grayMedium,
+    borderColor: GlobalStyles.colors.inkMuted,
     borderWidth: 0.5,
     borderTopRightRadius: 10,
     borderTopLeftRadius: 10,
   },
   separatorText: {
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
     fontStyle: 'italic',
     marginTop: 20,
     marginBottom: 5,
     textAlign: 'center',
   },
   chosenListElement: {
-    backgroundColor: GlobalStyles.colors.grayMedium,
+    backgroundColor: GlobalStyles.colors.inkMuted,
     borderWidth: 0,
   },
   chosenText: {
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
   },
   button: {
     marginHorizontal: 'auto',

@@ -1,12 +1,13 @@
 import { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { FadeInUp } from 'react-native-reanimated';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import IconButton from './IconButton';
 import { Icons } from '../../models';
 import { GlobalStyles } from '../../constants/styles';
 import { Medium } from '../../models/media';
 import { useIsOffline } from '../../utils/offline/connectivity';
+import { Motion } from '../../constants/motion';
 
 interface FloatingButtonProps {
   onPress: (media?: Medium[]) => void;
@@ -26,20 +27,26 @@ const FloatingButton: React.FC<FloatingButtonProps> = ({
   const blockedOffline = requiresConnection && isOffline;
 
   return (
-    <Animated.View style={styles.outerContainer} entering={FadeInUp}>
+    <Animated.View
+      style={styles.outerContainer}
+      entering={ZoomIn.springify()
+        .damping(Motion.spring.damping)
+        .stiffness(Motion.spring.stiffness)}
+    >
       <View
         style={[
           styles.innerContainer,
-          color && { borderColor: color },
+          color && { backgroundColor: color },
           blockedOffline && styles.offline,
         ]}
       >
         <IconButton
           icon={icon}
           onPress={onPress}
-          size={32}
-          color={color ?? GlobalStyles.colors.greenDark}
+          size={28}
+          color={GlobalStyles.colors.onAccent}
           disabled={blockedOffline}
+          containerStyle={styles.icon}
         />
       </View>
     </Animated.View>
@@ -50,16 +57,20 @@ const styles = StyleSheet.create({
   outerContainer: {
     position: 'absolute',
     bottom: 20,
-    alignSelf: 'center',
-    width: '100%',
-    alignItems: 'center',
+    right: 20,
   },
   innerContainer: {
-    borderColor: GlobalStyles.colors.greenDark,
-    borderWidth: 1,
+    width: 58,
+    height: 58,
     borderRadius: 20,
-    elevation: 10,
-    backgroundColor: GlobalStyles.colors.greenSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: GlobalStyles.colors.accent,
+    ...GlobalStyles.shadow.raised,
+  },
+  icon: {
+    margin: 0,
+    padding: 0,
   },
   offline: {
     opacity: 0.35,

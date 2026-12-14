@@ -60,10 +60,10 @@ const styles = StyleSheet.create({
   banner: {
     paddingVertical: 6,
     paddingHorizontal: 12,
-    backgroundColor: GlobalStyles.colors.grayDark,
+    backgroundColor: GlobalStyles.colors.ink,
   },
   text: {
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.surfaceMuted,
     fontSize: 13,
     textAlign: 'center',
   },
