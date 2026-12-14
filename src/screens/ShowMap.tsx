@@ -141,13 +141,7 @@ const ShowMap: React.FC<ShowMapProps> = ({
     }
   }
 
-  let headerstyle = { backgroundColor: GlobalStyles.colors.greenBg };
-  if (route.params?.colorScheme === 'complementary') {
-    headerstyle = { backgroundColor: GlobalStyles.colors.purpleBg };
-  }
-  if (route.params?.colorScheme === 'accent') {
-    headerstyle = { backgroundColor: GlobalStyles.colors.amberBg };
-  }
+  const headerstyle = { backgroundColor: GlobalStyles.colors.bg };
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -177,7 +171,7 @@ const ShowMap: React.FC<ShowMapProps> = ({
         </>
       ),
       headerStyle: headerstyle,
-      headerTintColor: GlobalStyles.colors.grayDark,
+      headerTintColor: GlobalStyles.colors.ink,
     });
   }, [isFav, isVisited]);
 
@@ -512,10 +506,10 @@ const styles = StyleSheet.create({
     margin: 0,
   },
   cluster: {
-    backgroundColor: GlobalStyles.colors.grayDark,
+    backgroundColor: GlobalStyles.colors.ink,
     borderRadius: 50,
     borderWidth: 2,
-    borderColor: GlobalStyles.colors.graySoft,
+    borderColor: GlobalStyles.colors.surfaceMuted,
     minWidth: 44,
     height: 44,
     paddingHorizontal: 8,
@@ -523,7 +517,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   clusterText: {
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.surfaceMuted,
     fontWeight: '700',
     fontSize: 24,
   },

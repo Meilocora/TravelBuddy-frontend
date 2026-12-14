@@ -7,21 +7,14 @@ import { GlobalStyles } from '../../constants/styles';
 interface FilterSettingsProps {
   filter: 'current' | 'all';
   setFilter: (filter: 'current' | 'all') => void;
+  /** Kept for callers; the chips look the same everywhere. */
   colorScheme?: ColorScheme;
 }
 
 const FilterSettings: React.FC<FilterSettingsProps> = ({
   filter,
   setFilter,
-  colorScheme,
 }): ReactElement => {
-  let bg = GlobalStyles.colors.greenBg;
-  if (colorScheme === ColorScheme.accent) {
-    bg = GlobalStyles.colors.amberBg;
-  } else if (colorScheme === ColorScheme.complementary) {
-    bg = GlobalStyles.colors.purpleBg;
-  }
-
   return (
     <Animated.View
       style={styles.container}
@@ -29,22 +22,34 @@ const FilterSettings: React.FC<FilterSettingsProps> = ({
       exiting={FadeOutUp}
     >
       <Pressable
-        style={[
-          styles.button,
-          filter === 'current' ? { backgroundColor: bg } : undefined,
-        ]}
+        style={[styles.button, filter === 'current' && styles.activeButton]}
         onPress={() => setFilter('current')}
+        accessibilityRole='button'
+        accessibilityState={{ selected: filter === 'current' }}
       >
-        <Text style={styles.buttonText}>Current Stages</Text>
+        <Text
+          style={[
+            styles.buttonText,
+            filter === 'current' && styles.activeButtonText,
+          ]}
+        >
+          Current Stages
+        </Text>
       </Pressable>
       <Pressable
-        style={[
-          styles.button,
-          filter === 'all' ? { backgroundColor: bg } : undefined,
-        ]}
+        style={[styles.button, filter === 'all' && styles.activeButton]}
         onPress={() => setFilter('all')}
+        accessibilityRole='button'
+        accessibilityState={{ selected: filter === 'all' }}
       >
-        <Text style={styles.buttonText}>All Stages</Text>
+        <Text
+          style={[
+            styles.buttonText,
+            filter === 'all' && styles.activeButtonText,
+          ]}
+        >
+          All Stages
+        </Text>
       </Pressable>
     </Animated.View>
   );
@@ -54,19 +59,28 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     justifyContent: 'center',
+    gap: 8,
+    marginBottom: 10,
   },
   button: {
-    width: 120,
-    marginBottom: 10,
-    marginHorizontal: 10,
-    paddingVertical: 3,
-    paddingHorizontal: 5,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'black',
+    minHeight: 36,
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    borderRadius: GlobalStyles.radius.pill,
+    backgroundColor: GlobalStyles.colors.surface,
+    ...GlobalStyles.shadow.card,
+  },
+  activeButton: {
+    backgroundColor: GlobalStyles.colors.ink,
   },
   buttonText: {
     textAlign: 'center',
+    fontSize: 13,
+    fontWeight: '600',
+    color: GlobalStyles.colors.ink,
+  },
+  activeButtonText: {
+    color: GlobalStyles.colors.surface,
   },
 });
 

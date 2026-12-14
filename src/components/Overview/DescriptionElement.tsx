@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   text: {
-    color: GlobalStyles.colors.amberText,
+    color: GlobalStyles.colors.primaryText,
     textAlign: 'center',
     fontStyle: 'italic',
   },

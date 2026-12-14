@@ -122,8 +122,8 @@ const MapLocationList: React.FC<MapLocationListProps> = ({
             onPress={toggleButtonVisibility}
             color={
               mapType === 'standard'
-                ? GlobalStyles.colors.grayDark
-                : GlobalStyles.colors.graySoft
+                ? GlobalStyles.colors.ink
+                : GlobalStyles.colors.surfaceMuted
             }
             size={40}
           />
@@ -150,7 +150,7 @@ const MapLocationList: React.FC<MapLocationListProps> = ({
                 <ActivityIcon
                   width={width}
                   height={heigth}
-                  fill={GlobalStyles.colors.grayDark}
+                  fill={GlobalStyles.colors.ink}
                 />
               </Pressable>
               <Pressable
@@ -163,7 +163,7 @@ const MapLocationList: React.FC<MapLocationListProps> = ({
                 <AccommodationIcon
                   width={width}
                   height={heigth}
-                  fill={GlobalStyles.colors.grayDark}
+                  fill={GlobalStyles.colors.ink}
                 />
               </Pressable>
               <Pressable
@@ -176,7 +176,7 @@ const MapLocationList: React.FC<MapLocationListProps> = ({
                 <PlaceToVisitIcon
                   width={width}
                   height={heigth}
-                  fill={GlobalStyles.colors.grayDark}
+                  fill={GlobalStyles.colors.ink}
                 />
               </Pressable>
               <Pressable
@@ -189,7 +189,7 @@ const MapLocationList: React.FC<MapLocationListProps> = ({
                 <PlaneIcon
                   width={width}
                   height={heigth}
-                  fill={GlobalStyles.colors.grayDark}
+                  fill={GlobalStyles.colors.ink}
                 />
               </Pressable>
             </View>
@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 15,
     backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    borderColor: 'black',
+    borderColor: GlobalStyles.colors.line,
     borderWidth: 1,
     borderTopRightRadius: 15,
     borderBottomRightRadius: 15,

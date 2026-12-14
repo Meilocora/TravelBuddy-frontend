@@ -19,17 +19,7 @@ const OverviewChart: React.FC<OverviewChartProps> = ({
 }): ReactElement => {
   const [mode, setMode] = useState<'amount' | 'percentage'>('amount');
 
-  const brightColors = [
-    '#FF6F61',
-    '#FFD700',
-    '#40E0D0',
-    '#FF69B4',
-    '#7CFC00',
-    '#00BFFF',
-    '#FFA500',
-  ];
-
-  const spendingsList = new SpendingsList(brightColors, [journey]);
+  const spendingsList = new SpendingsList(GlobalStyles.chart, [journey]);
   const totalAmount = spendingsList.getTotalAmount();
   const [chartData, setChartData] = useState<ChartData[]>(
     spendingsList.getChartData(mode)
@@ -66,7 +56,7 @@ const OverviewChart: React.FC<OverviewChartProps> = ({
       <Text
         style={{
           fontSize: 20,
-          color: GlobalStyles.colors.grayDark,
+          color: GlobalStyles.colors.ink,
           fontWeight: 'bold',
         }}
         numberOfLines={1}
@@ -82,7 +72,7 @@ const OverviewChart: React.FC<OverviewChartProps> = ({
         <Text
           style={{
             fontSize: 14,
-            color: GlobalStyles.colors.grayDark,
+            color: GlobalStyles.colors.ink,
           }}
           numberOfLines={1}
         >
@@ -91,7 +81,7 @@ const OverviewChart: React.FC<OverviewChartProps> = ({
         <Text
           style={{
             fontSize: 20,
-            color: GlobalStyles.colors.grayDark,
+            color: GlobalStyles.colors.ink,
             fontWeight: 'bold',
           }}
           numberOfLines={1}

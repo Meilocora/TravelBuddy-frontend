@@ -194,7 +194,7 @@ const CountriesSelection = ({
                 icon={Icons.filter}
                 onPress={handleTapSort}
                 color={
-                  sort === 'desc' ? GlobalStyles.colors.greenAccent : undefined
+                  sort === 'desc' ? GlobalStyles.colors.primary : undefined
                 }
                 style={
                   sort === 'desc'
@@ -207,7 +207,7 @@ const CountriesSelection = ({
                 onPress={handleTapSearch}
                 color={
                   search || searchTerm
-                    ? GlobalStyles.colors.greenAccent
+                    ? GlobalStyles.colors.primary
                     : undefined
                 }
               />
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     zIndex: 30,
     paddingVertical: 5,
     paddingHorizontal: 10,
-    backgroundColor: GlobalStyles.colors.greenSoft,
+    backgroundColor: GlobalStyles.colors.primarySoft,
     borderTopRightRadius: 30,
     borderTopLeftRadius: 30,
     borderWidth: 2,
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   header: {
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
     fontSize: 20,
     fontWeight: 'bold',
     textAlign: 'center',

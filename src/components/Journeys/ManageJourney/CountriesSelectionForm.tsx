@@ -102,14 +102,14 @@ const styles = StyleSheet.create({
   },
   headerContainer: {
     borderTopWidth: 3,
-    borderTopColor: GlobalStyles.colors.grayMedium,
+    borderTopColor: GlobalStyles.colors.inkMuted,
     width: '95%',
     paddingVertical: 4,
   },
   header: {
     textAlign: 'center',
     fontSize: 20,
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
   },
   cloudContainer: {
     flexDirection: 'row',
@@ -120,14 +120,14 @@ const styles = StyleSheet.create({
   },
   cloudWrapper: {
     width: '95%',
-    backgroundColor: GlobalStyles.colors.graySoft,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
     height: 70,
     borderBottomWidth: 0.5,
     borderTopWidth: 0.5,
   },
   errorText: {
     fontSize: 16,
-    color: GlobalStyles.colors.error200,
+    color: GlobalStyles.colors.danger,
     fontStyle: 'italic',
   },
 });

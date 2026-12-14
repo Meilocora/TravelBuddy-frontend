@@ -54,7 +54,7 @@ const ManageCustomCountry: React.FC<ManageCustomCountryProps> = ({
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      headerTintColor: GlobalStyles.colors.grayDark,
+      headerTintColor: GlobalStyles.colors.ink,
       headerTitle: () => <HeaderTitle title={'Country Details'} />,
       headerRight: () => (
         <IconButton
@@ -63,8 +63,8 @@ const ManageCustomCountry: React.FC<ManageCustomCountryProps> = ({
           requiresConnection
           color={
             isEditing
-              ? GlobalStyles.colors.greenAccent
-              : GlobalStyles.colors.grayDark
+              ? GlobalStyles.colors.primary
+              : GlobalStyles.colors.ink
           }
         />
       ),

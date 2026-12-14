@@ -98,7 +98,7 @@ const LocationsSelectionModal: React.FC<LocationsSelectionModalProps> = ({
               <ActivityIcon
                 width={width}
                 height={heigth}
-                fill={GlobalStyles.colors.grayDark}
+                fill={GlobalStyles.colors.ink}
               />
             </Pressable>
             <Pressable
@@ -111,7 +111,7 @@ const LocationsSelectionModal: React.FC<LocationsSelectionModalProps> = ({
               <AccommodationIcon
                 width={width}
                 height={heigth}
-                fill={GlobalStyles.colors.grayDark}
+                fill={GlobalStyles.colors.ink}
               />
             </Pressable>
             <Pressable
@@ -124,7 +124,7 @@ const LocationsSelectionModal: React.FC<LocationsSelectionModalProps> = ({
               <PlaceToVisitIcon
                 width={width}
                 height={heigth}
-                fill={GlobalStyles.colors.grayDark}
+                fill={GlobalStyles.colors.ink}
               />
             </Pressable>
             <Pressable
@@ -137,7 +137,7 @@ const LocationsSelectionModal: React.FC<LocationsSelectionModalProps> = ({
               <PlaneIcon
                 width={width}
                 height={heigth}
-                fill={GlobalStyles.colors.grayDark}
+                fill={GlobalStyles.colors.ink}
               />
             </Pressable>
           </View>
@@ -192,8 +192,8 @@ const styles = StyleSheet.create({
     width: '80%',
     alignItems: 'center',
     paddingTop: 10,
-    backgroundColor: GlobalStyles.colors.graySoft,
-    borderColor: GlobalStyles.colors.grayMedium,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
+    borderColor: GlobalStyles.colors.inkMuted,
     borderWidth: 1,
     borderRadius: 20,
     zIndex: 2,
@@ -202,21 +202,21 @@ const styles = StyleSheet.create({
     maxWidth: '80%',
     paddingHorizontal: 5,
     borderBottomWidth: 1,
-    borderBottomColor: GlobalStyles.colors.grayMedium,
+    borderBottomColor: GlobalStyles.colors.inkMuted,
     borderTopRightRadius: 10,
     borderTopLeftRadius: 10,
   },
   listElementContainer: {
-    borderColor: GlobalStyles.colors.grayMedium,
+    borderColor: GlobalStyles.colors.inkMuted,
   },
   listElementText: {
-    color: GlobalStyles.colors.grayMedium,
+    color: GlobalStyles.colors.inkMuted,
   },
   button: {
     marginHorizontal: 'auto',
   },
   buttonText: {
-    color: GlobalStyles.colors.grayMedium,
+    color: GlobalStyles.colors.inkMuted,
   },
 });
 

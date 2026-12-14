@@ -79,7 +79,7 @@ const MediaListElement: React.FC<MediaListElementProps> = ({
           <View style={styles.loadingContainer}>
             <ActivityIndicator
               size='large'
-              color={GlobalStyles.colors.greenAccent}
+              color={GlobalStyles.colors.primary}
             />
           </View>
         )}
@@ -89,7 +89,7 @@ const MediaListElement: React.FC<MediaListElementProps> = ({
               <IconButton
                 icon={Icons.play}
                 onPress={() => setShowModal(true)}
-                color={GlobalStyles.colors.graySoft}
+                color={GlobalStyles.colors.surfaceMuted}
                 containerStyle={styles.playIcon}
                 size={22}
               />
@@ -110,7 +110,7 @@ const MediaListElement: React.FC<MediaListElementProps> = ({
         <IconButton
           icon={Icons.checkmarkOutline}
           onPress={() => {}}
-          color={GlobalStyles.colors.grayDark}
+          color={GlobalStyles.colors.ink}
           style={styles.selectIcon}
           size={30}
         />
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   selectedContainer: {
     opacity: 0.65,
     borderWidth: 1.5,
-    borderColor: GlobalStyles.colors.grayDark,
+    borderColor: GlobalStyles.colors.ink,
   },
   image: {
     width: '100%',

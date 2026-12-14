@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   selectedRow: {
-    backgroundColor: GlobalStyles.colors.amberAccent,
+    backgroundColor: GlobalStyles.colors.primary,
   },
   selectedText: {
     fontWeight: 'bold',

@@ -45,7 +45,7 @@ const RoutePlannerListElement: React.FC<RoutePlannerListElementProps> = ({
       <IconButton
         icon={Icons.close}
         onPress={() => onRemove(name)}
-        color={GlobalStyles.colors.grayDark}
+        color={GlobalStyles.colors.ink}
         size={20}
         containerStyle={styles.iconContainer}
       />
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     width: 200,
   },
   active: {
-    backgroundColor: GlobalStyles.colors.amberBgSemi,
+    backgroundColor: GlobalStyles.colors.primaryBgSemi,
     opacity: 0.7,
   },
   iconContainer: {

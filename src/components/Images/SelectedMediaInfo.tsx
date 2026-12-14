@@ -29,7 +29,7 @@ const SelectedMediaInfo: React.FC<SelectedMediaInfoProps> = ({
               icon={allMediaSelected ? Icons.checkmarkOutline : Icons.circle}
               onPress={selectAllMedia}
               style={styles.circle}
-              color={GlobalStyles.colors.graySoft}
+              color={GlobalStyles.colors.surfaceMuted}
               size={30}
             />
             <Text style={styles.allText}>All</Text>
@@ -58,17 +58,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: GlobalStyles.colors.grayMedium,
+    backgroundColor: GlobalStyles.colors.inkMuted,
     borderBottomWidth: 2,
-    borderColor: GlobalStyles.colors.grayDark,
+    borderColor: GlobalStyles.colors.ink,
   },
   text: {
     fontSize: 20,
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.surfaceMuted,
   },
   button: {
     fontSize: 20,
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.surfaceMuted,
   },
   allContainer: {
     justifyContent: 'center',
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   allText: {
     position: 'absolute',
     top: 33,
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.surfaceMuted,
   },
 });
 

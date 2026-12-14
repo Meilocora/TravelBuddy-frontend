@@ -111,7 +111,7 @@ const SearchElement = <T, U>({
     content = <ErrorOverlay message={error} onPress={() => setError(null)} />;
   } else if (isLoading && debouncedSearchTerm.length > 1) {
     content = (
-      <ActivityIndicator size='large' color={GlobalStyles.colors.amberAccent} />
+      <ActivityIndicator size='large' color={GlobalStyles.colors.primary} />
     );
   } else if (
     debouncedSearchTerm.length > 1 &&
@@ -191,9 +191,9 @@ const styles = StyleSheet.create({
     padding: 10,
     width: '90%',
     marginHorizontal: 'auto',
-    backgroundColor: GlobalStyles.colors.graySoft,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
     borderWidth: 1,
-    borderColor: GlobalStyles.colors.grayDark,
+    borderColor: GlobalStyles.colors.ink,
     borderRadius: 10,
   },
   innerContainer: {

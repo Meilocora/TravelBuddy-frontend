@@ -437,7 +437,7 @@ const CustomCountryForm: React.FC<CustomCountryFormProps> = ({
                 onPress={deleteHandler}
                 requiresConnection
                 size={FormLimits.deleteSize}
-                color={GlobalStyles.colors.error500}
+                color={GlobalStyles.colors.dangerDark}
               />
             )}
             {isEditing && (
@@ -471,7 +471,7 @@ const styles = StyleSheet.create({
   header: {
     fontSize: 22,
     textAlign: 'center',
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
     fontWeight: 'bold',
     marginBottom: 8,
   },

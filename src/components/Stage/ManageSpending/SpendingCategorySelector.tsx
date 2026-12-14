@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 16,
-    color: GlobalStyles.colors.error200,
+    color: GlobalStyles.colors.danger,
     fontStyle: 'italic',
   },
   selectionContainer: {
@@ -143,8 +143,8 @@ const styles = StyleSheet.create({
   },
   listContainer: {
     marginHorizontal: 10,
-    backgroundColor: GlobalStyles.colors.purpleSoft,
-    borderColor: GlobalStyles.colors.grayDark,
+    backgroundColor: GlobalStyles.colors.primarySoft,
+    borderColor: GlobalStyles.colors.ink,
     borderWidth: 1,
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
@@ -153,15 +153,15 @@ const styles = StyleSheet.create({
   list: {
     paddingHorizontal: 5,
     borderBottomWidth: 1,
-    borderBottomColor: GlobalStyles.colors.grayDark,
+    borderBottomColor: GlobalStyles.colors.ink,
     borderTopRightRadius: 10,
     borderTopLeftRadius: 10,
   },
   chosenType: {
-    backgroundColor: GlobalStyles.colors.purpleAccent,
+    backgroundColor: GlobalStyles.colors.primary,
   },
   chosenText: {
-    color: GlobalStyles.colors.purpleSoft,
+    color: GlobalStyles.colors.primarySoft,
     fontWeight: 'bold',
   },
   button: {

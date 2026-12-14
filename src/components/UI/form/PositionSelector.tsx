@@ -33,11 +33,11 @@ const PositionSelector: React.FC<PositionSelectorProps> = ({
   const [openSelection, setOpenSelection] = useState(false);
   const [position, setPosition] = useState<number>(defaultPosition);
 
-  let activeBg = GlobalStyles.colors.amberAccent;
-  let bg = GlobalStyles.colors.amberSoft;
+  let activeBg = GlobalStyles.colors.primary;
+  let bg = GlobalStyles.colors.primarySoft;
   if (colorScheme === ColorScheme.complementary) {
-    activeBg = GlobalStyles.colors.purpleAccent;
-    bg = GlobalStyles.colors.purpleBg;
+    activeBg = GlobalStyles.colors.primary;
+    bg = GlobalStyles.colors.primaryBg;
   }
 
   function handleOpenModal() {
@@ -116,11 +116,11 @@ const styles = StyleSheet.create({
   header: {
     textAlign: 'center',
     fontSize: 20,
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
   },
   errorText: {
     fontSize: 16,
-    color: GlobalStyles.colors.error200,
+    color: GlobalStyles.colors.danger,
     fontStyle: 'italic',
   },
   selectionContainer: {

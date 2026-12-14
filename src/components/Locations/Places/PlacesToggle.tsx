@@ -33,20 +33,20 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     paddingHorizontal: 10,
     borderWidth: 1,
-    borderColor: GlobalStyles.colors.grayDark,
+    borderColor: GlobalStyles.colors.ink,
     borderRadius: 25,
   },
   activeContainer: {
-    borderColor: GlobalStyles.colors.greenAccent,
+    borderColor: GlobalStyles.colors.primary,
   },
   text: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
     textAlign: 'center',
   },
   activeText: {
-    color: GlobalStyles.colors.greenAccent,
+    color: GlobalStyles.colors.primary,
   },
 });
 

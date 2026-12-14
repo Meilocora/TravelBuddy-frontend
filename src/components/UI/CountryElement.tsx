@@ -2,18 +2,17 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ReactElement } from 'react';
 
 import { CustomCountry, StackParamList } from '../../models';
+import { GlobalStyles } from '../../constants/styles';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 
 interface CountryElementProps {
   country: CustomCountry;
   currentCountry?: boolean;
-  isLast?: boolean;
 }
 
 const CountryElement: React.FC<CountryElementProps> = ({
   country,
   currentCountry = false,
-  isLast = false,
 }): ReactElement => {
   const navigation = useNavigation<NavigationProp<StackParamList>>();
 
@@ -25,12 +24,16 @@ const CountryElement: React.FC<CountryElementProps> = ({
 
   return (
     <Pressable
-      style={({ pressed }) => [styles.container, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.container,
+        currentCountry && styles.currentContainer,
+        pressed && styles.pressed,
+      ]}
       onPress={handlePress}
+      accessibilityRole='button'
     >
       <Text style={[styles.text, currentCountry && styles.currentText]}>
         {country.name}
-        {!isLast && ', '}
       </Text>
     </Pressable>
   );
@@ -38,19 +41,24 @@ const CountryElement: React.FC<CountryElementProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginHorizontal: 2,
+    paddingVertical: 5,
+    paddingHorizontal: 12,
+    borderRadius: GlobalStyles.radius.pill,
+    backgroundColor: GlobalStyles.colors.primarySoft,
+  },
+  currentContainer: {
+    backgroundColor: GlobalStyles.colors.primary,
   },
   text: {
-    fontSize: 16,
-    fontStyle: 'italic',
+    fontSize: 13,
+    fontWeight: '600',
+    color: GlobalStyles.colors.primaryText,
   },
   currentText: {
-    fontWeight: 'bold',
-    fontStyle: 'normal',
-    textDecorationLine: 'underline',
+    color: GlobalStyles.colors.onPrimary,
   },
   pressed: {
-    opacity: 0.5,
+    opacity: 0.6,
   },
 });
 

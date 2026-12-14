@@ -91,7 +91,7 @@ const listElementStyles = StyleSheet.create({
   container: {
     marginVertical: 5,
     paddingBottom: 5,
-    borderBottomColor: GlobalStyles.colors.purpleDark,
+    borderBottomColor: GlobalStyles.colors.primaryDark,
     borderBottomWidth: 2,
   },
   row: {
@@ -100,7 +100,7 @@ const listElementStyles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   headRow: {
-    backgroundColor: GlobalStyles.colors.grayDark,
+    backgroundColor: GlobalStyles.colors.ink,
     borderTopLeftRadius: 10,
     borderTopRightRadius: 10,
     marginBottom: 3,
@@ -108,13 +108,13 @@ const listElementStyles = StyleSheet.create({
   oddRow: {
     marginBottom: 3,
     borderWidth: 1,
-    borderColor: GlobalStyles.colors.purpleDark,
-    backgroundColor: GlobalStyles.colors.purpleDark,
+    borderColor: GlobalStyles.colors.primaryDark,
+    backgroundColor: GlobalStyles.colors.primaryDark,
   },
   evenRow: {
     marginBottom: 3,
     borderWidth: 1,
-    borderColor: GlobalStyles.colors.purpleDark,
+    borderColor: GlobalStyles.colors.primaryDark,
   },
   lastRow: {
     borderBottomLeftRadius: 10,
@@ -129,17 +129,17 @@ const listElementStyles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
     paddingVertical: 5,
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.surfaceMuted,
   },
   evenText: {
     fontSize: 14,
     paddingVertical: 5,
-    color: GlobalStyles.colors.purpleDark,
+    color: GlobalStyles.colors.primaryDark,
   },
   oddText: {
     fontSize: 14,
     paddingVertical: 5,
-    color: GlobalStyles.colors.purpleSoft,
+    color: GlobalStyles.colors.primarySoft,
   },
 });
 

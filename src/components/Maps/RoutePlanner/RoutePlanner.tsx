@@ -120,8 +120,8 @@ const RoutePlanner: React.FC<RoutePlannerProps> = ({
             onPress={toggleButtonVisibility}
             color={
               mapType === 'standard'
-                ? GlobalStyles.colors.grayDark
-                : GlobalStyles.colors.graySoft
+                ? GlobalStyles.colors.ink
+                : GlobalStyles.colors.surfaceMuted
             }
             size={36}
             style={{ marginLeft: 6 }}

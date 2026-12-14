@@ -42,7 +42,7 @@ const RouteInfo: React.FC<RouteInfoProps> = ({
           <IconButton
             icon={Icons.delete}
             onPress={onDeleteRoute}
-            color={GlobalStyles.colors.graySoft}
+            color={GlobalStyles.colors.surfaceMuted}
             containerStyle={styles.deleteIcon}
           />
         </View>
@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
   },
   deleteIcon: {
     marginHorizontal: 'auto',
-    backgroundColor: GlobalStyles.colors.grayDark,
+    backgroundColor: GlobalStyles.colors.ink,
     borderRadius: 50,
   },
 });

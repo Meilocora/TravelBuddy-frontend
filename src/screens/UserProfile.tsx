@@ -45,7 +45,7 @@ const UserProfile: React.FC<UserProfileProps> = ({
       headerTitle: () => (
         <HeaderTitle title={`${authCtx.username}'s Profile`} />
       ),
-      headerTintColor: GlobalStyles.colors.grayDark,
+      headerTintColor: GlobalStyles.colors.ink,
     });
   }, [authCtx.username]);
 

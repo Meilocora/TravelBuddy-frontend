@@ -34,9 +34,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1.5,
-    borderColor: GlobalStyles.colors.grayMedium,
+    borderColor: GlobalStyles.colors.inkMuted,
     borderRadius: 20,
-    backgroundColor: GlobalStyles.colors.greenAccent,
+    backgroundColor: GlobalStyles.colors.primary,
   },
   closeStyle: {
     marginHorizontal: 1,
@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
   },
   text: {
     fontWeight: 'bold',
-    color: GlobalStyles.colors.greenSoft,
+    color: GlobalStyles.colors.primarySoft,
   },
 });
 

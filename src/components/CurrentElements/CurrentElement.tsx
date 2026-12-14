@@ -36,17 +36,6 @@ const CurrentElement: React.FC<CurrentElementProps> = ({
 }): ReactElement => {
   const stagesCtx = useContext(StagesContext);
 
-  let elementStyle = { backgroundColor: GlobalStyles.colors.greenBgSemi };
-  let rippleColor = GlobalStyles.colors.greenAccent;
-  if (colorScheme === ColorScheme.complementary) {
-    elementStyle = { backgroundColor: GlobalStyles.colors.purpleBgSemi };
-    rippleColor = GlobalStyles.colors.purpleAccent;
-  }
-  if (colorScheme === ColorScheme.accent) {
-    elementStyle = { backgroundColor: GlobalStyles.colors.amberBgSemi };
-    rippleColor = GlobalStyles.colors.amberAccent;
-  }
-
   // Drag-to-dismiss logic
   function handleClose() {
     stagesCtx.setShownCurrentElementsHandler(indicator, false);
@@ -100,14 +89,14 @@ const CurrentElement: React.FC<CurrentElementProps> = ({
       {stagesCtx.shownCurrentElements[indicator] ? (
         <GestureDetector gesture={panGesture}>
           <Animated.View
-            style={[styles.container, elementStyle, animatedStyle]}
+            style={[styles.container, animatedStyle]}
             entering={SlideInRight}
             exiting={SlideOutRight}
           >
             <Pressable
               style={({ pressed }) => pressed && styles.pressed}
               onPress={onPress}
-              android_ripple={{ color: rippleColor }}
+              android_ripple={{ color: GlobalStyles.colors.primaryDark }}
             >
               <View style={styles.innerContainer}>
                 <Text
@@ -136,12 +125,12 @@ const CurrentElement: React.FC<CurrentElementProps> = ({
           </Animated.View>
         </GestureDetector>
       ) : (
-        <View style={[styles.notShownContainer, elementStyle]}>
+        <View style={styles.notShownContainer}>
           <IconButton
             icon={Icons.arrowLeft}
             onPress={handleOpen}
             size={20}
-            color={GlobalStyles.colors.grayDark}
+            color={GlobalStyles.colors.onPrimary}
             containerStyle={styles.icon}
           />
         </View>
@@ -152,51 +141,54 @@ const CurrentElement: React.FC<CurrentElementProps> = ({
 
 const styles = StyleSheet.create({
   outerContainer: {
-    marginVertical: 2,
+    marginVertical: 4,
   },
   container: {
-    borderWidth: 1,
-    borderRightWidth: 5,
-    borderTopLeftRadius: 25,
-    borderBottomLeftRadius: 25,
+    width: 210,
+    height: 78,
+    borderTopLeftRadius: GlobalStyles.radius.lg,
+    borderBottomLeftRadius: GlobalStyles.radius.lg,
     overflow: 'hidden',
-    width: 200,
-    height: 75,
+    backgroundColor: GlobalStyles.colors.primary,
+    ...GlobalStyles.shadow.raised,
   },
   pressed: {
-    opacity: 0.75,
+    opacity: 0.85,
   },
   innerContainer: {
     height: '100%',
     width: '100%',
-    paddingVertical: 5,
-    paddingRight: 10,
-    paddingLeft: 30,
+    justifyContent: 'center',
+    paddingVertical: 8,
+    paddingRight: 12,
+    paddingLeft: 20,
   },
   subtitle: {
-    fontSize: 14,
-    textAlign: 'center',
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    color: GlobalStyles.colors.primarySoft,
   },
   title: {
-    fontWeight: 'bold',
-    fontSize: 16,
-    textAlign: 'center',
+    fontWeight: '800',
+    fontSize: 17,
+    color: GlobalStyles.colors.onPrimary,
   },
   description: {
-    fontSize: 14,
-    textAlign: 'center',
-    fontStyle: 'italic',
+    fontSize: 13,
+    fontWeight: '600',
+    color: GlobalStyles.colors.accentSoft,
   },
   notShownContainer: {
-    borderWidth: 1,
-    borderRightWidth: 5,
-    borderTopLeftRadius: 25,
-    borderBottomLeftRadius: 25,
-    backgroundColor: GlobalStyles.colors.graySoft,
+    borderTopLeftRadius: 16,
+    borderBottomLeftRadius: 16,
+    backgroundColor: GlobalStyles.colors.primary,
     justifyContent: 'center',
-    height: 30,
-    width: 30,
+    height: 36,
+    width: 32,
     alignSelf: 'flex-end',
+    ...GlobalStyles.shadow.card,
   },
   icon: {
     margin: 0,

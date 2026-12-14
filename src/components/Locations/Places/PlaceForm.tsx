@@ -236,7 +236,7 @@ const PlaceForm: React.FC<PlaceFormProps> = ({
                   }
                   iconColor={
                     !inputs.latitude.isValid
-                      ? GlobalStyles.colors.error200
+                      ? GlobalStyles.colors.danger
                       : undefined
                   }
                   countryId={defaultValues!.countryId}
@@ -303,7 +303,7 @@ const PlaceForm: React.FC<PlaceFormProps> = ({
               onPress={deleteHandler}
               requiresConnection
               size={62}
-              color={GlobalStyles.colors.error500}
+              color={GlobalStyles.colors.dangerDark}
             />
           </View>
         </ScrollView>
@@ -321,22 +321,16 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginTop: '15%',
     marginBottom: 8,
-    paddingHorizontal: 8,
+    paddingHorizontal: 12,
     paddingVertical: 16,
-    borderWidth: 2,
-    borderRadius: 8,
-    borderColor: GlobalStyles.colors.grayMedium,
-    backgroundColor: GlobalStyles.colors.graySoft,
-    elevation: 10,
-    shadowColor: GlobalStyles.colors.grayDark,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 6,
-    shadowOpacity: 0.26,
+    borderRadius: 24,
+    backgroundColor: GlobalStyles.colors.surface,
+    ...GlobalStyles.shadow.card,
   },
   header: {
     fontSize: 22,
     textAlign: 'center',
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
     fontWeight: 'bold',
   },
   formRow: {

@@ -26,7 +26,7 @@ const SettingItem: React.FC<SettingItemProps> = ({
           !state ? { transform: [{ scaleX: -1 }], opacity: 0.5 } : undefined
         }
         size={32}
-        color={GlobalStyles.colors.graySoft}
+        color={GlobalStyles.colors.surfaceMuted}
       />
     </View>
   );
@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   settingText: {
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.surfaceMuted,
     fontSize: 16,
     marginRight: 6,
   },

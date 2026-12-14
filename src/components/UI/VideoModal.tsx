@@ -39,7 +39,7 @@ const VideoModal: React.FC<VideoModalProps> = ({
           <IconButton
             icon={Icons.close}
             onPress={onClose}
-            color={GlobalStyles.colors.graySoft}
+            color={GlobalStyles.colors.surfaceMuted}
             size={32}
           />
         </View>
@@ -52,7 +52,7 @@ const VideoModal: React.FC<VideoModalProps> = ({
           <IconButton
             icon={Icons.refresh}
             onPress={handleRotate}
-            color={GlobalStyles.colors.graySoft}
+            color={GlobalStyles.colors.surfaceMuted}
             size={32}
           />
         </View>

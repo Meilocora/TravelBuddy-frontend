@@ -52,7 +52,7 @@ const CustomLinkInput: React.FC<CustomLinkInputProps> = ({
       <IconButton
         icon={Icons.clipboard}
         onPress={handlePasteFromClipboard}
-        color={GlobalStyles.colors.grayDark}
+        color={GlobalStyles.colors.ink}
         containerStyle={styles.imageButtonContainer}
         style={
           hasClipboardContent ? styles.imageButton : styles.inactiveImageButton
@@ -63,7 +63,7 @@ const CustomLinkInput: React.FC<CustomLinkInputProps> = ({
         <IconButton
           icon={Icons.image}
           onPress={() => setShowImage()}
-          color={GlobalStyles.colors.grayDark}
+          color={GlobalStyles.colors.ink}
           containerStyle={styles.imageButtonContainer}
           style={styles.imageButton}
           size={30}

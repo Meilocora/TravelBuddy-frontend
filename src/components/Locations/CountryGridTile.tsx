@@ -32,7 +32,7 @@ const CountryGridTile: React.FC<CountryGridTileProps> = ({ country }) => {
       style={[styles.container, country.visited ? styles.visited : undefined]}
     >
       <Pressable
-        android_ripple={{ color: GlobalStyles.colors.greenBg }}
+        android_ripple={{ color: GlobalStyles.colors.primaryBg }}
         onPress={onPressHandler}
         style={({ pressed }) => [
           styles.button,
@@ -76,15 +76,14 @@ const styles = StyleSheet.create({
     height: 215,
     marginVertical: 10,
     marginHorizontal: 'auto',
-    borderWidth: 1,
-    borderColor: GlobalStyles.colors.grayDark,
-    borderRadius: 10,
+    borderRadius: GlobalStyles.radius.lg,
     overflow: Platform.OS === 'android' ? 'hidden' : 'visible',
-    backgroundColor: 'transparent',
+    backgroundColor: GlobalStyles.colors.surface,
+    ...GlobalStyles.shadow.card,
   },
   visited: {
     borderWidth: 2,
-    borderColor: 'gold',
+    borderColor: GlobalStyles.colors.primary,
   },
   button: {
     flex: 1,
@@ -98,14 +97,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: GlobalStyles.colors.grayDark,
+    fontSize: 17,
+    fontWeight: '700',
+    color: GlobalStyles.colors.ink,
     flexWrap: 'wrap',
   },
   subtitle: {
-    fontStyle: 'italic',
-    color: GlobalStyles.colors.grayMedium,
+    fontSize: 13,
+    color: GlobalStyles.colors.inkMuted,
     marginBottom: 6,
   },
 });

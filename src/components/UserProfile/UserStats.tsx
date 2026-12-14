@@ -127,7 +127,7 @@ const UserStats: React.FC<UserStatsProps> = ({
               <IconButton
                 icon={Icons.duration}
                 onPress={() => {}}
-                color={GlobalStyles.colors.grayMedium}
+                color={GlobalStyles.colors.inkMuted}
                 containerStyle={styles.icon}
               />
               <Text style={styles.text}>
@@ -145,7 +145,7 @@ const UserStats: React.FC<UserStatsProps> = ({
               <IconButton
                 icon={Icons.location}
                 onPress={() => {}}
-                color={GlobalStyles.colors.grayMedium}
+                color={GlobalStyles.colors.inkMuted}
                 containerStyle={styles.icon}
               />
               <Text style={styles.text}>
@@ -169,7 +169,7 @@ const UserStats: React.FC<UserStatsProps> = ({
               <IconButton
                 icon={Icons.images}
                 onPress={() => {}}
-                color={GlobalStyles.colors.grayMedium}
+                color={GlobalStyles.colors.inkMuted}
                 containerStyle={styles.icon}
               />
               <Text style={styles.text}>{media}</Text>
@@ -180,8 +180,8 @@ const UserStats: React.FC<UserStatsProps> = ({
                 onPress={() => {}}
                 color={
                   budgetExceeded
-                    ? GlobalStyles.colors.error200
-                    : GlobalStyles.colors.grayMedium
+                    ? GlobalStyles.colors.danger
+                    : GlobalStyles.colors.inkMuted
                 }
                 containerStyle={styles.icon}
               />
@@ -221,10 +221,11 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
   title: {
-    fontSize: 22,
-    textDecorationLine: 'underline',
-    color: GlobalStyles.colors.grayDark,
-    textAlign: 'center',
+    fontSize: 20,
+    fontWeight: '800',
+    color: GlobalStyles.colors.ink,
+    marginHorizontal: 20,
+    marginTop: 8,
   },
   innerContainer: {
     flexDirection: 'row',
@@ -234,26 +235,29 @@ const styles = StyleSheet.create({
     marginHorizontal: 'auto',
   },
   element: {
-    alignItems: 'center',
+    alignItems: 'flex-start',
+    gap: 2,
     marginTop: 10,
     marginHorizontal: 4,
-    paddingVertical: 4,
-    paddingHorizontal: 6,
-    width: '40%',
-    borderColor: GlobalStyles.colors.grayDark,
-    borderWidth: 0.75,
-    borderRadius: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    width: '44%',
+    borderRadius: GlobalStyles.radius.lg,
+    backgroundColor: GlobalStyles.colors.surface,
+    ...GlobalStyles.shadow.card,
   },
   subtitle: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: GlobalStyles.colors.grayMedium,
+    fontSize: 12,
+    fontWeight: '600',
+    color: GlobalStyles.colors.inkMuted,
   },
   text: {
-    color: GlobalStyles.colors.grayDark,
+    fontSize: 17,
+    fontWeight: '800',
+    color: GlobalStyles.colors.ink,
   },
   errorText: {
-    color: GlobalStyles.colors.error200,
+    color: GlobalStyles.colors.danger,
   },
   icon: {
     marginVertical: 0,

@@ -210,7 +210,7 @@ const PlacesList: React.FC<PlacesListProps> = ({
             <IconButton
               icon={Icons.filter}
               onPress={handleTapSort}
-              color={GlobalStyles.colors.grayDark}
+              color={GlobalStyles.colors.ink}
               style={
                 sort === 'desc'
                   ? { transform: [{ rotate: '180deg' }] }
@@ -222,7 +222,7 @@ const PlacesList: React.FC<PlacesListProps> = ({
               onPress={handleTapSearch}
               color={
                 search || searchTerm
-                  ? GlobalStyles.colors.greenAccent
+                  ? GlobalStyles.colors.primary
                   : undefined
               }
             />
@@ -245,7 +245,7 @@ const PlacesList: React.FC<PlacesListProps> = ({
         </View>
       )}
       {isFetching ? (
-        <ActivityIndicator size='large' color={GlobalStyles.colors.grayDark} />
+        <ActivityIndicator size='large' color={GlobalStyles.colors.ink} />
       ) : (
         countryPlaces.length > 0 && (
           <ScrollView
@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
     top: '9%',
     flexDirection: 'column',
     justifyContent: 'flex-start',
-    backgroundColor: GlobalStyles.colors.graySoft,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
     borderTopRightRadius: 30,
     borderTopLeftRadius: 30,
     borderWidth: 2,
@@ -305,13 +305,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   header: {
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
     fontSize: 20,
     fontWeight: 'bold',
     textAlign: 'center',
   },
   mapButton: {
-    backgroundColor: GlobalStyles.colors.grayMedium,
+    backgroundColor: GlobalStyles.colors.inkMuted,
   },
   iconButtonsContainer: {
     flexDirection: 'row',

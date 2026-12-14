@@ -69,7 +69,7 @@ const MediumMarker: React.FC<MediumMarkerProps> = ({
               <IconButton
                 icon={Icons.play}
                 onPress={() => {}}
-                color={GlobalStyles.colors.graySoftSemi}
+                color={GlobalStyles.colors.surfaceMutedSemi}
                 containerStyle={styles.playIcon}
                 size={16}
               />
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     height: HEIGHT,
     borderRadius: 15,
     overflow: 'hidden',
-    backgroundColor: GlobalStyles.colors.graySoft, // Platzhalter-Hintergrund
+    backgroundColor: GlobalStyles.colors.surfaceMuted, // Platzhalter-Hintergrund
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 20,
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     bottom: -1,
     borderRadius: 15,
     borderWidth: 2,
-    borderColor: GlobalStyles.colors.graySoft,
+    borderColor: GlobalStyles.colors.surfaceMuted,
   },
   ringActive: {
     borderColor: 'gold',

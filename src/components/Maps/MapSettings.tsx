@@ -104,8 +104,8 @@ const MapSettings: React.FC<MapSettingsProps> = ({
               onPress={() => setMode('WALKING')}
               color={
                 mode === 'WALKING'
-                  ? GlobalStyles.colors.amberAccent
-                  : GlobalStyles.colors.graySoft
+                  ? GlobalStyles.colors.primary
+                  : GlobalStyles.colors.surfaceMuted
               }
               containerStyle={
                 mode === 'WALKING' ? styles.activeButton : styles.button
@@ -116,8 +116,8 @@ const MapSettings: React.FC<MapSettingsProps> = ({
               onPress={() => setMode('BICYCLING')}
               color={
                 mode === 'BICYCLING'
-                  ? GlobalStyles.colors.amberAccent
-                  : GlobalStyles.colors.graySoft
+                  ? GlobalStyles.colors.primary
+                  : GlobalStyles.colors.surfaceMuted
               }
               containerStyle={
                 mode === 'BICYCLING' ? styles.activeButton : styles.button
@@ -128,8 +128,8 @@ const MapSettings: React.FC<MapSettingsProps> = ({
               onPress={() => setMode('DRIVING')}
               color={
                 mode === 'DRIVING'
-                  ? GlobalStyles.colors.amberAccent
-                  : GlobalStyles.colors.graySoft
+                  ? GlobalStyles.colors.primary
+                  : GlobalStyles.colors.surfaceMuted
               }
               containerStyle={
                 mode === 'DRIVING' ? styles.activeButton : styles.button
@@ -238,11 +238,11 @@ const styles = StyleSheet.create({
     position: 'absolute',
     zIndex: 3,
     width: '100%',
-    backgroundColor: GlobalStyles.colors.grayMedium,
+    backgroundColor: GlobalStyles.colors.inkMuted,
     paddingVertical: 12,
     paddingHorizontal: 20,
     borderBottomWidth: 2,
-    borderColor: GlobalStyles.colors.graySoft,
+    borderColor: GlobalStyles.colors.surfaceMuted,
   },
   buttonRow: {
     flexDirection: 'row',
@@ -254,34 +254,34 @@ const styles = StyleSheet.create({
     marginHorizontal: 2,
     borderWidth: 1,
     borderRadius: 10,
-    borderColor: GlobalStyles.colors.graySoft,
+    borderColor: GlobalStyles.colors.surfaceMuted,
   },
   activeButton: {
     padding: 2,
     marginHorizontal: 2,
     borderWidth: 1,
     borderRadius: 10,
-    borderColor: GlobalStyles.colors.amberAccent,
-    backgroundColor: GlobalStyles.colors.amberSoft,
+    borderColor: GlobalStyles.colors.primary,
+    backgroundColor: GlobalStyles.colors.primarySoft,
   },
   textButton: {
     marginHorizontal: 4,
     borderWidth: 1,
     borderRadius: 10,
-    borderColor: GlobalStyles.colors.graySoft,
+    borderColor: GlobalStyles.colors.surfaceMuted,
   },
   activeTextButton: {
     marginHorizontal: 4,
     borderWidth: 1,
     borderRadius: 10,
-    borderColor: GlobalStyles.colors.amberAccent,
-    backgroundColor: GlobalStyles.colors.amberSoft,
+    borderColor: GlobalStyles.colors.primary,
+    backgroundColor: GlobalStyles.colors.primarySoft,
   },
   textButtonText: {
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.surfaceMuted,
   },
   activeTextButtonText: {
-    color: GlobalStyles.colors.amberAccent,
+    color: GlobalStyles.colors.primary,
   },
   directionsRow: {
     flexDirection: 'row',
@@ -291,13 +291,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   text: {
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.surfaceMuted,
     fontSize: 16,
     textAlign: 'center',
   },
   subTitle: {
     marginTop: 10,
-    color: GlobalStyles.colors.graySoft,
+    color: GlobalStyles.colors.surfaceMuted,
     fontSize: 18,
     textDecorationLine: 'underline',
     textAlign: 'center',

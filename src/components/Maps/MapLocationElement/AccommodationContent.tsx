@@ -58,7 +58,7 @@ const AccommodationContent: React.FC<AccommodationContentProps> = ({
                   longitude: accommodation.longitude,
                 })
               }
-              color={GlobalStyles.colors.grayDark}
+              color={GlobalStyles.colors.ink}
               containerStyle={styles.button}
               size={24}
             />
@@ -66,7 +66,7 @@ const AccommodationContent: React.FC<AccommodationContentProps> = ({
           <IconButton
             icon={Icons.goTo}
             onPress={handleGoToStage}
-            color={GlobalStyles.colors.grayDark}
+            color={GlobalStyles.colors.ink}
             containerStyle={styles.button}
             size={24}
           />
@@ -77,7 +77,7 @@ const AccommodationContent: React.FC<AccommodationContentProps> = ({
           <IconButton
             icon={Icons.currency}
             onPress={() => {}}
-            color={GlobalStyles.colors.grayDark}
+            color={GlobalStyles.colors.ink}
             containerStyle={styles.icon}
           />
           <Text style={styles.text} ellipsizeMode='tail' numberOfLines={1}>
@@ -88,7 +88,7 @@ const AccommodationContent: React.FC<AccommodationContentProps> = ({
           <IconButton
             icon={Icons.checkmarkFilled}
             onPress={() => {}}
-            color={GlobalStyles.colors.grayDark}
+            color={GlobalStyles.colors.ink}
             containerStyle={styles.button}
             size={24}
           />
@@ -121,14 +121,14 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: 'bold',
     textAlign: 'center',
-    color: 'black',
+    color: GlobalStyles.colors.ink,
     maxWidth: '80%',
   },
   linkHeader: {
     fontSize: 20,
     fontWeight: 'bold',
     textAlign: 'center',
-    color: 'black',
+    color: GlobalStyles.colors.ink,
     textDecorationLine: 'underline',
   },
   description: {

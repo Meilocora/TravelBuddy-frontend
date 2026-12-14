@@ -41,10 +41,10 @@ const MapScopeSelector: React.FC<MapScopeSelectorProps> = ({
     fontStyle: 'italic',
     fontWeight: 'bold',
     textAlign: 'center',
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
   };
   if (mapType !== 'standard') {
-    subtitle.color = GlobalStyles.colors.graySoft;
+    subtitle.color = GlobalStyles.colors.surfaceMuted;
   }
 
   const selectedStageName =
@@ -191,12 +191,12 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 16,
-    color: GlobalStyles.colors.error200,
+    color: GlobalStyles.colors.danger,
     fontStyle: 'italic',
   },
   listContainer: {
     backgroundColor: 'white',
-    borderColor: GlobalStyles.colors.grayDark,
+    borderColor: GlobalStyles.colors.ink,
     borderWidth: 1,
     borderTopWidth: 0,
     borderBottomLeftRadius: 20,
@@ -212,19 +212,19 @@ const styles = StyleSheet.create({
     padding: 0,
     borderWidth: 0,
     borderRadius: 0,
-    backgroundColor: GlobalStyles.colors.graySoft,
-    borderColor: GlobalStyles.colors.grayDark,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
+    borderColor: GlobalStyles.colors.ink,
   },
   listItemText: {
     fontSize: 14,
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
   },
   button: {
     alignSelf: 'center',
     marginVertical: 0,
   },
   buttonText: {
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
   },
 });
 

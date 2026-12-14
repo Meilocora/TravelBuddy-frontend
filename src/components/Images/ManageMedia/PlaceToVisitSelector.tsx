@@ -97,7 +97,7 @@ const PlaceToVisitSelector: React.FC<PlaceToVisitSelectorProps> = ({
               icon={Icons.delete}
               onPress={handleClearPlace}
               style={styles.deleteButton}
-              color={GlobalStyles.colors.graySoft}
+              color={GlobalStyles.colors.surfaceMuted}
               disabled={disabled}
             />
           )}

@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   card: {
-    borderColor: GlobalStyles.colors.greenDark,
+    borderColor: GlobalStyles.colors.primaryDark,
     borderTopWidth: 1,
     borderBottomWidth: 1,
     borderLeftWidth: 4,
@@ -114,9 +114,9 @@ const styles = StyleSheet.create({
     marginVertical: 8,
     marginHorizontal: 32,
     overflow: 'hidden',
-    backgroundColor: GlobalStyles.colors.greenSoft,
+    backgroundColor: GlobalStyles.colors.primarySoft,
     elevation: 5,
-    shadowColor: GlobalStyles.colors.grayDark,
+    shadowColor: GlobalStyles.colors.ink,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   skeletonBase: {
-    backgroundColor: GlobalStyles.colors.greenBg,
+    backgroundColor: GlobalStyles.colors.primaryBg,
   },
 });
 

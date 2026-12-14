@@ -106,7 +106,7 @@ const MediaListFilters: React.FC<MediaListFiltersProps> = ({
               icon={Icons.delete}
               onPress={handleDeleteCountry}
               style={styles.deleteButton}
-              color={GlobalStyles.colors.graySoft}
+              color={GlobalStyles.colors.surfaceMuted}
             />
           )}
         </View>
@@ -133,10 +133,10 @@ const styles = StyleSheet.create({
     marginHorizontal: '5%',
     paddingHorizontal: 8,
     paddingVertical: 4,
-    backgroundColor: GlobalStyles.colors.graySoft,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
     borderWidth: 1,
     borderRadius: 20,
-    borderColor: GlobalStyles.colors.grayDark,
+    borderColor: GlobalStyles.colors.ink,
     zIndex: 2,
   },
   row: {

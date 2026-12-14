@@ -57,6 +57,7 @@ import ManageMedium from './src/screens/ManageMedium';
 import MediaShowMap from './src/screens/MediaShowMap';
 import ManageCustomCurrency from './src/screens/ManageCustomCurrency';
 import OfflineBanner from './src/components/UI/OfflineBanner';
+import AnimatedTabBar from './src/components/UI/AnimatedTabBar';
 
 // PRIO 1 \\
 // TODO: Add push notifications
@@ -76,6 +77,15 @@ const BottomTabs = createBottomTabNavigator<BottomTabsParamList>();
 const JourneyBottomTabs =
   createBottomTabNavigator<JourneyBottomTabsParamsList>();
 const StageStack = createNativeStackNavigator<StageStackParamList>();
+
+/** Calm headers: page background, bold title, no divider. */
+const headerOptions = {
+  headerTintColor: GlobalStyles.colors.ink,
+  headerStyle: { backgroundColor: GlobalStyles.colors.bg },
+  headerTitleAlign: 'center' as const,
+  headerTitleStyle: { fontWeight: '700' as const, fontSize: 18 },
+  headerShadowVisible: false,
+};
 
 const navTheme = DefaultTheme;
 navTheme.colors.background = 'transparent';
@@ -100,33 +110,13 @@ const BottomTabsNavigator = () => {
     <>
       <MainGradient />
       <BottomTabs.Navigator
+        tabBar={(props) => <AnimatedTabBar {...props} />}
         screenOptions={({
           navigation,
         }: {
           navigation: BottomTabNavigationProp<BottomTabsParamList>;
         }) => ({
-          headerTintColor: GlobalStyles.colors.grayDark,
-          headerStyle: { backgroundColor: GlobalStyles.colors.greenBg },
-          headerTitleAlign: 'center',
-          tabBarStyle: {
-            backgroundColor: GlobalStyles.colors.greenBg,
-            borderTopWidth: 1,
-            borderTopColor: GlobalStyles.colors.greenDark,
-            height: 60,
-            paddingTop: 5,
-            paddingBottom: 5,
-          },
-          tabBarItemStyle: {
-            borderRadius: 15,
-            maxWidth: '27%',
-            marginHorizontal: 'auto',
-          },
-          tabBarInactiveTintColor: GlobalStyles.colors.greenDark,
-          tabBarActiveTintColor: GlobalStyles.colors.greenAccent,
-          // tabBarActiveBackgroundColor: GlobalStyles.colors.greenBgSemi,
-          tabBarLabelStyle: {
-            fontSize: 14,
-          },
+          ...headerOptions,
         })}
       >
         <BottomTabs.Screen
@@ -135,8 +125,12 @@ const BottomTabsNavigator = () => {
           options={{
             title: 'All Journeys',
             tabBarLabel: 'Journeys',
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name={Icons.listCircle} size={size} color={color} />
+            tabBarIcon: ({ color, size, focused }) => (
+              <Ionicons
+                name={focused ? Icons.mapFilled : Icons.map}
+                size={size}
+                color={color}
+              />
             ),
           }}
         />
@@ -155,8 +149,12 @@ const BottomTabsNavigator = () => {
           component={Locations}
           options={{
             tabBarLabel: 'Locations',
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name={Icons.pin} size={size} color={color} />
+            tabBarIcon: ({ color, size, focused }) => (
+              <Ionicons
+                name={focused ? Icons.location : Icons.placesToVisit}
+                size={size}
+                color={color}
+              />
             ),
           }}
         />
@@ -172,14 +170,13 @@ const JourneyBottomTabsNavigator = () => {
       <JourneyBottomTabs.Navigator
         // The stage screens are opened from Planning: going back returns there
         backBehavior='history'
+        tabBar={(props) => <AnimatedTabBar {...props} />}
         screenOptions={({
           navigation,
         }: {
           navigation: NativeStackNavigationProp<BottomTabsParamList>;
         }) => ({
-          headerTintColor: GlobalStyles.colors.grayDark,
-          headerStyle: { backgroundColor: GlobalStyles.colors.amberBg },
-          headerTitleAlign: 'center',
+          ...headerOptions,
           headerLeft: ({ tintColor }) => (
             <IconButton
               color={tintColor}
@@ -190,24 +187,6 @@ const JourneyBottomTabsNavigator = () => {
               }}
             />
           ),
-          tabBarStyle: {
-            backgroundColor: GlobalStyles.colors.amberBg,
-            borderTopWidth: 2,
-            borderTopColor: GlobalStyles.colors.amberDark,
-            height: 60,
-            paddingTop: 5,
-            paddingBottom: 5,
-          },
-          tabBarItemStyle: {
-            borderRadius: 15,
-            maxWidth: '27%',
-            marginHorizontal: 'auto',
-          },
-          tabBarInactiveTintColor: GlobalStyles.colors.amberDark,
-          tabBarActiveTintColor: GlobalStyles.colors.amberAccent,
-          tabBarLabelStyle: {
-            fontSize: 14,
-          },
         })}
       >
         <JourneyBottomTabs.Screen
@@ -261,10 +240,7 @@ const StageStackNavigator = () => {
   return (
     <StageStack.Navigator
       screenOptions={() => ({
-        headerTintColor: 'white',
-        headerStyle: { backgroundColor: GlobalStyles.colors.purpleBg },
-        headerTitleAlign: 'center',
-        headerShadowVisible: false,
+        ...headerOptions,
         animationEnabled: false,
         headerBackVisible: false,
       })}
@@ -292,12 +268,7 @@ const AuthenticatedStack = () => {
             <MediumContextProvider>
               <Stack.Navigator
                 screenOptions={() => ({
-                  headerTintColor: GlobalStyles.colors.grayDark,
-                  headerStyle: {
-                    backgroundColor: GlobalStyles.colors.greenBg,
-                  },
-                  headerTitleAlign: 'center',
-                  headerShadowVisible: false,
+                  ...headerOptions,
                   animationEnabled: false,
                 })}
               >

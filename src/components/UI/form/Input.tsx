@@ -1,4 +1,4 @@
-import { memo, ReactElement } from 'react';
+import { memo, ReactElement, useState } from 'react';
 import {
   StyleProp,
   StyleSheet,
@@ -40,7 +40,13 @@ const Input: React.FC<InputProps> = ({
     value: textInputConfig?.value ?? '',
   };
 
+  const [isFocused, setIsFocused] = useState(false);
+
   const inputStyles: StyleProp<TextStyle>[] = [styles.input];
+
+  if (isFocused) {
+    inputStyles.push(styles.focusedInput);
+  }
 
   // this boolean is used later to give not multiline inputs tha numberOfLines={1} prop
   const isMultiline = safeTextInputConfig?.multiline || false;
@@ -74,10 +80,18 @@ const Input: React.FC<InputProps> = ({
           autoCapitalize='none'
           autoComplete='off'
           {...safeTextInputConfig}
-          selectionColor='white'
+          selectionColor={GlobalStyles.colors.primary}
           underlineColorAndroid='transparent'
           maxLength={maxLength}
-          placeholderTextColor={GlobalStyles.colors.graySoft}
+          placeholderTextColor={GlobalStyles.colors.inkMuted}
+          onFocus={(event) => {
+            setIsFocused(true);
+            safeTextInputConfig.onFocus?.(event);
+          }}
+          onBlur={(event) => {
+            setIsFocused(false);
+            safeTextInputConfig.onBlur?.(event);
+          }}
         />
       ) : (
         <TextInput
@@ -88,10 +102,18 @@ const Input: React.FC<InputProps> = ({
           autoComplete='off'
           numberOfLines={1}
           {...safeTextInputConfig}
-          selectionColor='white'
+          selectionColor={GlobalStyles.colors.primary}
           underlineColorAndroid='transparent'
           maxLength={maxLength}
-          placeholderTextColor={GlobalStyles.colors.graySoft}
+          placeholderTextColor={GlobalStyles.colors.inkMuted}
+          onFocus={(event) => {
+            setIsFocused(true);
+            safeTextInputConfig.onFocus?.(event);
+          }}
+          onBlur={(event) => {
+            setIsFocused(false);
+            safeTextInputConfig.onBlur?.(event);
+          }}
         />
       )}
       {errors &&
@@ -99,7 +121,7 @@ const Input: React.FC<InputProps> = ({
           <Animated.Text
             style={styles.invalidInfo}
             key={error}
-            entering={FadeInUp.duration(500).delay(index * 200)}
+            entering={FadeInUp.duration(250).delay(index * 60)}
             exiting={FadeOut.duration(50)}
           >
             {error.replace(', ', '')}
@@ -116,34 +138,41 @@ const styles = StyleSheet.create({
     marginVertical: 8,
   },
   label: {
-    fontSize: 14,
-    color: GlobalStyles.colors.grayMedium,
-    marginBottom: 4,
+    fontSize: 13,
+    fontWeight: '600',
+    color: GlobalStyles.colors.inkMuted,
+    marginBottom: 6,
   },
   input: {
-    backgroundColor: GlobalStyles.colors.grayDark,
-    color: 'white',
-    padding: 6,
-    borderRadius: 6,
-    fontSize: 18,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
+    color: GlobalStyles.colors.ink,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: GlobalStyles.radius.md,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+    fontSize: 16,
     marginVertical: 2,
+  },
+  focusedInput: {
+    borderColor: GlobalStyles.colors.primary,
+    backgroundColor: GlobalStyles.colors.surface,
   },
   inputMultiline: {
     minHeight: 100,
     textAlignVertical: 'top',
   },
   invalidLabel: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: GlobalStyles.colors.error200,
+    color: GlobalStyles.colors.danger,
   },
   invalidInput: {
-    backgroundColor: GlobalStyles.colors.error50,
+    backgroundColor: GlobalStyles.colors.dangerSoft,
+    borderColor: GlobalStyles.colors.danger,
   },
   invalidInfo: {
-    color: GlobalStyles.colors.error200,
-    fontSize: 14,
-    fontStyle: 'italic',
+    color: GlobalStyles.colors.danger,
+    fontSize: 13,
+    marginTop: 2,
     flexWrap: 'wrap',
   },
 });

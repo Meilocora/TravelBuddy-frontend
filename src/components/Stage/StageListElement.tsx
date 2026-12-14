@@ -1,5 +1,13 @@
-import React, { ReactElement, useContext, useState } from 'react';
-import { View, StyleSheet, Pressable, Text } from 'react-native';
+import React, { ReactElement, useContext, useEffect, useState } from 'react';
+import { View, StyleSheet, Text } from 'react-native';
+import Animated, {
+  FadeIn,
+  FadeOut,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
+import { Ionicons } from '@expo/vector-icons';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
@@ -35,6 +43,8 @@ import TrainIcon from '../../../assets/train.svg';
 import OtherIcon from '../../../assets/other.svg';
 import { MediumContext } from '../../store/medium-context';
 import LocalMediaList from '../Images/LocalMediaList';
+import PressableScale from '../UI/PressableScale';
+import { layoutTransition, Motion } from '../../constants/motion';
 
 const iconMap: { [key: string]: React.FC<any> } = {
   boat: BoatIcon,
@@ -50,6 +60,8 @@ interface StageListElementProps {
   stage: Stage;
   onLongPress: () => void;
   isActive: boolean;
+  /** Last stage of the list: the timeline line ends at its dot. */
+  isLast?: boolean;
 }
 
 const StageListElement: React.FC<StageListElementProps> = ({
@@ -57,6 +69,7 @@ const StageListElement: React.FC<StageListElementProps> = ({
   stage,
   onLongPress,
   isActive,
+  isLast = false,
 }): ReactElement => {
   const navigation =
     useNavigation<NativeStackNavigationProp<JourneyBottomTabsParamsList>>();
@@ -68,6 +81,28 @@ const StageListElement: React.FC<StageListElementProps> = ({
 
   const [isOpen, setIsOpen] = useState(false);
   const [showMedia, setShowMedia] = useState(false);
+
+  // Chevron turns, the dragged card lifts
+  const chevron = useSharedValue(0);
+  const lift = useSharedValue(0);
+
+  useEffect(() => {
+    chevron.value = withSpring(isOpen ? 1 : 0, Motion.spring);
+  }, [isOpen]);
+
+  useEffect(() => {
+    lift.value = withSpring(isActive ? 1 : 0, Motion.spring);
+  }, [isActive]);
+
+  const chevronStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${chevron.value * 180}deg` }],
+  }));
+
+  const liftStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: 1 + lift.value * 0.03 }],
+    shadowOpacity: 0.08 + lift.value * 0.12,
+    elevation: 3 + lift.value * 9,
+  }));
 
   const customCountryId = stage.country?.id;
   const transportations = stage.transportations ?? [];
@@ -92,7 +127,7 @@ const StageListElement: React.FC<StageListElementProps> = ({
       icon: Icons.currency,
       value: `${moneyPlanned} / ${moneyAvailable}`,
       textStyle: stage.costs.money_exceeded
-        ? { color: GlobalStyles.colors.error200, fontWeight: 'bold' }
+        ? { color: GlobalStyles.colors.danger, fontWeight: 'bold' }
         : undefined,
     },
   ];
@@ -141,102 +176,120 @@ const StageListElement: React.FC<StageListElementProps> = ({
         handleClose={() => setShowMedia(false)}
         stageId={stage.id}
       />
-      <View
-        style={[
-          styles.outerContainer,
-          isOver && styles.inactiveOuterContainer,
-          stage.currentStage && styles.currentOuterContainer,
-        ]}
-      >
-        <View style={styles.buttonsContainer}>
-          <IconButton
-            icon={Icons.mapFilled}
-            color={GlobalStyles.colors.purpleAccent}
-            onPress={handleTapMap}
-            containerStyle={styles.icon}
-          />
-          <IconButton
-            icon={Icons.edit}
-            color={GlobalStyles.colors.purpleAccent}
-            onPress={handleEdit}
-            requiresConnection
-            containerStyle={styles.icon}
-          />
-          {hasMedia && (
-            <IconButton
-              icon={Icons.images}
-              color={GlobalStyles.colors.purpleAccent}
-              onPress={() => setShowMedia(true)}
-              containerStyle={styles.icon}
-            />
-          )}
-          {!isOpen ? (
-            <IconButton
-              icon={Icons.openDetails}
-              onPress={() => setIsOpen(true)}
-              color={GlobalStyles.colors.purpleAccent}
-              containerStyle={styles.icon}
-              size={30}
-            />
-          ) : (
-            <IconButton
-              icon={Icons.closeDetails}
-              onPress={() => setIsOpen(false)}
-              color={GlobalStyles.colors.purpleAccent}
-              containerStyle={styles.icon}
-              size={30}
-            />
-          )}
-        </View>
-        <Pressable
-          onLongPress={onLongPress}
-          style={({ pressed }) => pressed && styles.pressed}
-          android_ripple={{ color: GlobalStyles.colors.purpleAccent }}
-        >
+      <View style={styles.row}>
+        <View style={styles.rail}>
           <View
             style={[
-              styles.innerContainer,
-              isActive && styles.activeInnerContainer,
+              styles.dot,
+              stage.currentStage && styles.dotCurrent,
+              isOver && styles.dotOver,
             ]}
           >
-            <View style={styles.headerContainer}>
-              <ElementTitle>{`${stage.position.toString()}. ${
-                stage.title
-              }`}</ElementTitle>
+            <Text
+              style={[
+                styles.dotText,
+                stage.currentStage && styles.dotTextCurrent,
+              ]}
+            >
+              {stage.position}
+            </Text>
+          </View>
+          {!isLast && <View style={styles.line} />}
+        </View>
+        <Animated.View
+          layout={layoutTransition}
+          style={[styles.card, isOver && styles.cardOver, liftStyle]}
+        >
+          <PressableScale
+            onPress={() => setIsOpen((open) => !open)}
+            onLongPress={onLongPress}
+            delayLongPress={250}
+            scaleTo={0.98}
+            accessibilityRole='button'
+            accessibilityState={{ expanded: isOpen }}
+            accessibilityHint='Long press to reorder'
+            style={styles.header}
+          >
+            <View style={styles.headerText}>
+              <ElementTitle>{stage.title}</ElementTitle>
+              <ElementComment
+                content={`${startDate} – ${endDate} · ${durationInDays} ${
+                  durationInDays === 1 ? 'day' : 'days'
+                }`}
+              />
             </View>
-            <ElementComment content={`${startDate} - ${endDate}`} />
-            {isOpen && (
-              <>
-                <DetailArea elementDetailInfo={elementDetailInfo} />
-                {transportations.length > 0 && (
-                  <TransportationBox
-                    transportations={transportations}
-                    stageIsOver={isOver}
-                    onPressEdit={handleEditTransportation}
-                    customCountryId={customCountryId}
-                  />
-                )}
-                {stage.accommodation?.place && (
-                  <AccommodationBox
-                    stage={stage}
-                    customCountryId={customCountryId}
-                  />
-                )}
-                <ContentBox journeyId={journeyId} stage={stage} />
-              </>
+            <View style={styles.actions}>
+              {stage.currentStage && (
+                <Text style={styles.badge}>Now</Text>
+              )}
+              <Animated.View style={chevronStyle}>
+                <Ionicons
+                  name='chevron-down'
+                  size={22}
+                  color={GlobalStyles.colors.inkMuted}
+                />
+              </Animated.View>
+            </View>
+          </PressableScale>
+          <View style={styles.toolbar}>
+            <IconButton
+              icon={Icons.mapFilled}
+              color={GlobalStyles.colors.inkMuted}
+              onPress={handleTapMap}
+              size={20}
+              containerStyle={styles.icon}
+            />
+            {hasMedia && (
+              <IconButton
+                icon={Icons.images}
+                color={GlobalStyles.colors.inkMuted}
+                onPress={() => setShowMedia(true)}
+                size={20}
+                containerStyle={styles.icon}
+              />
             )}
-            {!isOpen && (
-              <View style={styles.roughDetailsContainer}>
+            <IconButton
+              icon={Icons.edit}
+              color={GlobalStyles.colors.inkMuted}
+              onPress={handleEdit}
+              requiresConnection
+              size={20}
+              containerStyle={styles.icon}
+            />
+          </View>
+          {isOpen ? (
+            <Animated.View
+              entering={FadeIn.duration(Motion.duration.base)}
+              exiting={FadeOut.duration(Motion.duration.fast)}
+            >
+              <DetailArea elementDetailInfo={elementDetailInfo} />
+              {transportations.length > 0 && (
+                <TransportationBox
+                  transportations={transportations}
+                  stageIsOver={isOver}
+                  onPressEdit={handleEditTransportation}
+                  customCountryId={customCountryId}
+                />
+              )}
+              {stage.accommodation?.place && (
+                <AccommodationBox
+                  stage={stage}
+                  customCountryId={customCountryId}
+                />
+              )}
+              <ContentBox journeyId={journeyId} stage={stage} />
+            </Animated.View>
+          ) : (
+            (stage.accommodation?.place || transportations.length > 0) && (
+              <View style={styles.summary}>
                 {stage.accommodation?.place && (
-                  <View style={styles.roughDetailsRow}>
-                    <IconButton
-                      icon={Icons.place}
-                      onPress={() => {}}
-                      color={GlobalStyles.colors.grayMedium}
-                      size={18}
-                      containerStyle={styles.icon}
+                  <View style={styles.summaryChip}>
+                    <Ionicons
+                      name={Icons.place}
+                      size={14}
+                      color={GlobalStyles.colors.inkMuted}
                     />
-                    <Text style={styles.text} numberOfLines={2}>
+                    <Text style={styles.summaryText} numberOfLines={1}>
                       {stage.accommodation.place}
                     </Text>
                   </View>
@@ -252,111 +305,149 @@ const StageListElement: React.FC<StageListElementProps> = ({
                     transportation.arrival_time_offset,
                   );
                   return (
-                    <View
-                      style={styles.roughDetailsRow}
-                      key={transportation.id}
-                    >
+                    <View style={styles.summaryChip} key={transportation.id}>
                       <IconComponent
-                        width={18}
-                        height={18}
-                        fill={GlobalStyles.colors.grayMedium}
+                        width={14}
+                        height={14}
+                        fill={GlobalStyles.colors.inkMuted}
                       />
-                      <Text
-                        style={{ marginLeft: 4 }}
-                      >{`(${transportDuration})`}</Text>
+                      <Text style={styles.summaryText}>
+                        {transportDuration}
+                      </Text>
                     </View>
                   );
                 })}
               </View>
-            )}
-            <CustomProgressBar
-              startDate={stage.scheduled_start_time}
-              endDate={stage.scheduled_end_time}
-              colorScheme={ColorScheme.complementary}
-            />
-          </View>
-        </Pressable>
+            )
+          )}
+          <CustomProgressBar
+            startDate={stage.scheduled_start_time}
+            endDate={stage.scheduled_end_time}
+            colorScheme={ColorScheme.primary}
+            style={styles.progress}
+          />
+        </Animated.View>
       </View>
     </>
   );
 };
 
+const DOT_SIZE = 28;
+
 const styles = StyleSheet.create({
-  outerContainer: {
-    flex: 1,
-    borderColor: GlobalStyles.colors.purpleDark,
-    borderWidth: 2,
-    borderRadius: 20,
-    marginHorizontal: 20,
-    overflow: 'hidden',
-    backgroundColor: 'transparent',
-    elevation: 4,
-    shadowColor: GlobalStyles.colors.grayDark,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.4,
-    shadowRadius: 4,
-  },
-  currentOuterContainer: {
-    borderColor: 'gold',
-    elevation: 10,
-    shadowColor: 'gold',
-  },
-  inactiveOuterContainer: {
-    borderColor: GlobalStyles.colors.grayMedium,
-    opacity: 0.5,
-  },
-  pressed: {
-    opacity: 0.6,
-  },
-  innerContainer: {
-    backgroundColor: GlobalStyles.colors.purpleSoft,
-    justifyContent: 'center',
-    padding: 10,
-  },
-  activeInnerContainer: {
-    opacity: 0.6,
-  },
-  headerContainer: {
-    flex: 1,
-    width: '80%',
-    marginRight: '15%',
-    justifyContent: 'center',
-  },
-  iconContainer: {
-    flex: 1.5,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  buttonsContainer: {
-    position: 'absolute',
+  row: {
     flexDirection: 'row',
+    paddingHorizontal: 16,
+  },
+  rail: {
+    width: DOT_SIZE,
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  dot: {
+    width: DOT_SIZE,
+    height: DOT_SIZE,
+    borderRadius: DOT_SIZE / 2,
+    marginTop: 16,
+    alignItems: 'center',
     justifyContent: 'center',
-    zIndex: 1,
-    right: 4,
-    top: 5,
-    flexWrap: 'wrap',
-    width: 70,
+    borderWidth: 2,
+    borderColor: GlobalStyles.colors.line,
+    backgroundColor: GlobalStyles.colors.surface,
+  },
+  dotCurrent: {
+    borderColor: GlobalStyles.colors.primary,
+    backgroundColor: GlobalStyles.colors.primary,
+  },
+  dotOver: {
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
+  },
+  dotText: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: GlobalStyles.colors.ink,
+  },
+  dotTextCurrent: {
+    color: GlobalStyles.colors.onPrimary,
+  },
+  line: {
+    flex: 1,
+    width: 2,
+    marginTop: 4,
+    marginBottom: -16,
+    backgroundColor: GlobalStyles.colors.line,
+  },
+  card: {
+    flex: 1,
+    marginBottom: 12,
+    padding: 16,
+    borderRadius: GlobalStyles.radius.lg,
+    backgroundColor: GlobalStyles.colors.surface,
+    ...GlobalStyles.shadow.card,
+  },
+  cardOver: {
+    opacity: 0.65,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+  },
+  headerText: {
+    flex: 1,
+  },
+  actions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingTop: 2,
+  },
+  badge: {
+    fontSize: 11,
+    fontWeight: '700',
+    paddingVertical: 3,
+    paddingHorizontal: 9,
+    borderRadius: GlobalStyles.radius.pill,
+    overflow: 'hidden',
+    color: GlobalStyles.colors.accentText,
+    backgroundColor: GlobalStyles.colors.accentSoft,
+  },
+  toolbar: {
+    flexDirection: 'row',
+    marginTop: 8,
+    marginLeft: -6,
   },
   icon: {
-    paddingHorizontal: 4,
-    paddingVertical: 4,
+    padding: 6,
     marginHorizontal: 0,
     marginVertical: 0,
   },
-  roughDetailsContainer: {
-    marginTop: 12,
+  summary: {
     flexDirection: 'row',
-    width: '100%',
-    justifyContent: 'space-evenly',
     flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 8,
   },
-  roughDetailsRow: {
+  summaryChip: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 4,
+    maxWidth: '100%',
+    paddingVertical: 4,
+    paddingHorizontal: 10,
+    borderRadius: GlobalStyles.radius.pill,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
   },
-  text: {
-    maxWidth: '80%',
-    flexWrap: 'wrap',
+  summaryText: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: GlobalStyles.colors.ink,
+    flexShrink: 1,
+  },
+  progress: {
+    width: '100%',
+    marginTop: 14,
+    marginBottom: 0,
   },
 });
 

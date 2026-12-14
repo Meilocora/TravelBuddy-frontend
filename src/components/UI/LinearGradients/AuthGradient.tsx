@@ -1,3 +1,4 @@
+import { GlobalStyles } from '../../../constants/styles';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ReactElement } from 'react';
 
@@ -12,8 +13,8 @@ const AuthGradient: React.FC = (): ReactElement => {
         right: 0,
         bottom: 0,
       }}
-      colors={['#F1FAF3', '#bcf5d2ff', '#96f0afff', '#4aa062ff']}
-      locations={[0, 0.6, 0.85, 1]}
+      colors={[GlobalStyles.colors.bg, GlobalStyles.colors.primarySoft, GlobalStyles.colors.primaryBg]}
+      locations={[0, 0.7, 1]}
     />
   );
 };

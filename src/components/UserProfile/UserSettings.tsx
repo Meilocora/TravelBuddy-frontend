@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'stretch',
     justifyContent: 'space-around',
-    borderColor: GlobalStyles.colors.grayDark,
+    borderColor: GlobalStyles.colors.ink,
   },
   rowElement: {
     width: '45%',
@@ -124,10 +124,10 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: GlobalStyles.colors.grayMedium,
+    color: GlobalStyles.colors.inkMuted,
   },
   text: {
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
   },
   icon: {
     marginVertical: 0,

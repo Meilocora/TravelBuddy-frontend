@@ -189,7 +189,7 @@ const MediaList: React.FC<MediaListProps> = ({
         <IconButton
           icon={Icons.filter}
           onPress={handleTapSort}
-          color={GlobalStyles.colors.grayDark}
+          color={GlobalStyles.colors.ink}
           style={
             sortDate === 'desc'
               ? { transform: [{ rotate: '180deg' }] }
@@ -199,7 +199,7 @@ const MediaList: React.FC<MediaListProps> = ({
         <IconButton
           icon={showFilters ? Icons.settingsFilled : Icons.settingsOutline}
           onPress={() => setShowFilters((prevValue) => !prevValue)}
-          color={GlobalStyles.colors.grayDark}
+          color={GlobalStyles.colors.ink}
         />
         <IconButton
           icon={filterFav ? Icons.heartFilled : Icons.heartOutline}
@@ -207,7 +207,7 @@ const MediaList: React.FC<MediaListProps> = ({
           color={
             filterFav
               ? GlobalStyles.colors.favorite
-              : GlobalStyles.colors.grayDark
+              : GlobalStyles.colors.ink
           }
         />
       </View>
@@ -321,18 +321,18 @@ const styles = StyleSheet.create({
   monthLine: {
     flex: 1,
     height: 1,
-    backgroundColor: GlobalStyles.colors.grayMedium,
+    backgroundColor: GlobalStyles.colors.inkMuted,
     opacity: 0.4,
   },
   monthLabelContainer: {
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 12,
-    backgroundColor: GlobalStyles.colors.graySoft + '22', // leichter Tint
+    backgroundColor: GlobalStyles.colors.surfaceMuted + '22', // leichter Tint
   },
   monthText: {
     fontSize: 12,
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
   },
 });
 

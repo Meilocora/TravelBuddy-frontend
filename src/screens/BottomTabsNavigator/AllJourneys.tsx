@@ -64,7 +64,7 @@ const AllJourneys: React.FC<AllJourneysProps> = ({
         <View style={{ flexDirection: 'row' }}>
           {/* <IconButton icon={Icons.currency} onPress={() => {}} size={24} /> */}
           <IconButton
-            color={GlobalStyles.colors.grayDark}
+            color={GlobalStyles.colors.ink}
             size={24}
             icon={Icons.person}
             onPress={() => {
@@ -86,8 +86,8 @@ const AllJourneys: React.FC<AllJourneysProps> = ({
           <RefreshControl
             refreshing={false}
             onRefresh={triggerRefresh}
-            colors={[GlobalStyles.colors.greenAccent]}
-            tintColor={GlobalStyles.colors.greenAccent}
+            colors={[GlobalStyles.colors.primary]}
+            tintColor={GlobalStyles.colors.primary}
           />
         }
       />

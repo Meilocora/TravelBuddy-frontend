@@ -107,7 +107,7 @@ const ManagePlaceToVisit: React.FC<ManagePlaceToVisitProps> = ({
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      headerTintColor: GlobalStyles.colors.grayDark,
+      headerTintColor: GlobalStyles.colors.ink,
       headerTitle: () => (
         <HeaderTitle
           title={isEditing ? `Manage ${selectedPlace?.name}` : 'Add Place'}

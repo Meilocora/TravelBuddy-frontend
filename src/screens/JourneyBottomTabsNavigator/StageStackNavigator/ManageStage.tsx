@@ -116,7 +116,7 @@ const ManageStage: React.FC<ManageStageProps> = ({
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      headerStyle: { backgroundColor: GlobalStyles.colors.purpleBg },
+      headerStyle: { backgroundColor: GlobalStyles.colors.bg },
       headerTitle: () => (
         <HeaderTitle
           title={
@@ -126,7 +126,7 @@ const ManageStage: React.FC<ManageStageProps> = ({
           }
         />
       ),
-      headerTintColor: GlobalStyles.colors.grayDark,
+      headerTintColor: GlobalStyles.colors.ink,
       headerLeft: ({ tintColor }) => (
         <IconButton
           color={tintColor}
@@ -234,7 +234,7 @@ const ManageStage: React.FC<ManageStageProps> = ({
           <View style={styles.btnContainer}>
             <IconButton
               icon={Icons.delete}
-              color={GlobalStyles.colors.error200}
+              color={GlobalStyles.colors.danger}
               onPress={deleteHandler}
               requiresConnection
               size={FormLimits.deleteSize}

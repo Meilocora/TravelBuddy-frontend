@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     height: 12,
     alignSelf: 'flex-start',
     borderRightWidth: 2,
-    borderColor: GlobalStyles.colors.grayMedium,
+    borderColor: GlobalStyles.colors.inkMuted,
   },
   iconContainer: {
     marginVertical: 4,
@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   list: {
-    backgroundColor: GlobalStyles.colors.graySoft,
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
     maxHeight: 400,
   },
 });

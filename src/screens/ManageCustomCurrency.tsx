@@ -59,7 +59,7 @@ const ManageCustomCurrency: React.FC<ManageCustomCurrencyProps> = ({
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      headerTintColor: GlobalStyles.colors.grayDark,
+      headerTintColor: GlobalStyles.colors.ink,
       headerTitle: () => (
         <HeaderTitle title={`${currencyId ? 'Manage' : 'Add'} Currency`} />
       ),
@@ -152,7 +152,7 @@ const ManageCustomCurrency: React.FC<ManageCustomCurrencyProps> = ({
           <View style={styles.btnContainer}>
             <IconButton
               icon={Icons.delete}
-              color={GlobalStyles.colors.error200}
+              color={GlobalStyles.colors.danger}
               onPress={deleteHandler}
               requiresConnection
               size={FormLimits.deleteSize}

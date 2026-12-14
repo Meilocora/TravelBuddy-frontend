@@ -1,37 +1,77 @@
+/**
+ * Lagoon palette. Use the semantic names; the values are the only place
+ * where a color is defined.
+ */
 export const GlobalStyles = {
   colors: {
-    error50: '#fcc4e4',
-    error200: '#ff0033',
-    error500: '#9b095c',
+    // Neutrals
+    bg: '#F4F6F7',
+    surface: '#FFFFFF',
+    surfaceMuted: '#EEF2F3',
+    surfaceMutedSemi: '#EEF2F3cc',
+    line: '#D3DCE0',
+    ink: '#10202B',
+    inkMuted: '#5A6B77',
 
-    graySoft: '#e4e7eb',
-    graySoftSemi: '#e4e7ebcc',
-    grayMedium: '#6c757d',
-    grayDark: '#221c30',
-    favorite: '#ff0400',
-    visited: '#7adbf0',
-    edit: '#ffe782',
-    greenSoft: '#e5f7e8',
-    greenSoftSemi: '#e5f7e8cc',
-    greenBg: '#b5f1c6',
-    greenBgSemi: '#b5f1c6cc',
-    greenAccent: '#16A34A',
-    greenText: '#3F7D65',
-    greenDark: '#0d5c2e',
-    amberSoft: '#FFF7E6',
-    amberSoftSemi: '#FFF7E6cc',
-    amberBg: '#e9c896ff',
-    amberBgSemi: '#e9c896cc',
-    amberAccent: '#F59E0B',
-    amberText: '#8A6B21',
-    amberDark: '#78350F',
-    purpleSoft: '#e8dcf5',
-    purpleSoftSemi: '#e8dcf5cc',
-    purpleBg: '#D9C9F0',
-    purpleBgSemi: '#D9C9F0cc',
-    purpleAccent: '#7C3AED',
-    purpleText: '#6B5A8E',
-    purpleDark: '#4C1D95',
+    // Primary (teal)
+    primary: '#0F766E',
+    onPrimary: '#FFFFFF',
+    primarySoft: '#E3F4F1',
+    primarySoftSemi: '#E3F4F1cc',
+    primaryBg: '#CBEAE5',
+    primaryBgSemi: '#CBEAE5cc',
+    primaryText: '#0B5A54',
+    primaryDark: '#0B4F4A',
+
+    // Accent (coral): countdowns, favorites, things that need attention
+    accent: '#E8603C',
+    onAccent: '#FFFFFF',
+    accentSoft: '#FDE6DE',
+    accentText: '#A33A1C',
+
+    // Status
+    danger: '#C62828',
+    dangerSoft: '#FDE2E1',
+    dangerDark: '#8E1B1B',
+    success: '#1F8A5B',
+
+    // Semantic icons
+    favorite: '#E8603C',
+    visited: '#0F766E',
+    edit: '#5A6B77',
+  },
+  /** Categorical colors for charts, in a fixed order. */
+  chart: [
+    '#0F766E',
+    '#E8603C',
+    '#E0A526',
+    '#3B82C4',
+    '#8E5BA8',
+    '#7BAF8E',
+    '#7A8A96',
+  ],
+  radius: {
+    sm: 8,
+    md: 12,
+    lg: 20,
+    pill: 999,
+  },
+  /** Soft elevation for cards: no borders, a light shadow. */
+  shadow: {
+    card: {
+      shadowColor: '#10202B',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.08,
+      shadowRadius: 12,
+      elevation: 3,
+    },
+    raised: {
+      shadowColor: '#10202B',
+      shadowOffset: { width: 0, height: 10 },
+      shadowOpacity: 0.18,
+      shadowRadius: 20,
+      elevation: 10,
+    },
   },
 };
 

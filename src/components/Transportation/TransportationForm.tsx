@@ -60,7 +60,6 @@ const TransportationForm: React.FC<TransportationFormProps> = ({
   const stagesCtx = useContext(StagesContext);
 
   const stage: Stage = stagesCtx.findStage(stageId)!;
-  const bg = GlobalStyles.colors.purpleSoft;
 
   // A transportation is an arrival at the stage: departure within ±1 day of the stage start
   minStartDate = parseDate(stage!.scheduled_start_time);
@@ -332,7 +331,7 @@ const TransportationForm: React.FC<TransportationFormProps> = ({
         onClose={() => setShowImage(false)}
         visible={showImage}
       />
-      <View style={[styles.formContainer, { backgroundColor: bg }]}>
+      <View style={styles.formContainer}>
         <Text style={styles.header}>
           Arrival at: "{stage.title}"
           {stage.country ? ` (${stage.country.name})` : ''}
@@ -478,21 +477,16 @@ const styles = StyleSheet.create({
   formContainer: {
     marginHorizontal: 14,
     marginVertical: 8,
-    paddingHorizontal: 4,
+    paddingHorizontal: 12,
     paddingVertical: 16,
-    borderWidth: 2,
-    borderRadius: 8,
-    borderColor: GlobalStyles.colors.grayMedium,
-    elevation: 5,
-    shadowColor: 'black',
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 6,
-    shadowOpacity: 0.26,
+    borderRadius: 24,
+    backgroundColor: GlobalStyles.colors.surface,
+    ...GlobalStyles.shadow.card,
   },
   header: {
     fontSize: 22,
     textAlign: 'center',
-    color: GlobalStyles.colors.grayDark,
+    color: GlobalStyles.colors.ink,
     fontWeight: 'bold',
   },
   formRow: {
