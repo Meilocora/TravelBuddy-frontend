@@ -1,19 +1,12 @@
 import React, { ReactElement, useState } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-  Text,
-  StyleProp,
-  TextStyle,
-} from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, Text } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import OutsidePressHandler from 'react-native-outside-press';
 
-import ListItem from '../UI/search/ListItem';
-import Button from '../UI/Button';
-import { ButtonMode, ColorScheme, Journey, MapType } from '../../models';
+import { Journey, MapType } from '../../models';
 import { GlobalStyles } from '../../constants/styles';
+import { Motion } from '../../constants/motion';
 
 export interface StageData {
   stageType: 'Journey' | 'Stage';
@@ -35,17 +28,6 @@ const MapScopeSelector: React.FC<MapScopeSelectorProps> = ({
   mapType,
 }): ReactElement => {
   const [openSelection, setOpenSelection] = useState(false);
-
-  let subtitle: StyleProp<TextStyle> = {
-    fontSize: 14,
-    fontStyle: 'italic',
-    fontWeight: 'bold',
-    textAlign: 'center',
-    color: GlobalStyles.colors.ink,
-  };
-  if (mapType !== 'standard') {
-    subtitle.color = GlobalStyles.colors.surfaceMuted;
-  }
 
   const selectedStageName =
     value.stageType === 'Stage' ? value.name : 'All stages';
@@ -86,145 +68,154 @@ const MapScopeSelector: React.FC<MapScopeSelectorProps> = ({
     setOpenSelection(false);
   }
 
+  const canSelect = selectableStages.length > 0;
+
   return (
-    <View style={styles.root}>
-      <View style={styles.container}>
-        <View style={styles.innerContainer}>
-          <View style={styles.row}>
-            <View style={styles.element}>
-              <Text style={subtitle}>Journey</Text>
-              <Pressable onPress={() => {}} style={styles.headerContainer}>
-                <Text style={styles.header} numberOfLines={1}>
-                  {journey.name}
-                </Text>
-              </Pressable>
-            </View>
-            <View style={styles.element}>
-              <Text style={subtitle}>Stage</Text>
-              <Pressable
-                onPress={handleOpenModal}
-                style={[
-                  styles.headerContainer,
-                  openSelection && styles.activeHeader,
-                ]}
-              >
-                <Text style={styles.header} numberOfLines={1}>
-                  {selectedStageName}
-                </Text>
-              </Pressable>
-              {openSelection && (
-                <OutsidePressHandler onOutsidePress={handlePressOutside}>
-                  <View style={styles.listContainer}>
-                    <ScrollView style={styles.list}>
-                      {selectableStages.map((item: StageData) => (
-                        <ListItem
-                          key={item.id}
-                          onPress={() => handlePressListElement(item)}
-                          textStyles={styles.listItemText}
-                          containerStyles={styles.listItemContainer}
-                        >
-                          {item.name}
-                        </ListItem>
-                      ))}
-                    </ScrollView>
-                    {value.stageType === 'Stage' && (
-                      <Button
-                        colorScheme={ColorScheme.neutral}
-                        mode={ButtonMode.flat}
-                        onPress={handlePressClear}
-                        style={styles.button}
-                        textStyle={styles.buttonText}
-                      >
-                        Clear
-                      </Button>
-                    )}
-                  </View>
-                </OutsidePressHandler>
-              )}
-            </View>
-          </View>
+    <View style={styles.root} pointerEvents='box-none'>
+      <View style={styles.row}>
+        <View style={styles.element}>
+          <Text style={styles.label}>Journey</Text>
+          <Text style={styles.value} numberOfLines={1}>
+            {journey.name}
+          </Text>
         </View>
+        <Pressable
+          onPress={handleOpenModal}
+          disabled={!canSelect}
+          accessibilityRole='button'
+          accessibilityState={{ expanded: openSelection }}
+          style={[styles.element, openSelection && styles.elementActive]}
+        >
+          <Text style={styles.label}>Stage</Text>
+          <View style={styles.valueRow}>
+            <Text style={[styles.value, styles.valueFlexible]} numberOfLines={1}>
+              {selectedStageName}
+            </Text>
+            {canSelect && (
+              <Ionicons
+                name={openSelection ? 'chevron-up' : 'chevron-down'}
+                size={14}
+                color={GlobalStyles.colors.inkMuted}
+              />
+            )}
+          </View>
+        </Pressable>
       </View>
+      {openSelection && (
+        <OutsidePressHandler onOutsidePress={handlePressOutside}>
+          <Animated.View
+            entering={FadeInDown.duration(Motion.duration.fast)}
+            style={styles.listContainer}
+          >
+            <ScrollView style={styles.list}>
+              {selectableStages.map((item: StageData) => (
+                <Pressable
+                  key={item.id}
+                  onPress={() => handlePressListElement(item)}
+                  style={({ pressed }) => [
+                    styles.listItem,
+                    pressed && styles.listItemPressed,
+                  ]}
+                >
+                  <Text style={styles.listItemText} numberOfLines={1}>
+                    {item.name}
+                  </Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+            {value.stageType === 'Stage' && (
+              <Pressable onPress={handlePressClear} style={styles.clear}>
+                <Text style={styles.clearText}>Show all stages</Text>
+              </Pressable>
+            )}
+          </Animated.View>
+        </OutsidePressHandler>
+      )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   root: {
-    flex: 1,
-    alignItems: 'stretch',
     position: 'absolute',
-  },
-  container: {
+    top: 10,
+    left: 12,
+    right: 12,
     zIndex: 2,
-    flexDirection: 'row',
-  },
-  innerContainer: {
-    alignItems: 'center',
   },
   row: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-    flexWrap: 'wrap',
+    gap: 8,
   },
   element: {
-    flexBasis: '32%',
-    alignSelf: 'flex-start',
-    marginHorizontal: 2,
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: GlobalStyles.radius.md,
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    ...GlobalStyles.shadow.card,
   },
-  headerContainer: {
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    paddingHorizontal: 5,
-    paddingVertical: 5,
-    borderRadius: 10,
-    borderWidth: 1,
+  elementActive: {
+    backgroundColor: GlobalStyles.colors.primarySoft,
   },
-  activeHeader: {
-    borderBottomWidth: 0,
-    borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 0,
+  label: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+    color: GlobalStyles.colors.inkMuted,
   },
-  header: {
-    textAlign: 'left',
+  valueRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    maxWidth: '100%',
+  },
+  value: {
     fontSize: 14,
+    fontWeight: '600',
+    textAlign: 'center',
+    color: GlobalStyles.colors.ink,
   },
-  errorText: {
-    fontSize: 16,
-    color: GlobalStyles.colors.danger,
-    fontStyle: 'italic',
+  valueFlexible: {
+    flexShrink: 1,
   },
   listContainer: {
-    backgroundColor: 'white',
-    borderColor: GlobalStyles.colors.ink,
-    borderWidth: 1,
-    borderTopWidth: 0,
-    borderBottomLeftRadius: 20,
-    borderBottomRightRadius: 20,
-    maxWidth: 150,
-    maxHeight: 200,
+    alignSelf: 'flex-end',
+    width: '50%',
+    marginTop: 6,
+    maxHeight: 260,
+    overflow: 'hidden',
+    borderRadius: GlobalStyles.radius.md,
+    backgroundColor: GlobalStyles.colors.surface,
+    ...GlobalStyles.shadow.raised,
   },
   list: {
-    borderBottomWidth: 1,
+    flexGrow: 0,
   },
-  listItemContainer: {
-    marginTop: 0,
-    padding: 0,
-    borderWidth: 0,
-    borderRadius: 0,
-    backgroundColor: GlobalStyles.colors.surfaceMuted,
-    borderColor: GlobalStyles.colors.ink,
+  listItem: {
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+  },
+  listItemPressed: {
+    backgroundColor: GlobalStyles.colors.primarySoft,
   },
   listItemText: {
     fontSize: 14,
     color: GlobalStyles.colors.ink,
   },
-  button: {
-    alignSelf: 'center',
-    marginVertical: 0,
+  clear: {
+    paddingVertical: 10,
+    alignItems: 'center',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: GlobalStyles.colors.line,
   },
-  buttonText: {
-    color: GlobalStyles.colors.ink,
+  clearText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: GlobalStyles.colors.primary,
   },
 });
 

@@ -7,7 +7,6 @@ import React, {
 import { View, StyleSheet } from 'react-native';
 
 import {
-  BottomTabsParamList,
   Icons,
   ManageCustomCountryRouteProp,
   StackParamList,
@@ -22,7 +21,6 @@ import {
   DeleteCustomCountryProps,
   UpdateCustomCountryProps,
 } from '../utils/http/custom_country';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
 import PlacesList from '../components/Locations/Places/PlacesList';
 import MainGradient from '../components/UI/LinearGradients/MainGradient';
 import HeaderTitle from '../components/UI/HeaderTitle';
@@ -87,9 +85,6 @@ const ManageCustomCountry: React.FC<ManageCustomCountryProps> = ({
     }
   }
 
-  const secondaryNavigation =
-    useNavigation<NavigationProp<BottomTabsParamList>>();
-
   function handleDeleteCountry(response: DeleteCustomCountryProps) {
     const { countryName, status, error } = response;
     if (error) {
@@ -98,7 +93,10 @@ const ManageCustomCountry: React.FC<ManageCustomCountryProps> = ({
       customCountryCtx.deleteCustomCountry(countryId);
       fetchStageCountryPlaceAndMediaData();
       const popupText = `"${countryName}" successfully deleted!`;
-      secondaryNavigation.navigate('Locations', { popupText: popupText });
+      navigation.navigate('BottomTabsNavigator', {
+        screen: 'Locations',
+        params: { popupText: popupText },
+      });
     }
   }
 

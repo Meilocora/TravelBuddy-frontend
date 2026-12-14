@@ -1,5 +1,5 @@
 import { ReactElement } from 'react';
-import { Dimensions, StyleSheet, View, Text } from 'react-native';
+import { Dimensions, Pressable, StyleSheet, View, Text } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   runOnJS,
@@ -10,11 +10,10 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { GlobalStyles } from '../../constants/styles';
-import IconButton from '../UI/IconButton';
-import { ButtonMode, ColorScheme, Icons, MapType } from '../../models';
+import { Ionicons } from '@expo/vector-icons';
+import { Icons, MapType } from '../../models';
 import SettingItem from './SettingItem';
 import { MapViewDirectionsMode } from 'react-native-maps-directions';
-import Button from '../UI/Button';
 
 interface MapSettingsProps {
   onClose: () => void;
@@ -28,6 +27,67 @@ interface MapSettingsProps {
   showAllPlaces?: boolean;
   toggleShowMedia?: () => void;
   showMedia?: boolean;
+}
+
+interface SegmentOption<T extends string> {
+  value: T;
+  label: string;
+  icon?: Icons;
+}
+
+const DIRECTION_OPTIONS: SegmentOption<MapViewDirectionsMode>[] = [
+  { value: 'WALKING', label: 'Walk', icon: Icons.walk },
+  { value: 'BICYCLING', label: 'Bike', icon: Icons.bicycle },
+  { value: 'DRIVING', label: 'Car', icon: Icons.car },
+];
+
+const MAP_TYPE_OPTIONS: SegmentOption<MapType>[] = [
+  { value: 'standard', label: 'Standard' },
+  { value: 'satellite', label: 'Satellite' },
+  { value: 'hybrid', label: 'Hybrid' },
+  { value: 'terrain', label: 'Terrain' },
+];
+
+/** Equal-width options in one row; the selected one is raised. */
+function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: SegmentOption<T>[];
+  value: T;
+  onChange: (value: T) => void;
+}): ReactElement {
+  return (
+    <View style={styles.segmented}>
+      {options.map((option) => {
+        const isActive = option.value === value;
+        const color = isActive
+          ? GlobalStyles.colors.primaryText
+          : GlobalStyles.colors.inkMuted;
+        return (
+          <Pressable
+            key={option.value}
+            onPress={() => onChange(option.value)}
+            accessibilityRole='button'
+            accessibilityState={{ selected: isActive }}
+            style={[styles.segment, isActive && styles.segmentActive]}
+          >
+            {option.icon && (
+              <Ionicons name={option.icon} size={18} color={color} />
+            )}
+            <Text
+              style={[styles.segmentText, { color }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+            >
+              {option.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
 }
 
 const MapSettings: React.FC<MapSettingsProps> = ({
@@ -96,138 +156,44 @@ const MapSettings: React.FC<MapSettingsProps> = ({
         exiting={SlideOutUp}
         style={[styles.container, animatedStyle]}
       >
-        <View style={styles.directionsRow}>
-          <Text style={styles.text}>Mode for directions</Text>
-          <View style={styles.buttonRow}>
-            <IconButton
-              icon={Icons.walk}
-              onPress={() => setMode('WALKING')}
-              color={
-                mode === 'WALKING'
-                  ? GlobalStyles.colors.primary
-                  : GlobalStyles.colors.surfaceMuted
-              }
-              containerStyle={
-                mode === 'WALKING' ? styles.activeButton : styles.button
-              }
-            />
-            <IconButton
-              icon={Icons.bicycle}
-              onPress={() => setMode('BICYCLING')}
-              color={
-                mode === 'BICYCLING'
-                  ? GlobalStyles.colors.primary
-                  : GlobalStyles.colors.surfaceMuted
-              }
-              containerStyle={
-                mode === 'BICYCLING' ? styles.activeButton : styles.button
-              }
-            />
-            <IconButton
-              icon={Icons.car}
-              onPress={() => setMode('DRIVING')}
-              color={
-                mode === 'DRIVING'
-                  ? GlobalStyles.colors.primary
-                  : GlobalStyles.colors.surfaceMuted
-              }
-              containerStyle={
-                mode === 'DRIVING' ? styles.activeButton : styles.button
-              }
-            />
+        <Text style={styles.label}>Directions</Text>
+        <Segmented
+          options={DIRECTION_OPTIONS}
+          value={mode}
+          onChange={setMode}
+        />
+        {(typeof showPastLocations === 'boolean' ||
+          typeof showAllPlaces === 'boolean' ||
+          typeof showMedia === 'boolean') && (
+          <View style={styles.toggles}>
+            {typeof showPastLocations === 'boolean' && (
+              <SettingItem
+                onPress={toggleShowPastLocations!}
+                state={showPastLocations}
+              >
+                Show past locations
+              </SettingItem>
+            )}
+            {typeof showAllPlaces === 'boolean' && (
+              <SettingItem onPress={toggleShowAllPlaces!} state={showAllPlaces}>
+                Show all places of country
+              </SettingItem>
+            )}
+            {typeof showMedia === 'boolean' && (
+              <SettingItem onPress={toggleShowMedia!} state={showMedia}>
+                Show media
+              </SettingItem>
+            )}
           </View>
-        </View>
-        {typeof showPastLocations === 'boolean' && (
-          <SettingItem
-            onPress={toggleShowPastLocations!}
-            state={showPastLocations}
-          >
-            Show past Locations
-          </SettingItem>
         )}
-        {typeof showAllPlaces === 'boolean' && (
-          <SettingItem onPress={toggleShowAllPlaces!} state={showAllPlaces}>
-            Show all Places of country
-          </SettingItem>
-        )}
-        {typeof showMedia === 'boolean' && (
-          <SettingItem onPress={toggleShowMedia!} state={showMedia}>
-            Show Media
-          </SettingItem>
-        )}
-        <View>
-          <Text style={styles.subTitle}>Map Type</Text>
-          <View style={styles.buttonRow}>
-            <Button
-              colorScheme={ColorScheme.neutral}
-              onPress={() => setMapType('standard')}
-              mode={ButtonMode.flat}
-              textStyle={
-                mapType === 'standard'
-                  ? styles.activeTextButtonText
-                  : styles.textButtonText
-              }
-              style={
-                mapType === 'standard'
-                  ? styles.activeTextButton
-                  : styles.textButton
-              }
-            >
-              Standard
-            </Button>
-            <Button
-              colorScheme={ColorScheme.neutral}
-              onPress={() => setMapType('satellite')}
-              mode={ButtonMode.flat}
-              textStyle={
-                mapType === 'satellite'
-                  ? styles.activeTextButtonText
-                  : styles.textButtonText
-              }
-              style={
-                mapType === 'satellite'
-                  ? styles.activeTextButton
-                  : styles.textButton
-              }
-            >
-              Satellite
-            </Button>
-            <Button
-              colorScheme={ColorScheme.neutral}
-              onPress={() => setMapType('hybrid')}
-              mode={ButtonMode.flat}
-              textStyle={
-                mapType === 'hybrid'
-                  ? styles.activeTextButtonText
-                  : styles.textButtonText
-              }
-              style={
-                mapType === 'hybrid'
-                  ? styles.activeTextButton
-                  : styles.textButton
-              }
-            >
-              Hybrid
-            </Button>
-            <Button
-              colorScheme={ColorScheme.neutral}
-              onPress={() => setMapType('terrain')}
-              mode={ButtonMode.flat}
-              textStyle={
-                mapType === 'terrain'
-                  ? styles.activeTextButtonText
-                  : styles.textButtonText
-              }
-              style={
-                mapType === 'terrain'
-                  ? styles.activeTextButton
-                  : styles.textButton
-              }
-            >
-              Terrain
-            </Button>
-          </View>
-        </View>
+        <Text style={styles.label}>Map type</Text>
+        <Segmented
+          options={MAP_TYPE_OPTIONS}
+          value={mapType}
+          onChange={setMapType}
+        />
+        {/* Grip: swipe the panel up to close it */}
+        <View style={styles.handle} />
       </Animated.View>
     </GestureDetector>
   );
@@ -238,69 +204,58 @@ const styles = StyleSheet.create({
     position: 'absolute',
     zIndex: 3,
     width: '100%',
-    backgroundColor: GlobalStyles.colors.inkMuted,
-    paddingVertical: 12,
+    backgroundColor: GlobalStyles.colors.surface,
+    paddingTop: 8,
+    paddingBottom: 12,
     paddingHorizontal: 20,
-    borderBottomWidth: 2,
-    borderColor: GlobalStyles.colors.surfaceMuted,
+    borderBottomLeftRadius: GlobalStyles.radius.lg,
+    borderBottomRightRadius: GlobalStyles.radius.lg,
+    ...GlobalStyles.shadow.raised,
   },
-  buttonRow: {
+  handle: {
+    alignSelf: 'center',
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    marginTop: 12,
+    backgroundColor: GlobalStyles.colors.line,
+  },
+  label: {
+    marginTop: 8,
+    marginBottom: 6,
+    color: GlobalStyles.colors.inkMuted,
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+  },
+  segmented: {
     flexDirection: 'row',
-    marginTop: 6,
-    marginHorizontal: 'auto',
+    backgroundColor: GlobalStyles.colors.surfaceMuted,
+    borderRadius: GlobalStyles.radius.md,
+    padding: 3,
+    gap: 3,
   },
-  button: {
-    padding: 2,
-    marginHorizontal: 2,
-    borderWidth: 1,
-    borderRadius: 10,
-    borderColor: GlobalStyles.colors.surfaceMuted,
-  },
-  activeButton: {
-    padding: 2,
-    marginHorizontal: 2,
-    borderWidth: 1,
-    borderRadius: 10,
-    borderColor: GlobalStyles.colors.primary,
-    backgroundColor: GlobalStyles.colors.primarySoft,
-  },
-  textButton: {
-    marginHorizontal: 4,
-    borderWidth: 1,
-    borderRadius: 10,
-    borderColor: GlobalStyles.colors.surfaceMuted,
-  },
-  activeTextButton: {
-    marginHorizontal: 4,
-    borderWidth: 1,
-    borderRadius: 10,
-    borderColor: GlobalStyles.colors.primary,
-    backgroundColor: GlobalStyles.colors.primarySoft,
-  },
-  textButtonText: {
-    color: GlobalStyles.colors.surfaceMuted,
-  },
-  activeTextButtonText: {
-    color: GlobalStyles.colors.primary,
-  },
-  directionsRow: {
+  segment: {
+    flex: 1,
+    minHeight: 38,
     flexDirection: 'row',
-    width: '85%',
-    marginHorizontal: 'auto',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    paddingHorizontal: 4,
+    borderRadius: GlobalStyles.radius.sm + 1,
   },
-  text: {
-    color: GlobalStyles.colors.surfaceMuted,
-    fontSize: 16,
-    textAlign: 'center',
+  segmentActive: {
+    backgroundColor: GlobalStyles.colors.surface,
+    ...GlobalStyles.shadow.card,
   },
-  subTitle: {
-    marginTop: 10,
-    color: GlobalStyles.colors.surfaceMuted,
-    fontSize: 18,
-    textDecorationLine: 'underline',
-    textAlign: 'center',
+  segmentText: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  toggles: {
+    marginTop: 6,
   },
 });
 

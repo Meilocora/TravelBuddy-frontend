@@ -174,7 +174,7 @@ const JourneyBottomTabsNavigator = () => {
         screenOptions={({
           navigation,
         }: {
-          navigation: NativeStackNavigationProp<BottomTabsParamList>;
+          navigation: NativeStackNavigationProp<StackParamList>;
         }) => ({
           ...headerOptions,
           headerLeft: ({ tintColor }) => (
@@ -183,7 +183,11 @@ const JourneyBottomTabsNavigator = () => {
               size={24}
               icon={Icons.arrowBack}
               onPress={() => {
-                navigation.navigate('AllJourneys');
+                // Name the parent navigator: React Navigation 7 no longer
+                // finds a screen inside a sibling navigator by its name alone
+                navigation.navigate('BottomTabsNavigator', {
+                  screen: 'AllJourneys',
+                });
               }}
             />
           ),
@@ -389,7 +393,11 @@ export default function App() {
 
   return (
     <EventProvider>
-      <StatusBar style='dark' />
+      <StatusBar
+        style='dark'
+        hidden={false}
+        backgroundColor={GlobalStyles.colors.bg}
+      />
       <AuthContextProvider>
         <Root />
       </AuthContextProvider>

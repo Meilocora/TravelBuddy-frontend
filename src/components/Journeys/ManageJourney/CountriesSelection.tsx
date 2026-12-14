@@ -15,7 +15,7 @@ import { GlobalStyles } from '../../../constants/styles';
 import ListItem from '../../UI/search/ListItem';
 import { FetchCustomCountryResponseProps } from '../../../utils/http/custom_country';
 import Button from '../../UI/Button';
-import { BottomTabsParamList, ColorScheme, Icons } from '../../../models';
+import { ColorScheme, Icons, StackParamList } from '../../../models';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import IconButton from '../../UI/IconButton';
 import Search from '../../Locations/Search';
@@ -42,7 +42,7 @@ const CountriesSelection = ({
   top,
   singleSelect = false,
 }: CountriesSelectionProps): ReactElement => {
-  const navigation = useNavigation<NavigationProp<BottomTabsParamList>>();
+  const navigation = useNavigation<NavigationProp<StackParamList>>();
   const [fetchedData, setFetchedData] = useState<string[]>([]);
   const [sort, setSort] = useState<'asc' | 'desc'>('asc');
   const [search, setSearch] = useState(false);
@@ -84,7 +84,7 @@ const CountriesSelection = ({
   }
 
   function handlePressAdd() {
-    navigation.navigate('Locations');
+    navigation.navigate('BottomTabsNavigator', { screen: 'Locations' });
   }
 
   function handleTapSort() {
