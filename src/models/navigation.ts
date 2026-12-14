@@ -24,6 +24,8 @@ export type StageStackParamList = {
   ManageSpending: {
     stageId: number;
     spendingId?: number;
+    /** Opened from the All Journeys shortcut: leave back to it. */
+    returnTo?: 'AllJourneys';
   };
 };
 

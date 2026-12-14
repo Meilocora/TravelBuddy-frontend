@@ -19,6 +19,7 @@ import { useAppData } from '../../hooks/useAppData';
 import FloatingButton from '../../components/UI/FloatingButton';
 import IconButton from '../../components/UI/IconButton';
 import JourneysListSkeleton from '../../components/Journeys/JourneysListSkeleton';
+import QuickSpendingButton from '../../components/CurrentElements/QuickSpendingButton';
 
 interface AllJourneysProps {
   navigation: NativeStackNavigationProp<BottomTabsParamList, 'AllJourneys'>;
@@ -109,6 +110,7 @@ const AllJourneys: React.FC<AllJourneysProps> = ({
       <CurrentElementList />
       {popupText && <Popup content={popupText} onClose={handleClosePopup} />}
       {content}
+      {!isFetching && <QuickSpendingButton />}
       <FloatingButton
         onPress={handleAddJourney}
         icon={Icons.add}
