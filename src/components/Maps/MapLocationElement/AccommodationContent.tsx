@@ -8,6 +8,7 @@ import {
   Icons,
   JourneyBottomTabsParamsList,
 } from '../../../models';
+import { useOpenStageView } from '../../../hooks/useOpenStageView';
 import IconButton from '../../UI/IconButton';
 import { StagesContext } from '../../../store/stages-context';
 import { formatAmount } from '../../../utils';
@@ -32,8 +33,10 @@ const AccommodationContent: React.FC<AccommodationContentProps> = ({
   const stagesCtx = useContext(StagesContext);
   const journey = stagesCtx.findStagesJourney(stageId);
 
+  const openStageView = useOpenStageView();
+
   function handleGoToStage() {
-    navigation.navigate('Planning', { journeyId: journey!.id });
+    openStageView(stageId);
   }
 
   return (

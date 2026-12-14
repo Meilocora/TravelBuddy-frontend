@@ -11,6 +11,7 @@ import { StagesContext } from '../../store/stages-context';
 import { formatAmount } from '../../utils';
 import { useIsOffline } from '../../utils/offline/connectivity';
 import PressableScale from '../UI/PressableScale';
+import { journeyStageParams } from '../../utils/stageNavigation';
 
 /**
  * Shortcut on All Journeys: opens the spending form of the current stage.
@@ -37,13 +38,13 @@ const QuickSpendingButton: React.FC = (): ReactElement | null => {
 
   function handlePress() {
     stagesCtx.setSelectedJourneyId(journey!.id);
-    navigation.navigate('JourneyBottomTabsNavigator', {
-      screen: 'StageStackNavigator',
-      params: {
-        screen: 'ManageSpending',
-        params: { stageId: stage!.id, returnTo: 'AllJourneys' },
-      },
-    });
+    navigation.navigate(
+      'JourneyBottomTabsNavigator',
+      journeyStageParams('ManageSpending', {
+        stageId: stage!.id,
+        returnTo: 'AllJourneys',
+      }),
+    );
   }
 
   return (

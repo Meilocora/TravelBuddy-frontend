@@ -82,7 +82,14 @@ const ManageTransportation: React.FC<ManageTransportationProps> = ({
     });
   }, [planningNavigation, stageId, transportationId]);
 
+  // Opened from the stage view, which then lies below in the stage stack
+  const openedFromStageView = navigation.getState().index > 0;
+
   function navigateToPlanning(popupText?: string) {
+    if (openedFromStageView) {
+      navigation.goBack();
+      return;
+    }
     planningNavigation.navigate('Planning', {
       journeyId: journeyId,
       popupText: popupText,

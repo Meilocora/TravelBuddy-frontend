@@ -8,6 +8,7 @@ import {
   JourneyBottomTabsParamsList,
   Transportation,
 } from '../../../models';
+import { useOpenStageView } from '../../../hooks/useOpenStageView';
 import IconButton from '../../UI/IconButton';
 import { StagesContext } from '../../../store/stages-context';
 import { formatAmount, formatDateTimeString } from '../../../utils';
@@ -33,13 +34,13 @@ const TransportationContent: React.FC<TransportationContentProps> = ({
 
   const stagesCtx = useContext(StagesContext);
 
+  const openStageView = useOpenStageView();
+
   function handleGoToStage() {
     if (!stageId) {
       return;
     }
-    const journey = stagesCtx.findStagesJourney(stageId);
-    stagesCtx.setActiveHeaderHandler(stageId, 'transport');
-    navigation.navigate('Planning', { journeyId: journey!.id });
+    openStageView(stageId, 'transport');
   }
 
   const coord: LatLng =
