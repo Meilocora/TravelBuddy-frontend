@@ -33,6 +33,7 @@ import ContentBox from './contentbox/ContentBox';
 import IconButton from '../UI/IconButton';
 import DetailArea, { ElementDetailInfo } from '../UI/list/DetailArea';
 import AccommodationBox from './AccommodationBox';
+import BookingSearchButton from './BookingSearchButton';
 import TransportationBox from './TransportationBox';
 import CustomProgressBar from '../UI/CustomProgressBar';
 import BoatIcon from '../../../assets/boat.svg';
@@ -277,6 +278,7 @@ const StageListElement: React.FC<StageListElementProps> = ({
                   customCountryId={customCountryId}
                 />
               )}
+              <BookingSearchButton stage={stage} />
               <ContentBox journeyId={journeyId} stage={stage} />
             </Animated.View>
           ) : (

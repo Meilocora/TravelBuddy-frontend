@@ -14,7 +14,7 @@ interface ButtonProps {
   style?: ViewStyle;
   textStyle?: TextStyle;
   disabled?: boolean;
-  /** Writes to the backend: greyed out and disabled while offline. */
+  /** Needs the internet: greyed out and disabled while offline. */
   requiresConnection?: boolean;
 }
 
