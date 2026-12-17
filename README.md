@@ -49,7 +49,7 @@ See TravelBuddy in action:
   Plan one or more arrivals per stage (e.g. a flight into the country followed by a train to the city), including departure and arrival information.
 
 - **Activities & accommodation**  
-  Plan activities and accommodation together with dates, locations, booking information and costs.
+  Plan activities and accommodation together with dates, locations, booking information and costs. As long as a stage's accommodation is not marked as booked, "Search on Booking.com" opens the Booking.com search with the stage's place and its arrival and departure day.
 
 - **Expense tracking**  
   Track budgets and individual spendings per stage; the journey's spendings are the sum of its stages.

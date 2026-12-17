@@ -172,11 +172,7 @@ const JourneyBottomTabsNavigator = () => {
         // The stage screens are opened from Planning: going back returns there
         backBehavior='history'
         tabBar={(props) => <AnimatedTabBar {...props} />}
-        screenOptions={({
-          navigation,
-        }: {
-          navigation: NativeStackNavigationProp<StackParamList>;
-        }) => ({
+        screenOptions={({ navigation }) => ({
           ...headerOptions,
           headerLeft: ({ tintColor }) => (
             <IconButton
@@ -184,11 +180,12 @@ const JourneyBottomTabsNavigator = () => {
               size={24}
               icon={Icons.arrowBack}
               onPress={() => {
-                // Name the parent navigator: React Navigation 7 no longer
-                // finds a screen inside a sibling navigator by its name alone
-                navigation.navigate('BottomTabsNavigator', {
-                  screen: 'AllJourneys',
-                });
+                // Navigate on the root stack and name the parent navigator:
+                // React Navigation 7 no longer finds a screen inside a
+                // sibling navigator by its name alone
+                navigation
+                  .getParent<NativeStackNavigationProp<StackParamList>>()
+                  ?.navigate('BottomTabsNavigator', { screen: 'AllJourneys' });
               }}
             />
           ),

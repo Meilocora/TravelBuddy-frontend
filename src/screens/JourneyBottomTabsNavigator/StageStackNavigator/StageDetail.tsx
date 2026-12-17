@@ -45,6 +45,7 @@ import IconButton from '../../../components/UI/IconButton';
 import InfoText from '../../../components/UI/InfoText';
 import PressableScale from '../../../components/UI/PressableScale';
 import PlacesSelection from '../../../components/Stage/ManageStage/PlacesSelection';
+import BookingSearchButton from '../../../components/Stage/BookingSearchButton';
 import StageSummary from '../../../components/Stage/detail/StageSummary';
 import StageTabBar from '../../../components/Stage/detail/StageTabBar';
 import TransportTab from '../../../components/Stage/detail/TransportTab';
@@ -285,6 +286,7 @@ const StageDetail: React.FC<StageDetailProps> = ({
 
       <View style={styles.top}>
         <StageSummary stage={stage} />
+        <BookingSearchButton stage={stage} />
         <StageTabBar
           tabs={TABS.map((item, index) => ({
             label: item.label,
