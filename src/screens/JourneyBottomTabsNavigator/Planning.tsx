@@ -16,6 +16,7 @@ import Popup from '../../components/UI/Popup';
 import InfoText from '../../components/UI/InfoText';
 import ErrorOverlay from '../../components/UI/ErrorOverlay';
 import { StagesContext } from '../../store/stages-context';
+import { stageStackParams } from '../../utils/stageNavigation';
 
 interface PlanningProps {
   navigation: NativeStackNavigationProp<
@@ -57,10 +58,10 @@ const Planning: React.FC<PlanningProps> = ({
   }
 
   function handleAddStage() {
-    navigation.navigate('StageStackNavigator', {
-      screen: 'ManageStage',
-      params: { journeyId: journeyId },
-    });
+    navigation.navigate(
+      'StageStackNavigator',
+      stageStackParams('ManageStage', { journeyId: journeyId }),
+    );
   }
 
   useLayoutEffect(() => {

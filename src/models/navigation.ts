@@ -10,7 +10,11 @@ export type BottomTabsParamList = {
   Gallery: { popupText?: string; refresh?: boolean } | undefined;
 };
 
+/** Tabs of the stage view, in their order. */
+export type StageTab = 'transport' | 'places' | 'activities' | 'spendings';
+
 export type StageStackParamList = {
+  StageDetail: { stageId: number; tab?: StageTab };
   ManageStage: { journeyId: number; stageId?: number };
   ManageTransportation: {
     journeyId: number;
@@ -24,6 +28,8 @@ export type StageStackParamList = {
   ManageSpending: {
     stageId: number;
     spendingId?: number;
+    /** Opened from the All Journeys shortcut: leave back to it. */
+    returnTo?: 'AllJourneys';
   };
 };
 

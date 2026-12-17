@@ -15,10 +15,6 @@ import {
 import { fetchStagesDatas } from '../utils/http';
 import { parseDate, parseDateAndTime, parseEndDate } from '../utils';
 
-interface ActiveHeader {
-  stageId?: number;
-  header?: string;
-}
 
 interface CurrentShownElements {
   nextJourney: boolean;
@@ -53,8 +49,6 @@ interface StagesContextType {
   ) => { stage: Stage; transportation: Transportation } | undefined;
   selectedJourneyId?: number;
   setSelectedJourneyId: (id: number) => void;
-  activeHeader: ActiveHeader;
-  setActiveHeaderHandler: (stageId: number, header: string) => void;
   shownCurrentElements: CurrentShownElements;
   setShownCurrentElementsHandler: (
     indicator: Indicators,
@@ -84,8 +78,6 @@ export const StagesContext = createContext<StagesContextType>({
   findTransportation: () => undefined,
   selectedJourneyId: undefined,
   setSelectedJourneyId: () => {},
-  activeHeader: {},
-  setActiveHeaderHandler: () => {},
   shownCurrentElements: {
     nextJourney: false,
     currentStage: false,
@@ -112,10 +104,6 @@ export default function StagesContextProvider({
   const [selectedJourneyId, setSelectedJourneyId] = useState<
     number | undefined
   >(undefined);
-  const [activeHeader, setActiveHeader] = useState<ActiveHeader>({
-    stageId: undefined,
-    header: undefined,
-  });
   const [shownCurrentElements, setShownCurrentElements] =
     useState<CurrentShownElements>({
       nextJourney: true,
@@ -285,9 +273,6 @@ export default function StagesContextProvider({
     return findTransportation(transportationId)?.stage;
   }
 
-  function setActiveHeaderHandler(stageId: number, header: string) {
-    setActiveHeader({ stageId, header });
-  }
 
   function isCurrent(startDate: string, endDate: string, currentDate: Date) {
     return (
@@ -462,8 +447,6 @@ export default function StagesContextProvider({
     findTransportation,
     selectedJourneyId,
     setSelectedJourneyId,
-    activeHeader,
-    setActiveHeaderHandler,
     shownCurrentElements,
     setShownCurrentElementsHandler,
     findNextJourney,

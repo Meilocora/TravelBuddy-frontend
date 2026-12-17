@@ -107,9 +107,6 @@ const ManageCustomCountry: React.FC<ManageCustomCountryProps> = ({
   return (
     <>
       <MainGradient />
-      {isShowingPlaces && (
-        <PlacesList onCancel={handleTogglePlaces} countryId={countryId} />
-      )}
       <View style={styles.root}>
         {error && (
           <ErrorOverlay message={error} onPress={() => setError(null)} />
@@ -127,6 +124,12 @@ const ManageCustomCountry: React.FC<ManageCustomCountryProps> = ({
           />
         )}
       </View>
+      {isShowingPlaces && (
+        <PlacesList
+          onCancel={() => setIsShowingPlaces(false)}
+          countryId={countryId}
+        />
+      )}
     </>
   );
 };

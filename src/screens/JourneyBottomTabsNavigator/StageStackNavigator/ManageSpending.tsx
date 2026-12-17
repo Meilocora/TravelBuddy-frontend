@@ -4,17 +4,24 @@ import {
   useContext,
   useEffect,
   useLayoutEffect,
+  useCallback,
   useMemo,
   useState,
 } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { BackHandler, StyleSheet, View } from 'react-native';
 import {
   FormLimits,
   Icons,
+  StackParamList,
   StageStackParamList,
   Spending,
 } from '../../../models';
-import { RouteProp } from '@react-navigation/native';
+import {
+  NavigationProp,
+  RouteProp,
+  useFocusEffect,
+  useNavigation,
+} from '@react-navigation/native';
 import ComplementaryGradient from '../../../components/UI/LinearGradients/ComplementaryGradient';
 import { GlobalStyles } from '../../../constants/styles';
 import ErrorOverlay from '../../../components/UI/ErrorOverlay';
@@ -47,7 +54,37 @@ const ManageSpending: React.FC<ManageSpendingProps> = ({
   const [error, setError] = useState<string | null>(null);
   const stagesCtx = useContext(StagesContext);
 
-  const { stageId, spendingId } = route.params;
+  const { stageId, spendingId, returnTo } = route.params;
+  const rootNavigation = useNavigation<NavigationProp<StackParamList>>();
+
+  /** Back to where the form was opened: Planning, or All Journeys. */
+  function leave(popupText?: string) {
+    if (returnTo === 'AllJourneys') {
+      rootNavigation.navigate('BottomTabsNavigator', {
+        screen: 'AllJourneys',
+        params: popupText ? { popupText } : undefined,
+      });
+    } else {
+      navigation.goBack();
+    }
+  }
+
+  // Android back button: same way out as the header arrow
+  useFocusEffect(
+    useCallback(() => {
+      if (returnTo !== 'AllJourneys') {
+        return;
+      }
+      const subscription = BackHandler.addEventListener(
+        'hardwareBackPress',
+        () => {
+          leave();
+          return true;
+        },
+      );
+      return () => subscription.remove();
+    }, [returnTo]),
+  );
   const stage = stagesCtx.findStage(stageId);
   const isEditing = !!spendingId;
 
@@ -74,8 +111,19 @@ const ManageSpending: React.FC<ManageSpendingProps> = ({
         <HeaderTitle title={isEditing ? 'Edit Spending' : 'Add Spending'} />
       ),
       headerStyle: { backgroundColor: GlobalStyles.colors.bg },
+      headerLeft:
+        returnTo === 'AllJourneys'
+          ? ({ tintColor }) => (
+              <IconButton
+                color={tintColor}
+                size={24}
+                icon={Icons.arrowBack}
+                onPress={() => leave()}
+              />
+            )
+          : undefined,
     });
-  }, [navigation]);
+  }, [navigation, returnTo]);
 
   // Empty, when no default values provided
   const defaultValues = useMemo<Spending | undefined>(() => {
@@ -117,7 +165,7 @@ const ManageSpending: React.FC<ManageSpendingProps> = ({
         return;
       } else if (spending && status === 200) {
         stagesCtx.fetchStagesData();
-        navigation.goBack();
+        leave();
       }
     } else {
       if (error) {
@@ -125,13 +173,13 @@ const ManageSpending: React.FC<ManageSpendingProps> = ({
         return;
       } else if (spending && status === 201) {
         stagesCtx.fetchStagesData();
-        navigation.goBack();
+        leave(`Spending "${spending.name}" added!`);
       }
     }
   }
 
   function cancelHandler() {
-    navigation.goBack();
+    leave();
   }
 
   return (

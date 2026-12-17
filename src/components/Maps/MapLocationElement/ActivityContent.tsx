@@ -4,6 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { Activity, Icons, JourneyBottomTabsParamsList } from '../../../models';
+import { useOpenStageView } from '../../../hooks/useOpenStageView';
 import IconButton from '../../UI/IconButton';
 import { StagesContext } from '../../../store/stages-context';
 import { formatAmount } from '../../../utils';
@@ -28,9 +29,10 @@ const ActivityContent: React.FC<ActivityContentProps> = ({
   const stagesCtx = useContext(StagesContext);
   const journey = stagesCtx.findStagesJourney(stageId);
 
+  const openStageView = useOpenStageView();
+
   function handleGoToActivity() {
-    stagesCtx.setActiveHeaderHandler(stageId, 'activities');
-    navigation.navigate('Planning', { journeyId: journey!.id });
+    openStageView(stageId, 'activities');
   }
 
   return (

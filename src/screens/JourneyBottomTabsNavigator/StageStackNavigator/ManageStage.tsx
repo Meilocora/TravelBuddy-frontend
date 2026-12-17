@@ -184,6 +184,11 @@ const ManageStage: React.FC<ManageStageProps> = ({
         return;
       } else if (stage && status === 200) {
         stagesCtx.fetchStagesData();
+        // Opened from the stage view, which then lies below in the stage stack
+        if (navigation.getState().index > 0) {
+          navigation.goBack();
+          return;
+        }
         const popupText = `"${stage.title}" successfully updated!`;
         planningNavigation.navigate('Planning', {
           journeyId: journeyId,

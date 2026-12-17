@@ -9,6 +9,7 @@ import {
   PlaceToVisit,
   StackParamList,
 } from '../../../models';
+import { useOpenStageView } from '../../../hooks/useOpenStageView';
 import IconButton from '../../UI/IconButton';
 import { StagesContext } from '../../../store/stages-context';
 import TextLink from '../../UI/TextLink';
@@ -47,10 +48,11 @@ const PlaceContent: React.FC<PlaceContentProps> = ({
 
   const hasMedia = mediumCtx.hasMedia('PlaceToVisit', place.id);
 
+  const openStageView = useOpenStageView();
+
   function handleGoToStage() {
     if (stageId) {
-      stagesCtx.setActiveHeaderHandler(stageId, 'places');
-      navigation.navigate('Planning', { journeyId: journey!.id });
+      openStageView(stageId, 'places');
     }
     return;
   }

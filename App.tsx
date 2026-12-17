@@ -44,6 +44,7 @@ import PlaceContextProvider from './src/store/place-context';
 import SecondaryGradient from './src/components/UI/LinearGradients/SecondaryGradient';
 import ManageTransportation from './src/screens/JourneyBottomTabsNavigator/StageStackNavigator/ManageTransportation';
 import ManageStage from './src/screens/JourneyBottomTabsNavigator/StageStackNavigator/ManageStage';
+import StageDetail from './src/screens/JourneyBottomTabsNavigator/StageStackNavigator/StageDetail';
 import ManageActivity from './src/screens/JourneyBottomTabsNavigator/StageStackNavigator/ManageActivity';
 import ManageSpending from './src/screens/JourneyBottomTabsNavigator/StageStackNavigator/ManageSpending';
 import LocationPickMap from './src/screens/LocationPickMap';
@@ -246,6 +247,7 @@ const StageStackNavigator = () => {
         headerBackVisible: false,
       })}
     >
+      <StageStack.Screen name='StageDetail' component={StageDetail} />
       <StageStack.Screen name='ManageStage' component={ManageStage} />
       <StageStack.Screen
         name='ManageTransportation'
