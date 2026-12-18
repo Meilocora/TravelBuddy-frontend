@@ -68,7 +68,7 @@ const ManageCustomCurrency: React.FC<ManageCustomCurrencyProps> = ({
       if (!error && status === 200) {
         userCtx.fetchUserData();
         const popupText = 'Currency successfully deleted!';
-        navigation.navigate('BottomTabsNavigator', {
+        navigation.popTo('BottomTabsNavigator', {
           screen: 'AllJourneys',
           params: { popupText: popupText },
         });
@@ -92,7 +92,7 @@ const ManageCustomCurrency: React.FC<ManageCustomCurrencyProps> = ({
   }
 
   function cancelHandler() {
-    navigation.navigate('BottomTabsNavigator', { screen: 'AllJourneys' });
+    navigation.popTo('BottomTabsNavigator', { screen: 'AllJourneys' });
   }
 
   async function confirmHandler({ status, error }: ManageCurrencyProps) {
@@ -103,7 +103,7 @@ const ManageCustomCurrency: React.FC<ManageCustomCurrencyProps> = ({
       } else {
         userCtx.fetchUserData();
         const popupText = 'Currency successfully updated!';
-        navigation.navigate('BottomTabsNavigator', {
+        navigation.popTo('BottomTabsNavigator', {
           screen: 'AllJourneys',
           params: { popupText: popupText },
         });
@@ -115,7 +115,7 @@ const ManageCustomCurrency: React.FC<ManageCustomCurrencyProps> = ({
       } else {
         userCtx.fetchUserData();
         const popupText = 'Currency successfully added!';
-        navigation.navigate('BottomTabsNavigator', {
+        navigation.popTo('BottomTabsNavigator', {
           screen: 'AllJourneys',
           params: { popupText: popupText },
         });

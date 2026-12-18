@@ -73,7 +73,7 @@ const ManageMedium: React.FC<ManageMediumProps> = ({
       );
       if (status.toString()[0] === '2') {
         const popupText = 'Medium successfully deleted!';
-        navigation.navigate('BottomTabsNavigator', {
+        navigation.popTo('BottomTabsNavigator', {
           screen: 'Gallery',
           params: { popupText: popupText, refresh: true },
         });
@@ -97,7 +97,7 @@ const ManageMedium: React.FC<ManageMediumProps> = ({
   }
 
   function cancelHandler() {
-    navigation.navigate('BottomTabsNavigator', {
+    navigation.popTo('BottomTabsNavigator', {
       screen: 'Gallery',
     });
   }
@@ -109,7 +109,7 @@ const ManageMedium: React.FC<ManageMediumProps> = ({
         return;
       } else {
         const popupText = 'Medium successfully updated!';
-        navigation.navigate('BottomTabsNavigator', {
+        navigation.popTo('BottomTabsNavigator', {
           screen: 'Gallery',
           params: { popupText: popupText, refresh: true },
         });
@@ -120,7 +120,7 @@ const ManageMedium: React.FC<ManageMediumProps> = ({
         return;
       } else {
         const popupText = 'Medium successfully added!';
-        navigation.navigate('BottomTabsNavigator', {
+        navigation.popTo('BottomTabsNavigator', {
           screen: 'Gallery',
           params: { popupText: popupText, refresh: true },
         });

@@ -84,6 +84,7 @@ const CountriesSelection = ({
   }
 
   function handlePressAdd() {
+    // navigate, not popTo: the journey form stays open underneath to come back to
     navigation.navigate('BottomTabsNavigator', { screen: 'Locations' });
   }
 

@@ -2,13 +2,13 @@ import { ReactElement, useCallback, useContext, useState } from 'react';
 import {
   Alert,
   BackHandler,
-  Dimensions,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import Animated, {
   FadeIn,
@@ -68,6 +68,7 @@ const PlacesList: React.FC<PlacesListProps> = ({
   const navigation = useNavigation<NavigationProp<StackParamList>>();
   const { fetchStageCountryPlaceAndMediaData } = useAppData();
   const isOffline = useIsOffline();
+  const { height: windowHeight } = useWindowDimensions();
 
   const [filter, setFilter] = useState<PlaceFilter>('all');
   const [sort, setSort] = useState<'asc' | 'desc'>('asc');
@@ -131,17 +132,27 @@ const PlacesList: React.FC<PlacesListProps> = ({
     );
   }
 
-  // Drag the header down to close the sheet
+  // Drag the header down to close the sheet. The callbacks run as worklets on
+  // the UI thread: they may only use plain values and shared values. Calling a
+  // regular JS function there (e.g. Dimensions.get) crashes the app.
   const translateY = useSharedValue(0);
+  const isDismissing = useSharedValue(false);
   const panGesture = Gesture.Pan()
+    .withTestId('places-sheet-pan')
     .activeOffsetY([-10, 10])
     .onUpdate((event) => {
-      translateY.value = Math.max(0, event.translationY);
+      if (!isDismissing.value) {
+        translateY.value = Math.max(0, event.translationY);
+      }
     })
     .onEnd((event) => {
+      if (isDismissing.value) {
+        return;
+      }
       if (event.translationY > DISMISS_DISTANCE) {
+        isDismissing.value = true;
         translateY.value = withTiming(
-          Dimensions.get('window').height,
+          windowHeight,
           { duration: Motion.duration.base },
           (isFinished) => {
             if (isFinished) {

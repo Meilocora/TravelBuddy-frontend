@@ -1,6 +1,6 @@
 import { ReactElement, useContext, useState, useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RouteProp, useFocusEffect } from '@react-navigation/native';
 
 import {
@@ -21,7 +21,7 @@ import ErrorOverlay from '../components/UI/ErrorOverlay';
 import { StagesContext } from '../store/stages-context';
 
 interface ManageJourneyProps {
-  navigation: BottomTabNavigationProp<StackParamList, 'ManageJourney'>;
+  navigation: NativeStackNavigationProp<StackParamList, 'ManageJourney'>;
   route: RouteProp<StackParamList, 'ManageJourney'>;
 }
 
@@ -106,7 +106,7 @@ const ManageJourney: React.FC<ManageJourneyProps> = ({
       if (!error && status === 200) {
         stagesCtx.fetchStagesData();
         const popupText = 'Journey successfully deleted!';
-        navigation.navigate('BottomTabsNavigator', {
+        navigation.popTo('BottomTabsNavigator', {
           screen: 'AllJourneys',
           params: { popupText },
         });
@@ -130,7 +130,7 @@ const ManageJourney: React.FC<ManageJourneyProps> = ({
   }
 
   function cancelHandler() {
-    navigation.navigate('BottomTabsNavigator', {
+    navigation.popTo('BottomTabsNavigator', {
       screen: 'AllJourneys',
     });
   }
@@ -147,7 +147,7 @@ const ManageJourney: React.FC<ManageJourneyProps> = ({
       } else if (journey && status === 200) {
         stagesCtx.fetchStagesData();
         const popupText = 'Journey successfully updated!';
-        navigation.navigate('BottomTabsNavigator', {
+        navigation.popTo('BottomTabsNavigator', {
           screen: 'AllJourneys',
           params: { popupText },
         });
@@ -159,7 +159,7 @@ const ManageJourney: React.FC<ManageJourneyProps> = ({
       } else if (journey && status === 201) {
         stagesCtx.fetchStagesData();
         const popupText = 'Journey successfully created!';
-        navigation.navigate('BottomTabsNavigator', {
+        navigation.popTo('BottomTabsNavigator', {
           screen: 'AllJourneys',
           params: { popupText },
         });
