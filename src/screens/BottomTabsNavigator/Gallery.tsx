@@ -170,7 +170,9 @@ const Gallery: React.FC<GalleryProps> = ({
         refreshControl={
           <RefreshControl
             refreshing={false}
-            onRefresh={() => mediumCtx.fetchMedia(userCtx.storageMode)}
+            onRefresh={() => {
+              mediumCtx.fetchMedia(userCtx.storageMode);
+            }}
             colors={[GlobalStyles.colors.primary]}
             tintColor={GlobalStyles.colors.primary}
           />

@@ -291,7 +291,9 @@ const InAppCameraModal: React.FC<Props> = ({
         {/* Camera */}
         {canRenderCamera ? (
           <CameraView
-            ref={(r) => (cameraRef.current = r)}
+            ref={(r) => {
+              cameraRef.current = r;
+            }}
             style={styles.camera}
             facing={facing}
             flash={flash}

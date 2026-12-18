@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   blurContainer: {
     flex: 1,
     zIndex: 1,
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   outerContainer: {
     marginTop: 70,

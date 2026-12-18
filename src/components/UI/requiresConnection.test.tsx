@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { Pressable } from 'react-native';
 
 import Button from './Button';
 import IconButton from './IconButton';
@@ -10,6 +9,11 @@ import { renderWithProviders } from '../../test-utils/render';
 
 // the real icon set needs expo-font, which jest does not load
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
+
+// What a screen reader announces; does not depend on React internals.
+function isDisabled() {
+  return !!screen.getByRole('button').props.accessibilityState?.disabled;
+}
 
 describe('buttons that require a connection', () => {
   afterEach(() => {
@@ -56,13 +60,11 @@ describe('buttons that require a connection', () => {
     renderWithProviders(
       <IconButton icon={Icons.edit} onPress={onPress} requiresConnection />,
     );
-    const pressable = screen.UNSAFE_getByType(Pressable);
-
     act(() => markOffline());
-    expect(pressable.props.disabled).toBe(true);
+    expect(isDisabled()).toBe(true);
 
     act(() => markOnline());
-    expect(pressable.props.disabled).toBe(false);
+    expect(isDisabled()).toBe(false);
   });
 
   it('leave read-only buttons usable while offline', () => {
@@ -71,6 +73,6 @@ describe('buttons that require a connection', () => {
 
     act(() => markOffline());
 
-    expect(screen.UNSAFE_getByType(Pressable).props.disabled).toBe(false);
+    expect(isDisabled()).toBe(false);
   });
 });

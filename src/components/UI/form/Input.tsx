@@ -59,13 +59,6 @@ const Input: React.FC<InputProps> = ({
     inputStyles.push(styles.invalidInput);
   }
 
-  if (
-    safeTextInputConfig &&
-    (safeTextInputConfig.value === undefined || !safeTextInputConfig.value)
-  ) {
-    safeTextInputConfig.value = '';
-  }
-
   return (
     <Animated.View style={[styles.inputContainer, style]}>
       <Text style={[styles.label, invalid && styles.invalidLabel]}>

@@ -1,7 +1,7 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Modal, View, StyleSheet } from 'react-native';
-import { Video, ResizeMode } from 'expo-av';
 import IconButton from './IconButton';
+import VideoPlayer from './VideoPlayer';
 import { Icons } from '../../models';
 import { GlobalStyles } from '../../constants/styles';
 
@@ -18,7 +18,6 @@ const VideoModal: React.FC<VideoModalProps> = ({
   onClose,
   shouldPlay = false,
 }) => {
-  const videoRef = useRef<Video | null>(null);
   const [isRotated, setIsRotated] = useState(false);
 
   const handleRotate = () => {
@@ -57,15 +56,12 @@ const VideoModal: React.FC<VideoModalProps> = ({
           />
         </View>
         <View style={styles.playerContainer}>
-          <Video
-            ref={videoRef}
+          <VideoPlayer
+            uri={uri}
             style={[
               styles.video,
               { transform: [{ rotateZ: `${isRotated ? 90 : 0}deg` }] },
             ]}
-            source={{ uri }}
-            useNativeControls
-            resizeMode={ResizeMode.CONTAIN}
             shouldPlay={shouldPlay}
           />
         </View>
