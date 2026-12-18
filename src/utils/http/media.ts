@@ -1,6 +1,8 @@
 import { AxiosResponse } from 'axios';
 import { File, Paths } from 'expo-file-system';
-import * as MediaLibrary from 'expo-media-library';
+// The root export of expo-media-library throws for these functions since
+// SDK 58; the legacy entry point keeps the old API working.
+import * as MediaLibrary from 'expo-media-library/legacy';
 import api from './api';
 
 import {

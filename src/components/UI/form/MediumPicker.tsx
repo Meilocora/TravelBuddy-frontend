@@ -1,7 +1,9 @@
 import { ReactElement, useContext, useState } from 'react';
 import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import * as MediaLibrary from 'expo-media-library';
+// The root export of expo-media-library throws for these functions since
+// SDK 58; the legacy entry point keeps the old API working.
+import * as MediaLibrary from 'expo-media-library/legacy';
 
 import IconButton from '../IconButton';
 import VideoPlayer from '../VideoPlayer';
