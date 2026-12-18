@@ -200,11 +200,15 @@ const MediumForm: React.FC<MediumFormProps> = ({
     lat?: number,
     lng?: number,
     timestamp?: Date,
+    assetId?: string,
   ) {
     setInputs((currInputs) => {
       return {
         ...currInputs,
         mediumType: mediumType,
+        // A gallery pick keeps its asset, so local media point at the
+        // original file instead of a copy in the cache.
+        assetId: { value: assetId ?? '', isValid: true, errors: [] },
         url: {
           value: url,
           isValid: true,

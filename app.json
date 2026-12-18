@@ -38,19 +38,21 @@
     "plugins": [
       "expo-font",
       [
+        "expo-media-library",
+        {
+          "photosPermission": "TravelBuddy needs access to your photos and videos to import them.",
+          "savePhotosPermission": "TravelBuddy saves photos and videos to your gallery.",
+          "isAccessMediaLocationEnabled": true,
+          "granularPermissions": ["photo", "video"]
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/splash.png",
           "resizeMode": "contain",
           "backgroundColor": "#dee2e6",
           "imageWidth": 200
-        }
-      ],
-      [
-        "expo-image-picker",
-        {
-          "photosPermission": "The app needs access to your photos to upload images.",
-          "cameraPermission": "The app needs access to your camera to take photos."
         }
       ],
       [

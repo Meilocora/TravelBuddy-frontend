@@ -57,6 +57,9 @@ See TravelBuddy in action:
 - **Travel media management**  
   Store and organize photos and videos and associate media with travel stages or saved places.
 
+- **Gallery import with locations**  
+  Pick up to 30 photos and videos at once from the device gallery. Date, location, stage and the nearest saved place are filled in automatically and can be checked and changed in a review list before everything is saved. Photos keep their GPS position. Android does not provide a position for videos (or for photos taken without GPS), so the app takes the position of a photo taken within an hour of them and marks it as estimated. This needs full access to photos and videos plus the "location in media" permission; with access to selected photos only, the gallery shows just those.
+
 - **Currency management**  
   Maintain travel currencies and conversion rates for multi-country journeys.
 
@@ -102,7 +105,7 @@ The mobile client and backend API are maintained as separate repositories, allow
 | --------------------- | ------------------------------------------------------------------------------- |
 | **Mobile**            | Expo SDK 58, React Native 0.88 (New Architecture), TypeScript, React Navigation |
 | **Maps & Location**   | Google Maps / location services                                                 |
-| **Media**             | Expo Camera, Image Picker, Firebase Storage                                     |
+| **Media**             | Expo Camera, Expo Media Library, Firebase Storage                               |
 | **Backend**           | Python, Flask, SQLAlchemy, REST / JSON                                          |
 | **Authentication**    | JWT access & refresh tokens                                                     |
 | **Database**          | Relational data model via SQLAlchemy                                            |

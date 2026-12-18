@@ -55,6 +55,7 @@ import AuthGradient from './src/components/UI/LinearGradients/AuthGradient';
 import Gallery from './src/screens/BottomTabsNavigator/Gallery';
 import MediumContextProvider from './src/store/medium-context';
 import ManageMedium from './src/screens/ManageMedium';
+import ImportMedia from './src/screens/ImportMedia';
 import MediaShowMap from './src/screens/MediaShowMap';
 import ManageCustomCurrency from './src/screens/ManageCustomCurrency';
 import OfflineBanner from './src/components/UI/OfflineBanner';
@@ -302,6 +303,7 @@ const AuthenticatedStack = () => {
                   component={ManageMedium}
                   options={{ headerShown: false }}
                 />
+                <Stack.Screen name='ImportMedia' component={ImportMedia} />
                 <Stack.Screen
                   name='JourneyBottomTabsNavigator'
                   component={JourneyBottomTabsNavigator}
