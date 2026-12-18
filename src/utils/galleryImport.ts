@@ -101,6 +101,21 @@ export function estimateMissingLocations(
   });
 }
 
+type FindNearestPlace = (location: {
+  latitude: number;
+  longitude: number;
+}) => { id: number } | undefined;
+
+/** The nearest saved place to a position; none without a usable position. */
+export function suggestPlaceId(
+  latitude: number | undefined,
+  longitude: number | undefined,
+  findNearestPlace: FindNearestPlace,
+): number | undefined {
+  if (!isUsableLocation(latitude, longitude)) return undefined;
+  return findNearestPlace({ latitude: latitude!, longitude: longitude! })?.id;
+}
+
 /**
  * Fills in the stage from the date and the nearest place from the position.
  * Without a position no place is suggested: the device's current location
@@ -109,21 +124,16 @@ export function estimateMissingLocations(
 export function suggestStageAndPlace(
   item: ImportItem,
   findStageByDate: (timestamp: Date) => { id: number } | undefined,
-  findNearestPlace: (location: {
-    latitude: number;
-    longitude: number;
-  }) => { id: number } | undefined,
+  findNearestPlace: FindNearestPlace,
 ): ImportItem {
-  const hasLocation = isUsableLocation(item.latitude, item.longitude);
   return {
     ...item,
     stageId: findStageByDate(item.timestamp)?.id,
-    placeToVisitId: hasLocation
-      ? findNearestPlace({
-          latitude: item.latitude!,
-          longitude: item.longitude!,
-        })?.id
-      : undefined,
+    placeToVisitId: suggestPlaceId(
+      item.latitude,
+      item.longitude,
+      findNearestPlace,
+    ),
   };
 }
 

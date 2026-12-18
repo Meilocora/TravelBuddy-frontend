@@ -9,6 +9,7 @@ import PlaceToVisitSelectorList from './PlaceToVisitSelectorList';
 import IconButton from '../../UI/IconButton';
 import { UserContext } from '../../../store/user-context';
 import { LatLng } from 'react-native-maps';
+import { isUsableLocation } from '../../../utils/galleryImport';
 
 interface PlaceToVisitSelectorProps {
   onChangePlace: (placeId: number | undefined) => void;
@@ -17,6 +18,11 @@ interface PlaceToVisitSelectorProps {
   errors: string[];
   mediumCoords?: LatLng;
   autoSuggestion?: boolean;
+  /**
+   * Without medium coordinates, suggest the place nearest to the device.
+   * Right for a photo taken now, wrong for one picked from the gallery.
+   */
+  useCurrentLocation?: boolean;
   disabled?: boolean;
 }
 
@@ -27,6 +33,7 @@ const PlaceToVisitSelector: React.FC<PlaceToVisitSelectorProps> = ({
   errors,
   mediumCoords,
   autoSuggestion = true,
+  useCurrentLocation = true,
   disabled = false,
 }): ReactElement => {
   const [openSelection, setOpenSelection] = useState(false);
@@ -47,11 +54,10 @@ const PlaceToVisitSelector: React.FC<PlaceToVisitSelectorProps> = ({
 
       if (
         mediumCoords &&
-        mediumCoords['latitude'] !== 0 &&
-        mediumCoords['longitude'] !== 0
+        isUsableLocation(mediumCoords.latitude, mediumCoords.longitude)
       ) {
         suggestedPlace = placesCtx.findNearestPlace(mediumCoords);
-      } else if (userCtx.currentLocation) {
+      } else if (useCurrentLocation && userCtx.currentLocation) {
         suggestedPlace = placesCtx.findNearestPlace(userCtx.currentLocation);
       }
 
@@ -59,7 +65,13 @@ const PlaceToVisitSelector: React.FC<PlaceToVisitSelectorProps> = ({
         onChangePlace(suggestedPlace.id);
       }
     }
-  }, [defaultValue, autoSuggestEnabled, mediumCoords, userCtx.currentLocation]);
+  }, [
+    defaultValue,
+    autoSuggestEnabled,
+    mediumCoords,
+    useCurrentLocation,
+    userCtx.currentLocation,
+  ]);
 
   function handleOpenModal() {
     setOpenSelection(true);
