@@ -17,7 +17,6 @@ import {
   Spending,
 } from '../../../models';
 import {
-  NavigationProp,
   RouteProp,
   useFocusEffect,
   useNavigation,
@@ -55,12 +54,14 @@ const ManageSpending: React.FC<ManageSpendingProps> = ({
   const stagesCtx = useContext(StagesContext);
 
   const { stageId, spendingId, returnTo } = route.params;
-  const rootNavigation = useNavigation<NavigationProp<StackParamList>>();
+  // The stage stack hands actions it cannot handle up to the root stack
+  const rootNavigation =
+    useNavigation<NativeStackNavigationProp<StackParamList>>();
 
   /** Back to where the form was opened: Planning, or All Journeys. */
   function leave(popupText?: string) {
     if (returnTo === 'AllJourneys') {
-      rootNavigation.navigate('BottomTabsNavigator', {
+      rootNavigation.popTo('BottomTabsNavigator', {
         screen: 'AllJourneys',
         params: popupText ? { popupText } : undefined,
       });

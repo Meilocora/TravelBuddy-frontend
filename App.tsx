@@ -180,12 +180,12 @@ const JourneyBottomTabsNavigator = () => {
               size={24}
               icon={Icons.arrowBack}
               onPress={() => {
-                // Navigate on the root stack and name the parent navigator:
-                // React Navigation 7 no longer finds a screen inside a
-                // sibling navigator by its name alone
+                // Go back on the root stack to the existing start screen.
+                // React Navigation 7's navigate() would push a new copy of
+                // it, which loads all data again and grows the stack.
                 navigation
                   .getParent<NativeStackNavigationProp<StackParamList>>()
-                  ?.navigate('BottomTabsNavigator', { screen: 'AllJourneys' });
+                  ?.popTo('BottomTabsNavigator', { screen: 'AllJourneys' });
               }}
             />
           ),

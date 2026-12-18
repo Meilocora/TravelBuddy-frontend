@@ -1,5 +1,6 @@
 import React, {
   ReactElement,
+  useContext,
   useEffect,
   useLayoutEffect,
   useState,
@@ -20,6 +21,7 @@ import FloatingButton from '../../components/UI/FloatingButton';
 import IconButton from '../../components/UI/IconButton';
 import JourneysListSkeleton from '../../components/Journeys/JourneysListSkeleton';
 import QuickSpendingButton from '../../components/CurrentElements/QuickSpendingButton';
+import { StagesContext } from '../../store/stages-context';
 
 interface AllJourneysProps {
   navigation: NativeStackNavigationProp<BottomTabsParamList, 'AllJourneys'>;
@@ -34,6 +36,10 @@ const AllJourneys: React.FC<AllJourneysProps> = ({
   const { isFetching, errors, triggerRefresh } = useAppData({
     autoFetch: true,
   });
+  const stagesCtx = useContext(StagesContext);
+  // With journeys from the last session or the cache on screen, reload in the
+  // background: the skeleton is only for a first start without any data
+  const showSkeleton = isFetching && stagesCtx.journeys.length === 0;
 
   const manageJourneyNavigation =
     useNavigation<NativeStackNavigationProp<StackParamList>>();
@@ -78,14 +84,14 @@ const AllJourneys: React.FC<AllJourneysProps> = ({
   }, [navigation]);
 
   let content;
-  if (isFetching) {
+  if (showSkeleton) {
     content = <JourneysListSkeleton />;
   } else {
     content = (
       <JourneysList
         refreshControl={
           <RefreshControl
-            refreshing={false}
+            refreshing={isFetching}
             onRefresh={triggerRefresh}
             colors={[GlobalStyles.colors.primary]}
             tintColor={GlobalStyles.colors.primary}
@@ -110,7 +116,7 @@ const AllJourneys: React.FC<AllJourneysProps> = ({
       <CurrentElementList />
       {popupText && <Popup content={popupText} onClose={handleClosePopup} />}
       {content}
-      {!isFetching && <QuickSpendingButton />}
+      {!showSkeleton && <QuickSpendingButton />}
       <FloatingButton
         onPress={handleAddJourney}
         icon={Icons.add}

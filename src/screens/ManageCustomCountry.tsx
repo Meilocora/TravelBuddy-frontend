@@ -93,7 +93,7 @@ const ManageCustomCountry: React.FC<ManageCustomCountryProps> = ({
       customCountryCtx.deleteCustomCountry(countryId);
       fetchStageCountryPlaceAndMediaData();
       const popupText = `"${countryName}" successfully deleted!`;
-      navigation.navigate('BottomTabsNavigator', {
+      navigation.popTo('BottomTabsNavigator', {
         screen: 'Locations',
         params: { popupText: popupText },
       });

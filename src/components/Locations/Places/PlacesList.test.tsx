@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { ComponentProps } from 'react';
-import { Alert } from 'react-native';
+import { Alert, Dimensions } from 'react-native';
+import { State } from 'react-native-gesture-handler';
+import {
+  fireGestureHandler,
+  getByGestureTestId,
+} from 'react-native-gesture-handler/jest-utils';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { NavigationContainer } from '@react-navigation/native';
 
@@ -74,6 +79,7 @@ type PlaceContextValue = ComponentProps<
 
 function renderList(places = PLACES) {
   const deletePlace = jest.fn();
+  const onCancel = jest.fn();
   renderWithProviders(
     <NavigationContainer>
       <PlaceContext.Provider
@@ -84,11 +90,20 @@ function renderList(places = PLACES) {
           } as unknown as PlaceContextValue
         }
       >
-        <PlacesList countryId={1} onCancel={jest.fn()} />
+        <PlacesList countryId={1} onCancel={onCancel} />
       </PlaceContext.Provider>
     </NavigationContainer>,
   );
-  return { deletePlace };
+  return { deletePlace, onCancel };
+}
+
+function dragHeader(distance: number) {
+  fireGestureHandler(getByGestureTestId('places-sheet-pan'), [
+    { state: State.BEGAN, translationY: 0 },
+    { state: State.ACTIVE, translationY: distance / 2 },
+    { state: State.ACTIVE, translationY: distance },
+    { state: State.END, translationY: distance },
+  ]);
 }
 
 describe('PlacesList', () => {
@@ -159,5 +174,25 @@ describe('PlacesList', () => {
 
     expect(screen.getByText('No places in this country yet.')).toBeTruthy();
     expect(screen.getByText('+ Add')).toBeTruthy();
+  });
+
+  it('closes when the header is dragged down far enough', () => {
+    const { onCancel } = renderList();
+    // The gesture callbacks run on the UI thread in the app, where calling a
+    // regular JS function like Dimensions.get crashed it
+    const getDimensions = jest.spyOn(Dimensions, 'get');
+
+    dragHeader(300);
+
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(getDimensions).not.toHaveBeenCalled();
+  });
+
+  it('stays open after a short drag', () => {
+    const { onCancel } = renderList();
+
+    dragHeader(40);
+
+    expect(onCancel).not.toHaveBeenCalled();
   });
 });
