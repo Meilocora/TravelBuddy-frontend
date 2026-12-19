@@ -26,6 +26,15 @@ export interface PlaceValues {
   stageIds?: number[];
 }
 
+/** A place Claude suggested for a country; not saved yet. */
+export interface PlaceSuggestion {
+  name: string;
+  description: string;
+  latitude: number;
+  longitude: number;
+  link: string;
+}
+
 export interface PlaceFormValues {
   countryId: Validable<number>;
   name: Validable<string>;

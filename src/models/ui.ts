@@ -63,6 +63,7 @@ export enum Icons {
   bookFilled = 'book',
   videocam = 'videocam',
   refresh = 'refresh',
+  sparkles = 'sparkles-outline',
   circle = 'ellipse-outline',
   zoomIn = 'add-circle',
   zoomOut = 'remove-circle',
