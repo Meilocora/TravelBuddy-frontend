@@ -21,7 +21,7 @@ function createStage(
 
 function getParams(stage: Stage): Record<string, string> | undefined {
   const url = getBookingSearchUrl(stage, NOW);
-  return url && Object.fromEntries(new URL(url).searchParams);
+  return url ? Object.fromEntries(new URL(url).searchParams) : undefined;
 }
 
 describe('getBookingSearchUrl', () => {

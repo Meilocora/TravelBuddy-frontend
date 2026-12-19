@@ -29,7 +29,7 @@ describe('BookingSearchButton', () => {
   });
 
   it('opens the search in the browser or the Booking.com app', async () => {
-    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     renderWithProviders(<BookingSearchButton stage={createStage()} />);
 
     await act(async () => {
@@ -60,7 +60,7 @@ describe('BookingSearchButton', () => {
   });
 
   it('does nothing while offline', () => {
-    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     renderWithProviders(<BookingSearchButton stage={createStage()} />);
 
     act(() => markOffline());

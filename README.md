@@ -207,6 +207,13 @@ Run the linter:
 ruff check .
 ```
 
+The frontend has its own test suite with **Jest** and React Native Testing Library. A pre-commit hook runs it, and **GitHub Actions** runs the TypeScript type check and the tests on pushes and pull requests:
+
+```bash
+npm test               # run the tests
+npm run typecheck      # check the types of the app and the tests (tsc)
+```
+
 ## Getting Started
 
 TravelBuddy consists of a mobile frontend and a separate Flask backend.
