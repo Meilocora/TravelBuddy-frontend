@@ -1,5 +1,5 @@
-import { ReactElement, useContext, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ReactElement, useContext, useEffect, useState } from 'react';
+import { ListRenderItemInfo, StyleSheet, Text, View } from 'react-native';
 
 import StageListElement from './StageListElement';
 import InfoCurtain from '../UI/InfoCurtain';
@@ -13,13 +13,62 @@ import {
 import { swapStages, validateIsOver, validateOrders } from '../../utils';
 import IconButton from '../UI/IconButton';
 import FilterSettings from '../UI/FilterSettings';
-import DraggableFlatList from 'react-native-draggable-flatlist';
+import ReorderableList, {
+  ReorderableListReorderEvent,
+  reorderItems,
+  useIsActive,
+  useReorderableDrag,
+} from 'react-native-reorderable-list';
 import Animated from 'react-native-reanimated';
 import { GlobalStyles } from '../../constants/styles';
 import ErrorOverlay from '../UI/ErrorOverlay';
 import InfoModal from '../UI/InfoModal';
 import { StagesContext } from '../../store/stages-context';
 import { listItemEntering } from '../../constants/motion';
+
+interface StageRowProps {
+  stage: Stage;
+  journeyId: number;
+  index: number;
+  isLast: boolean;
+  showCountryHeader: boolean;
+}
+
+// The drag hooks only work inside a list cell, so each row is its own component.
+const StageRow: React.FC<StageRowProps> = ({
+  stage,
+  journeyId,
+  index,
+  isLast,
+  showCountryHeader,
+}): ReactElement => {
+  const drag = useReorderableDrag();
+  const isActive = useIsActive();
+  return (
+    <>
+      {showCountryHeader && (
+        <View style={styles.countryRow}>
+          <View style={styles.countryRail}>
+            {index > 0 && <View style={styles.countryLine} />}
+          </View>
+          <Text style={styles.countryHeader}>
+            {stage.country?.name ?? 'Unknown country'}
+          </Text>
+        </View>
+      )}
+      <Animated.View entering={listItemEntering(index)}>
+        <StageListElement
+          onLongPress={drag}
+          journeyId={journeyId}
+          stage={stage}
+          isActive={isActive}
+          isLast={isLast}
+        />
+      </Animated.View>
+      {isLast && <View style={{ height: 75 }}></View>}
+    </>
+  );
+};
 
 interface StageListProps {
   journey: Journey;
@@ -49,6 +98,36 @@ const StageList: React.FC<StageListProps> = ({
     return true; // Include all stages for other filters
   });
 
+  // The list resets its drag offsets right after a drop, so it needs the new
+  // order at once. It is kept here until the reloaded stages arrive.
+  const [orderedStages, setOrderedStages] = useState<Stage[]>(shownStages);
+  useEffect(() => {
+    setOrderedStages(shownStages);
+    // shownStages is derived from stages and filter.
+  }, [stages, filter]);
+
+  function handleReorder({ from, to }: ReorderableListReorderEvent) {
+    const reordered = reorderItems(orderedStages, from, to);
+    setOrderedStages(reordered);
+    handleSwitchElements(reordered);
+  }
+
+  function renderStage({ item, index }: ListRenderItemInfo<Stage>) {
+    // Consecutive stages in the same country are grouped under one header
+    const previousStage = index > 0 ? orderedStages[index - 1] : undefined;
+    return (
+      <StageRow
+        stage={item}
+        journeyId={journey.id}
+        index={index}
+        isLast={index === orderedStages.length - 1}
+        showCountryHeader={
+          !previousStage || previousStage.country?.id !== item.country?.id
+        }
+      />
+    );
+  }
+
   function handleSetFilter(filter: 'current' | 'all') {
     setFilter(filter);
     setOpenModal(false);
@@ -75,6 +154,7 @@ const StageList: React.FC<StageListProps> = ({
 
     const { error } = await swapStages(stagesPositionList);
     if (error) {
+      setOrderedStages(shownStages);
       return setError(error);
     } else {
       SetIsFetching(true);
@@ -107,48 +187,14 @@ const StageList: React.FC<StageListProps> = ({
         />
       )}
       {isFetching && <InfoModal />}
-      <DraggableFlatList
-        data={shownStages}
+      <ReorderableList
+        data={orderedStages}
         nestedScrollEnabled
         keyExtractor={(item) => item.id.toString()}
-        removeClippedSubviews={false}
         style={styles.listContainer}
-        renderItem={({ item, getIndex, drag, isActive }) => {
-          const index = getIndex?.() ?? 0;
-          // Consecutive stages in the same country are grouped under one header
-          const previousStage = index > 0 ? shownStages[index - 1] : undefined;
-          const showCountryHeader =
-            !previousStage || previousStage.country?.id !== item.country?.id;
-          return (
-            <>
-              {showCountryHeader && (
-                <View style={styles.countryRow}>
-                  <View style={styles.countryRail}>
-                    {index > 0 && <View style={styles.countryLine} />}
-                  </View>
-                  <Text style={styles.countryHeader}>
-                    {item.country?.name ?? 'Unknown country'}
-                  </Text>
-                </View>
-              )}
-              <Animated.View entering={listItemEntering(index)}>
-                <StageListElement
-                  onLongPress={drag}
-                  journeyId={journey.id}
-                  stage={item}
-                  isActive={isActive}
-                  isLast={index === shownStages.length - 1}
-                />
-              </Animated.View>
-              {index === shownStages.length - 1 && (
-                <View style={{ height: 75 }}></View>
-              )}
-            </>
-          );
-        }}
-        onDragEnd={({ data }) => {
-          handleSwitchElements(data);
-        }}
+        renderItem={renderStage}
+        onReorder={handleReorder}
+        shouldUpdateActiveItem
       />
     </View>
   );

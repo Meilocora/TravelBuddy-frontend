@@ -1,12 +1,53 @@
 import { ReactElement, useState } from 'react';
-import { StyleSheet, View, ScrollView, Modal } from 'react-native';
-import DraggableFlatList from 'react-native-draggable-flatlist';
+import { ListRenderItemInfo, StyleSheet, View } from 'react-native';
+import ReorderableList, {
+  ReorderableListReorderEvent,
+  reorderItems,
+  useIsActive,
+  useReorderableDrag,
+} from 'react-native-reorderable-list';
 
 import { GlobalStyles } from '../../../constants/styles';
 import { ColorScheme, Location } from '../../../models';
 import Button from '../../UI/Button';
 import RoutePlannerListElement from './RoutePlannerListElement';
 import LocationsSelectionModal from './LocationsSelectionModal';
+
+interface RouteRowProps {
+  name: string;
+  index: number;
+  count: number;
+  onPress: (index: number) => void;
+  onRemove: (name: string) => void;
+}
+
+// The drag hooks only work inside a list cell, so each row is its own component.
+const RouteRow: React.FC<RouteRowProps> = ({
+  name,
+  index,
+  count,
+  onPress,
+  onRemove,
+}): ReactElement => {
+  const drag = useReorderableDrag();
+  const isActive = useIsActive();
+  return (
+    <>
+      <RoutePlannerListElement
+        name={name}
+        onPress={() => onPress(index + 1)}
+        onRemove={onRemove}
+        onLongPress={drag}
+        subtitle={
+          index === 0 ? 'Origin' : index === count - 1 ? 'Destination' : ''
+        }
+        isActive={isActive}
+        index={index}
+      />
+      {index !== count - 1 && <View style={styles.seperator}></View>}
+    </>
+  );
+};
 
 interface RoutePlannerListProps {
   locations: Location[];
@@ -49,6 +90,22 @@ const RoutePlannerList: React.FC<RoutePlannerListProps> = ({
     onRemoveElement(name);
   }
 
+  function handleReorder({ from, to }: ReorderableListReorderEvent) {
+    onSwitchElements(reorderItems(routeElements, from, to));
+  }
+
+  function renderRouteElement({ item, index }: ListRenderItemInfo<string>) {
+    return (
+      <RouteRow
+        name={item}
+        index={index}
+        count={routeElements.length}
+        onPress={handlePressElement}
+        onRemove={handleRemoveElement}
+      />
+    );
+  }
+
   return (
     <>
       {showModal && (
@@ -80,38 +137,13 @@ const RoutePlannerList: React.FC<RoutePlannerListProps> = ({
         </>
       )}
       {!showModal && routeElements.length > 1 && (
-        <DraggableFlatList
+        <ReorderableList
           data={routeElements}
           style={styles.list}
           keyExtractor={(item) => item}
-          renderItem={({ item, getIndex, drag, isActive }) => {
-            const index = getIndex?.() ?? 0;
-            return (
-              <>
-                <RoutePlannerListElement
-                  name={item}
-                  onPress={() => handlePressElement(index + 1)}
-                  onRemove={handleRemoveElement}
-                  onLongPress={drag}
-                  subtitle={
-                    index === 0
-                      ? 'Origin'
-                      : index === routeElements.length - 1
-                      ? 'Destination'
-                      : ''
-                  }
-                  isActive={isActive}
-                  index={index}
-                />
-                {index !== routeElements.length - 1 && (
-                  <View style={styles.seperator}></View>
-                )}
-              </>
-            );
-          }}
-          onDragEnd={({ data }) => {
-            onSwitchElements(data);
-          }}
+          renderItem={renderRouteElement}
+          onReorder={handleReorder}
+          shouldUpdateActiveItem
         />
       )}
       {routeElements.length > 1 && routeElements.length < 25 && (

@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
     width: '100%',
     overflow: 'hidden',
     zIndex: 1,
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   container: {
     marginHorizontal: 'auto',

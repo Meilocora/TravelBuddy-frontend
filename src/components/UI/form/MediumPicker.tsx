@@ -1,10 +1,12 @@
-import { ReactElement, useContext, useRef, useState } from 'react';
+import { ReactElement, useContext, useState } from 'react';
 import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import * as MediaLibrary from 'expo-media-library';
-import { ResizeMode, Video } from 'expo-av';
+// The root export of expo-media-library throws for these functions since
+// SDK 58; the legacy entry point keeps the old API working.
+import * as MediaLibrary from 'expo-media-library/legacy';
 
 import IconButton from '../IconButton';
+import VideoPlayer from '../VideoPlayer';
 import { Icons } from '../../../models';
 import { UserContext } from '../../../store/user-context';
 import { GlobalStyles } from '../../../constants/styles';
@@ -38,8 +40,6 @@ const CustomMediumPicker: React.FC<CustomMediumPickerProps> = ({
   setPickedMedium,
   disabled,
 }): ReactElement => {
-  const videoRef = useRef<Video | null>(null);
-
   const [url, setUrl] = useState<string | undefined>(defaultValue);
   const [mediumType, setMediumType] = useState<'video' | 'image' | undefined>(
     defaultMediumType,
@@ -223,14 +223,7 @@ const CustomMediumPicker: React.FC<CustomMediumPickerProps> = ({
                 style={{ flex: 1 }}
               />
             ) : (
-              <Video
-                ref={videoRef}
-                style={styles.video}
-                source={{ uri: url }}
-                useNativeControls
-                resizeMode={ResizeMode.CONTAIN}
-                shouldPlay={false}
-              />
+              <VideoPlayer uri={url} style={styles.video} />
             )}
             <IconButton
               icon={isFav ? Icons.heartFilled : Icons.heartOutline}

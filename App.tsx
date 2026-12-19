@@ -392,11 +392,7 @@ export default function App() {
 
   return (
     <EventProvider>
-      <StatusBar
-        style='dark'
-        hidden={false}
-        backgroundColor={GlobalStyles.colors.bg}
-      />
+      <StatusBar style='dark' hidden={false} />
       <AuthContextProvider>
         <Root />
       </AuthContextProvider>

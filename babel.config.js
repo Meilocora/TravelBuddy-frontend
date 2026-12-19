@@ -3,6 +3,8 @@ module.exports = function (api) {
   return {
     presets: ['babel-preset-expo'],
     plugins: [
+      // Replaces process.env.REACT_APP_* at build time with the values from
+      // .env or the EAS environment. Without it they are undefined in the app.
       [
         'module:react-native-dotenv',
         {
@@ -11,8 +13,8 @@ module.exports = function (api) {
           path: '.env',
         },
       ],
-      // Must be listed last
-      'react-native-reanimated/plugin',
+      // react-native-worklets/plugin (Reanimated 4) is added by
+      // babel-preset-expo itself, so it is not listed here again.
     ],
   };
 };

@@ -98,17 +98,17 @@ The mobile client and backend API are maintained as separate repositories, allow
 
 ## Tech Stack
 
-| Area                  | Technologies                                     |
-| --------------------- | ------------------------------------------------ |
-| **Mobile**            | React Native, Expo, TypeScript, React Navigation |
-| **Maps & Location**   | Google Maps / location services                  |
-| **Media**             | Expo Camera, Image Picker, Firebase Storage      |
-| **Backend**           | Python, Flask, SQLAlchemy, REST / JSON           |
-| **Authentication**    | JWT access & refresh tokens                      |
-| **Database**          | Relational data model via SQLAlchemy             |
-| **Testing**           | pytest, pytest-cov                               |
-| **Code Quality & CI** | Ruff, GitHub Actions                             |
-| **Version Control**   | Git, GitHub                                      |
+| Area                  | Technologies                                                                    |
+| --------------------- | ------------------------------------------------------------------------------- |
+| **Mobile**            | Expo SDK 58, React Native 0.88 (New Architecture), TypeScript, React Navigation |
+| **Maps & Location**   | Google Maps / location services                                                 |
+| **Media**             | Expo Camera, Image Picker, Firebase Storage                                     |
+| **Backend**           | Python, Flask, SQLAlchemy, REST / JSON                                          |
+| **Authentication**    | JWT access & refresh tokens                                                     |
+| **Database**          | Relational data model via SQLAlchemy                                            |
+| **Testing**           | pytest, pytest-cov                                                              |
+| **Code Quality & CI** | Ruff, GitHub Actions                                                            |
+| **Version Control**   | Git, GitHub                                                                     |
 
 ---
 
@@ -210,8 +210,8 @@ TravelBuddy consists of a mobile frontend and a separate Flask backend.
 
 ### Prerequisites
 
-- Node.js and npm
-- Expo CLI / Expo Go or a development build
+- Node.js 22.13 or newer and npm (required by Expo SDK 58)
+- An Expo development build or EAS preview build (the app uses native modules that Expo Go does not include)
 - Python 3.12+
 - pip
 - A configured relational database

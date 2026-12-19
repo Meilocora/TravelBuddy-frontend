@@ -5,7 +5,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { StyleSheet } from 'react-native';
+import { ScrollViewInstance, StyleSheet } from 'react-native';
 
 import { StackParamList, UserProfileRouteProp } from '../models';
 import MainGradient from '../components/UI/LinearGradients/MainGradient';
@@ -34,7 +34,7 @@ const UserProfile: React.FC<UserProfileProps> = ({
   const [popupText, setPopupText] = useState<string | null>();
   const [showDetails, setShowDetails] = useState(true);
 
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
 
   const stagesCtx = useContext(StagesContext);
   const authCtx = useContext(AuthContext);

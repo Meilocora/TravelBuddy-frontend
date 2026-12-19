@@ -1,6 +1,8 @@
 import { AxiosResponse } from 'axios';
-import * as FileSystem from 'expo-file-system';
-import * as MediaLibrary from 'expo-media-library';
+import { File, Paths } from 'expo-file-system';
+// The root export of expo-media-library throws for these functions since
+// SDK 58; the legacy entry point keeps the old API working.
+import * as MediaLibrary from 'expo-media-library/legacy';
 import api from './api';
 
 import {
@@ -360,15 +362,15 @@ export async function downloadUserMedium({
       const extension = medium.mediumType === 'video' ? 'mp4' : 'jpg';
       const finalFilename =
         filename || `${medium.timestamp}_travelbuddy.${extension}`;
-      const fileUri = `${FileSystem.documentDirectory}${finalFilename}`;
+      const target = new File(Paths.document, finalFilename);
 
-      // 3. Download the image
-      const downloadResult = await FileSystem.downloadAsync(
-        medium.url,
-        fileUri,
-      );
+      // 3. Download the image; overwrite a copy from an earlier download.
+      // Rejects on a non-2xx response instead of saving the error page.
+      const downloaded = await File.downloadFileAsync(medium.url, target, {
+        idempotent: true,
+      });
       // 4. Save to media library (gallery)
-      const asset = await MediaLibrary.createAssetAsync(downloadResult.uri);
+      const asset = await MediaLibrary.createAssetAsync(downloaded.uri);
       await MediaLibrary.createAlbumAsync('TravelBuddy', asset, false);
 
       return { success: true };

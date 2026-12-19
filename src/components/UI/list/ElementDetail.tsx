@@ -54,7 +54,7 @@ const ElementDetail = ({
         </Pressable>
       )}
       {link && (
-        <TextLink link={link} textStyle={StyleSheet.flatten([styles.value, textStyle])}
+        <TextLink link={link} textStyle={{ ...styles.value, ...textStyle }}
         >
           {value}
         </TextLink>
