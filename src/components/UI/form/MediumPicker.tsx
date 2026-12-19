@@ -1,16 +1,16 @@
 import { ReactElement, useContext, useState } from 'react';
 import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
-// The root export of expo-media-library throws for these functions since
-// SDK 58; the legacy entry point keeps the old API working.
-import * as MediaLibrary from 'expo-media-library/legacy';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import IconButton from '../IconButton';
 import VideoPlayer from '../VideoPlayer';
-import { Icons } from '../../../models';
+import { Icons, StackParamList } from '../../../models';
 import { UserContext } from '../../../store/user-context';
 import { GlobalStyles } from '../../../constants/styles';
 import InAppCameraModal, { CameraCapture } from '../../Images/InAppCameraModal';
+import GalleryPickerModal from '../../Images/GalleryPicker/GalleryPickerModal';
+import { GalleryAsset, loadImportItems } from '../../../utils/gallery';
 
 interface CustomMediumPickerProps {
   defaultValue: string;
@@ -24,6 +24,7 @@ interface CustomMediumPickerProps {
     lat?: number,
     lng?: number,
     timestamp?: Date,
+    assetId?: string,
   ) => void;
   editing: boolean;
   setPickedMedium: (boolean: boolean) => void;
@@ -53,6 +54,9 @@ const CustomMediumPicker: React.FC<CustomMediumPickerProps> = ({
 
   const [cameraVisible, setCameraVisible] = useState(false);
   const [cameraMode, setCameraMode] = useState<'photo' | 'video'>('photo');
+  const [galleryVisible, setGalleryVisible] = useState(false);
+
+  const navigation = useNavigation<NativeStackNavigationProp<StackParamList>>();
 
   function openPhotoCamera() {
     setCameraMode('photo');
@@ -89,112 +93,28 @@ const CustomMediumPicker: React.FC<CustomMediumPickerProps> = ({
     }
   }
 
-  async function handlePickMedium() {
-    // Request permissions
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-    if (status !== 'granted') {
-      alert('Sorry, we need camera roll permissions to make this work!');
-      return null;
+  async function handleGalleryConfirm(assets: GalleryAsset[]) {
+    setGalleryVisible(false);
+    if (assets.length > 1) {
+      // Several media get their own review screen instead of this form.
+      navigation.navigate('ImportMedia', { assets });
+      return;
     }
 
-    // Pick medium
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images', 'videos'],
-      quality: 0.9,
-      exif: true,
-      allowsMultipleSelection: true,
-    });
-
-    if (result.canceled) {
-      return null;
-    }
-
-    const asset = result.assets[0];
-    const url = asset.uri;
-    const exif = asset.exif;
-    const type = asset.type;
-
-    let lat: number | undefined;
-    let lng: number | undefined;
-    let timestamp: Date | undefined;
-
-    if (type === 'image') {
-      if (
-        exif?.GPSLatitude != null &&
-        exif?.GPSLongitude != null &&
-        exif?.GPSLatitude !== 0 &&
-        exif?.GPSLongitude !== 0
-      ) {
-        lat = exif.GPSLatitude;
-        lng = exif.GPSLongitude;
-      }
-
-      // Extract timestamp from EXIF data
-      if (exif?.DateTimeOriginal) {
-        // Format: "YYYY:MM:DD HH:MM:SS"
-        const dateStr = exif.DateTimeOriginal.replace(
-          /^(\d{4}):(\d{2}):(\d{2})/,
-          '$1-$2-$3',
-        );
-        timestamp = new Date(dateStr);
-      }
-
-      setPickedMedium(true);
-      setMediumType('image');
-      setUrl(url);
-      addMedium(url, 'image', undefined, lat, lng, timestamp);
-    } else if (type === 'video') {
-      const asset = result.assets[0];
-      const duration = asset.duration;
-
-      if (
-        exif?.GPSLatitude != null &&
-        exif?.GPSLongitude != null &&
-        exif?.GPSLatitude !== 0 &&
-        exif?.GPSLongitude !== 0
-      ) {
-        lat = exif.GPSLatitude;
-        lng = exif.GPSLongitude;
-      }
-
-      // Extract timestamp from EXIF data
-      if (exif?.DateTimeOriginal) {
-        // Format: "YYYY:MM:DD HH:MM:SS"
-        const dateStr = exif.DateTimeOriginal.replace(
-          /^(\d{4}):(\d{2}):(\d{2})/,
-          '$1-$2-$3',
-        );
-        timestamp = new Date(dateStr);
-      }
-
-      if (asset.assetId) {
-        // Permission für Media Library einholen
-        const { status } = await MediaLibrary.requestPermissionsAsync();
-        if (status !== 'granted') return undefined;
-
-        const info = await MediaLibrary.getAssetInfoAsync(asset.assetId);
-
-        if (info.creationTime) {
-          timestamp = new Date(info.creationTime);
-        }
-        if (info.modificationTime) {
-          timestamp = new Date(info.modificationTime);
-        }
-      }
-
-      setPickedMedium(true);
-      setMediumType('video');
-      setUrl(url);
-      addMedium(
-        url,
-        'video',
-        duration ? duration : undefined,
-        lat,
-        lng,
-        timestamp,
-      );
-    }
+    const [item] = await loadImportItems(assets);
+    if (!item) return;
+    setPickedMedium(true);
+    setMediumType(item.mediumType);
+    setUrl(item.uri);
+    addMedium(
+      item.uri,
+      item.mediumType,
+      item.duration,
+      item.latitude,
+      item.longitude,
+      item.timestamp,
+      item.assetId,
+    );
   }
 
   function handlePressFavorite() {
@@ -209,6 +129,12 @@ const CustomMediumPicker: React.FC<CustomMediumPickerProps> = ({
         mode={cameraMode}
         onClose={() => setCameraVisible(false)}
         onCaptured={handleCaptured}
+      />
+
+      <GalleryPickerModal
+        visible={galleryVisible}
+        onClose={() => setGalleryVisible(false)}
+        onConfirm={handleGalleryConfirm}
       />
 
       <View
@@ -248,7 +174,7 @@ const CustomMediumPicker: React.FC<CustomMediumPickerProps> = ({
         <View style={styles.buttonsRow}>
           <IconButton
             icon={Icons.folderOpen}
-            onPress={handlePickMedium}
+            onPress={() => setGalleryVisible(true)}
             color={
               url ? GlobalStyles.colors.surfaceMuted : GlobalStyles.colors.ink
             }
