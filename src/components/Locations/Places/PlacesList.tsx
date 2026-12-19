@@ -103,6 +103,10 @@ const PlacesList: React.FC<PlacesListProps> = ({
     navigation.navigate('ManagePlaceToVisit', { placeId: null, countryId });
   }
 
+  function handleSuggest() {
+    navigation.navigate('PlaceSuggestions', { countryId });
+  }
+
   function handleShowOnMap() {
     navigation.navigate('ShowMap', { customCountryIds: [countryId] });
   }
@@ -223,13 +227,23 @@ const PlacesList: React.FC<PlacesListProps> = ({
                 <Text style={styles.title} accessibilityRole='header'>
                   Places to visit
                 </Text>
-                <IconButton
-                  icon={Icons.map}
-                  onPress={handleShowOnMap}
-                  size={22}
-                  color={GlobalStyles.colors.primary}
-                  containerStyle={styles.mapButton}
-                />
+                <View style={styles.titleActions}>
+                  <IconButton
+                    icon={Icons.sparkles}
+                    onPress={handleSuggest}
+                    size={22}
+                    color={GlobalStyles.colors.primary}
+                    containerStyle={styles.mapButton}
+                    requiresConnection
+                  />
+                  <IconButton
+                    icon={Icons.map}
+                    onPress={handleShowOnMap}
+                    size={22}
+                    color={GlobalStyles.colors.primary}
+                    containerStyle={styles.mapButton}
+                  />
+                </View>
               </View>
               <VisitedProgress visited={counts.visited} total={counts.all} />
             </View>
@@ -453,6 +467,10 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: '800',
     color: GlobalStyles.colors.ink,
+  },
+  titleActions: {
+    flexDirection: 'row',
+    gap: 8,
   },
   mapButton: {
     width: 44,

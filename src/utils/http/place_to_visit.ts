@@ -1,6 +1,6 @@
-import { AxiosResponse } from 'axios';
+import axios, { AxiosResponse } from 'axios';
 
-import { PlaceFormValues, PlaceToVisit } from '../../models';
+import { PlaceFormValues, PlaceSuggestion, PlaceToVisit } from '../../models';
 import api from './api';
 import { handleBackendRequestError } from './common';
 
@@ -180,5 +180,43 @@ export const removeStageFromPlace = async (
       error,
       'Could not remove stage from place! Backend request failed.',
     );
+  }
+};
+
+export interface PlaceSuggestionsProps {
+  suggestions?: PlaceSuggestion[];
+  status: number;
+  error?: string;
+}
+
+/**
+ * Asks the backend for AI suggestions of places in a country. Claude
+ * researches them on the web, so this takes 30 seconds to 2 minutes.
+ */
+export const fetchPlaceSuggestions = async (
+  countryId: number,
+  wishes: string,
+): Promise<PlaceSuggestionsProps> => {
+  try {
+    const response: AxiosResponse<PlaceSuggestionsProps> = await api.post(
+      `${prefix}/suggest-places/${countryId}`,
+      { wishes: wishes.trim() },
+    );
+
+    return { suggestions: response.data.suggestions, status: response.status };
+  } catch (error) {
+    const result = handleBackendRequestError<PlaceSuggestionsProps>(
+      error,
+      'Could not get suggestions! Backend request failed.',
+    );
+    // 502 and 503 carry a message worth showing, e.g. that the AI
+    // service is not configured or found no new places.
+    const message = axios.isAxiosError(error)
+      ? error.response?.data?.error
+      : undefined;
+    if (typeof message === 'string' && message !== '') {
+      return { ...result, error: message };
+    }
+    return result;
   }
 };

@@ -123,10 +123,7 @@ export interface StagesPositionDict {
 }
 
 export type FilterKey =
-  | 'activities'
-  | 'accommodations'
-  | 'places'
-  | 'transportations';
+  'activities' | 'accommodations' | 'places' | 'transportations';
 
 export enum FormLimits {
   journeyName = 30,
