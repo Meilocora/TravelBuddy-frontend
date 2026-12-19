@@ -3,14 +3,12 @@
 // data with MediaStore.setRequireOriginal, so Android does not blank it out
 // (requires the ACCESS_MEDIA_LOCATION permission from app.json).
 import * as MediaLibrary from 'expo-media-library/legacy';
-import { Linking, PermissionsAndroid, Platform } from 'react-native';
 
 import {
   estimateMissingLocations,
   ImportItem,
   isUsableLocation,
   MAX_ESTIMATE_GAP_MS,
-  MissingLocationReason,
   TimedLocation,
 } from './galleryImport';
 
@@ -24,26 +22,6 @@ export async function requestGalleryAccess(): Promise<GalleryAccess> {
   ]);
   if (!response.granted) return 'denied';
   return response.accessPrivileges === 'limited' ? 'limited' : 'all';
-}
-
-/**
- * Makes sure the app may read the GPS data of photos. Without
- * ACCESS_MEDIA_LOCATION, Android hands out photos with their location
- * removed. expo-media-library asks for it together with the gallery, but
- * Android may refuse it silently; this checks and asks for it on its own.
- */
-export async function ensureMediaLocationAccess(): Promise<boolean> {
-  // Before Android 10 there is no such permission and nothing is removed.
-  if (Platform.OS !== 'android' || Number(Platform.Version) < 29) return true;
-  const permission = PermissionsAndroid.PERMISSIONS.ACCESS_MEDIA_LOCATION;
-  if (await PermissionsAndroid.check(permission)) return true;
-  const result = await PermissionsAndroid.request(permission);
-  return result === PermissionsAndroid.RESULTS.GRANTED;
-}
-
-/** Opens the app's system settings, where permissions can be changed. */
-export function openAppSettings() {
-  return Linking.openSettings();
 }
 
 /** Lets the user widen a "selected photos only" permission (Android 14+). */
@@ -61,41 +39,27 @@ export async function loadGalleryPage(after?: string, pageSize = 60) {
   });
 }
 
-type LocationResult =
-  { latitude: number; longitude: number } | { reason: MissingLocationReason };
-
-async function readLocation(asset: GalleryAsset): Promise<LocationResult> {
+async function readLocation(
+  asset: GalleryAsset,
+): Promise<{ latitude: number; longitude: number } | undefined> {
   try {
     const info = await MediaLibrary.getAssetInfoAsync(asset);
     const location = info.location;
     if (location && isUsableLocation(location.latitude, location.longitude)) {
       return { latitude: location.latitude, longitude: location.longitude };
     }
-    // The library only reads the location when it could open the file.
-    // A missing localUri means it could not, so the photo may still have GPS.
-    return { reason: info.localUri ? 'no-gps' : 'unreadable' };
-  } catch (error) {
-    // The medium is still imported, just without coordinates.
-    const message = error instanceof Error ? error.message : String(error);
-    console.warn(
-      `Could not read the location of asset ${asset.id}: ${message}`,
-    );
-    return {
-      reason: /ACCESS_MEDIA_LOCATION/.test(message)
-        ? 'no-permission'
-        : 'unreadable',
-    };
+  } catch {
+    // Without ACCESS_MEDIA_LOCATION Android refuses the original file;
+    // the medium is then imported without coordinates.
   }
+  return undefined;
 }
 
 async function toImportItem(asset: GalleryAsset): Promise<ImportItem> {
   const isVideo = asset.mediaType === MediaLibrary.MediaType.video;
   // Android does not expose a video's position through this API, so only
   // photos are asked for one.
-  const result: LocationResult = isVideo
-    ? { reason: 'video' }
-    : await readLocation(asset);
-  const location = 'reason' in result ? undefined : result;
+  const location = isVideo ? undefined : await readLocation(asset);
   return {
     assetId: asset.id,
     uri: asset.uri,
@@ -105,7 +69,6 @@ async function toImportItem(asset: GalleryAsset): Promise<ImportItem> {
     latitude: location?.latitude,
     longitude: location?.longitude,
     locationSource: location ? 'gps' : 'none',
-    missingLocationReason: 'reason' in result ? result.reason : undefined,
     favorite: false,
     description: '',
   };
@@ -127,9 +90,7 @@ async function photoLocationsAround(
   for (const asset of page.assets) {
     if (excludeIds.has(asset.id)) continue;
     const location = await readLocation(asset);
-    if (!('reason' in location)) {
-      found.push({ timestamp: asset.creationTime, ...location });
-    }
+    if (location) found.push({ timestamp: asset.creationTime, ...location });
   }
   return found;
 }

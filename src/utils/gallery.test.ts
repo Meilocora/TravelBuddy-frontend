@@ -90,42 +90,14 @@ describe('loadImportItems', () => {
   });
 
   it('imports without a position when the location permission is missing', async () => {
-    jest.spyOn(console, 'warn').mockImplementation(() => {});
     mockGetAssetInfoAsync.mockRejectedValue(
-      new Error(
-        'Cannot access ExifInterface because of missing ACCESS_MEDIA_LOCATION permission',
-      ),
+      new Error('missing ACCESS_MEDIA_LOCATION permission'),
     );
 
     const [item] = await loadImportItems([asset({})] as any);
 
     expect(item.locationSource).toBe('none');
     expect(item.latitude).toBeUndefined();
-    expect(item.missingLocationReason).toBe('no-permission');
-  });
-
-  it('tells a photo without GPS apart from one the library could not open', async () => {
-    // localUri is only set when the library could read the file.
-    mockGetAssetInfoAsync
-      .mockResolvedValueOnce({ localUri: 'file:///DCIM/a.jpg' })
-      .mockResolvedValueOnce({});
-
-    const [withoutGps, unreadable] = await loadImportItems([
-      asset({ id: '1' }),
-      asset({ id: '2' }),
-    ] as any);
-
-    expect(withoutGps.missingLocationReason).toBe('no-gps');
-    expect(unreadable.missingLocationReason).toBe('unreadable');
-  });
-
-  it('names videos as the reason when no photo nearby helps', async () => {
-    const [item] = await loadImportItems([
-      asset({ mediaType: 'video', duration: 3 }),
-    ] as any);
-
-    expect(item.locationSource).toBe('none');
-    expect(item.missingLocationReason).toBe('video');
   });
 
   it('ignores the 0/0 position some cameras write', async () => {
