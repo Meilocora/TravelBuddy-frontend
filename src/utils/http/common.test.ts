@@ -3,6 +3,13 @@ import { afterEach, describe, expect, it } from '@jest/globals';
 import { handleBackendRequestError, OFFLINE_STATUS } from './common';
 import { isOffline, markOnline } from '../offline/connectivity';
 
+// 4XX responses are spread into the result, so it can carry any backend field.
+type BackendErrorResult = {
+  status: number;
+  error?: string;
+  [key: string]: unknown;
+};
+
 /**
  * Diese Tests überprüfen die handleBackendRequestError() Funktion
  *
@@ -40,7 +47,7 @@ describe('http/common utilities - handleBackendRequestError', () => {
         },
       } as any;
 
-      const result = handleBackendRequestError(
+      const result = handleBackendRequestError<BackendErrorResult>(
         serverError,
         'Validation failed',
       );
@@ -91,7 +98,10 @@ describe('http/common utilities - handleBackendRequestError', () => {
         },
       } as any;
 
-      const result = handleBackendRequestError(complexError, 'Error');
+      const result = handleBackendRequestError<BackendErrorResult>(
+        complexError,
+        'Error',
+      );
 
       expect(result.status).toBe(422);
       expect(result.message).toBe('Validation failed');
