@@ -9,8 +9,12 @@ const mockAssets = ['1', '2', '3'].map((id) => ({
 }));
 
 const mockRequestGalleryAccess = jest.fn<() => Promise<string>>();
+const mockEnsureMediaLocationAccess = jest.fn<() => Promise<boolean>>();
+const mockOpenAppSettings = jest.fn();
 jest.mock('../../../utils/gallery', () => ({
   requestGalleryAccess: () => mockRequestGalleryAccess(),
+  ensureMediaLocationAccess: () => mockEnsureMediaLocationAccess(),
+  openAppSettings: () => mockOpenAppSettings(),
   changeLimitedSelection: async () => {},
   loadGalleryPage: async () => ({
     assets: mockAssets,
@@ -44,6 +48,25 @@ function tiles() {
 describe('GalleryPickerModal', () => {
   beforeEach(() => {
     mockRequestGalleryAccess.mockResolvedValue('all');
+    mockEnsureMediaLocationAccess.mockResolvedValue(true);
+  });
+
+  it('shows no hint when photo locations may be read', async () => {
+    await renderPicker();
+
+    expect(screen.queryByText(/Photo locations are blocked/)).toBeNull();
+  });
+
+  it('points to the settings when photo locations are blocked', async () => {
+    mockEnsureMediaLocationAccess.mockResolvedValue(false);
+
+    await renderPicker();
+
+    expect(screen.getByText(/Photo locations are blocked/)).toBeTruthy();
+    fireEvent.press(screen.getByText('Settings'));
+    expect(mockOpenAppSettings).toHaveBeenCalled();
+    // The gallery stays usable; media are imported without locations.
+    expect(tiles()).toHaveLength(3);
   });
 
   it('hands over the picked media in the order they were tapped', async () => {

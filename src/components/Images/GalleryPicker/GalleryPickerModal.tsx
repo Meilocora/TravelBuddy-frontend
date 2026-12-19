@@ -19,9 +19,11 @@ import { ColorScheme, Icons } from '../../../models';
 import { GlobalStyles } from '../../../constants/styles';
 import {
   changeLimitedSelection,
+  ensureMediaLocationAccess,
   GalleryAccess,
   GalleryAsset,
   loadGalleryPage,
+  openAppSettings,
   requestGalleryAccess,
 } from '../../../utils/gallery';
 import { MAX_IMPORT_SELECTION } from '../../../utils/galleryImport';
@@ -57,6 +59,7 @@ const GalleryPickerModal: React.FC<GalleryPickerModalProps> = ({
   const tileSize = width / COLUMNS;
 
   const [access, setAccess] = useState<GalleryAccess | undefined>();
+  const [locationAllowed, setLocationAllowed] = useState(true);
   const [assets, setAssets] = useState<GalleryAsset[]>([]);
   const [endCursor, setEndCursor] = useState<string | undefined>();
   const [hasNextPage, setHasNextPage] = useState(true);
@@ -78,7 +81,9 @@ const GalleryPickerModal: React.FC<GalleryPickerModalProps> = ({
     (async () => {
       const result = await requestGalleryAccess();
       setAccess(result);
-      if (result !== 'denied') await loadFirstPage();
+      if (result === 'denied') return;
+      setLocationAllowed(await ensureMediaLocationAccess());
+      await loadFirstPage();
     })();
   }, [visible, loadFirstPage]);
 
@@ -192,6 +197,21 @@ const GalleryPickerModal: React.FC<GalleryPickerModalProps> = ({
             {selected.length}/{maxSelection}
           </Text>
         </View>
+        {access !== 'denied' && !locationAllowed && (
+          <View style={styles.limited}>
+            <Text style={styles.limitedText}>
+              Photo locations are blocked, so media are imported without them.
+              Allow access to media locations in the app settings.
+            </Text>
+            <Button
+              colorScheme={ColorScheme.neutral}
+              onPress={openAppSettings}
+              textStyle={styles.limitedButton}
+            >
+              Settings
+            </Button>
+          </View>
+        )}
         {access === 'limited' && (
           <View style={styles.limited}>
             <Text style={styles.limitedText}>

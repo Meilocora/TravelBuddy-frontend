@@ -4,6 +4,13 @@ import { formatDateTime } from './formatting';
 /** Where the coordinates of an imported medium come from. */
 export type LocationSource = 'gps' | 'estimated' | 'manual' | 'none';
 
+/** Why a medium has no position of its own; shown in the review list. */
+export type MissingLocationReason =
+  | 'no-gps' // the photo was saved without GPS data
+  | 'no-permission' // Android refused the original file (ACCESS_MEDIA_LOCATION)
+  | 'unreadable' // the photo's data could not be read
+  | 'video'; // Android does not expose a video's position
+
 /** One medium picked from the gallery, before it is saved. */
 export interface ImportItem {
   assetId: string;
@@ -16,6 +23,7 @@ export interface ImportItem {
   latitude?: number;
   longitude?: number;
   locationSource: LocationSource;
+  missingLocationReason?: MissingLocationReason;
   favorite: boolean;
   description: string;
   stageId?: number;
