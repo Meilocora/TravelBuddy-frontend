@@ -24,6 +24,7 @@ import {
   ImportItem,
   isUsableLocation,
   LocationSource,
+  MissingLocationReason,
 } from '../../../utils/galleryImport';
 
 export type ImportItemStatus =
@@ -36,6 +37,13 @@ const LOCATION_LABELS: Record<LocationSource, string> = {
   estimated: 'Location estimated from a photo taken nearby',
   manual: 'Location set on the map',
   none: 'No location',
+};
+
+const MISSING_LOCATION_LABELS: Record<MissingLocationReason, string> = {
+  'no-gps': 'No location: the photo has no GPS data',
+  'no-permission': 'No location: access to photo locations is not allowed',
+  unreadable: 'No location: the photo could not be read',
+  video: 'No location: Android has none for videos',
 };
 
 interface ImportMediaItemProps {
@@ -131,7 +139,9 @@ const ImportMediaItem: React.FC<ImportMediaItemProps> = ({
               }
             />
             <Text style={styles.meta} numberOfLines={1}>
-              {LOCATION_LABELS[item.locationSource]}
+              {item.locationSource === 'none' && item.missingLocationReason
+                ? MISSING_LOCATION_LABELS[item.missingLocationReason]
+                : LOCATION_LABELS[item.locationSource]}
             </Text>
           </View>
           <Text style={styles.meta} numberOfLines={1}>
