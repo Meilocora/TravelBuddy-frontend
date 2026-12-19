@@ -24,6 +24,8 @@ import PlaceToVisitSelector from './PlaceToVisitSelector';
 import { StagesContext } from '../../../store/stages-context';
 import { LatLng } from 'react-native-maps';
 import CustomMediumPicker from '../../UI/form/MediumPicker';
+import { PlaceContext } from '../../../store/place-context';
+import { suggestPlaceId } from '../../../utils/galleryImport';
 
 type InputValidationResponse = {
   medium?: Medium;
@@ -60,6 +62,7 @@ const MediumForm: React.FC<MediumFormProps> = ({
 
   const userCtx = useContext(UserContext);
   const stagesCtx = useContext(StagesContext);
+  const placesCtx = useContext(PlaceContext);
 
   const timestamp = defaultValues?.timestamp
     ? defaultValues.timestamp
@@ -200,11 +203,38 @@ const MediumForm: React.FC<MediumFormProps> = ({
     lat?: number,
     lng?: number,
     timestamp?: Date,
+    assetId?: string,
   ) {
+    // A gallery pick replaces what the form guessed on opening (stage of
+    // today, place near the device) with what belongs to the medium, the
+    // same way the import review list does. Camera shots keep the old way.
+    const fromGallery = assetId !== undefined;
+    if (fromGallery) {
+      const takenAt = timestamp ?? new Date();
+      const valid = <T,>(value: T) => ({ value, isValid: true, errors: [] });
+      setInputs((currInputs) => ({
+        ...currInputs,
+        latitude: valid(lat),
+        longitude: valid(lng),
+        stageId: valid(stagesCtx.findStageByDate(takenAt)?.id),
+        placeToVisitId: valid(
+          suggestPlaceId(lat, lng, placesCtx.findNearestPlace),
+        ),
+      }));
+      setMediumCoords(
+        lat !== undefined && lng !== undefined
+          ? { latitude: lat, longitude: lng }
+          : undefined,
+      );
+    }
+
     setInputs((currInputs) => {
       return {
         ...currInputs,
         mediumType: mediumType,
+        // A gallery pick keeps its asset, so local media point at the
+        // original file instead of a copy in the cache.
+        assetId: { value: assetId ?? '', isValid: true, errors: [] },
         url: {
           value: url,
           isValid: true,
@@ -283,6 +313,7 @@ const MediumForm: React.FC<MediumFormProps> = ({
                   inputChangedHandler('placeToVisitId', placeId)
                 }
                 mediumCoords={mediumCoords}
+                useCurrentLocation={!pickedMedium}
                 disabled={isSubmitting}
               />
             </View>

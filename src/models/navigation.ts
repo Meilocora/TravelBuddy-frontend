@@ -1,3 +1,4 @@
+import type { Asset as GalleryAsset } from 'expo-media-library/legacy';
 import { NavigatorScreenParams, RouteProp } from '@react-navigation/native';
 import { Location, MapLocation, MediumLocation } from './map';
 import { ColorScheme } from './ui';
@@ -78,6 +79,7 @@ export type StackParamList = {
     mediumLocation?: MediumLocation;
   };
   ManageMedium: { mediumId?: number; lat?: number; lng?: number };
+  ImportMedia: { assets: GalleryAsset[] };
 };
 
 export type AuthStackParamList = {
