@@ -275,6 +275,10 @@ const AuthenticatedStack = () => {
                 screenOptions={() => ({
                   ...headerOptions,
                   animationEnabled: false,
+                  // The navigation theme is transparent, so a screen without
+                  // its own MainGradient would show the window background,
+                  // which is black when the phone is in dark mode.
+                  contentStyle: { backgroundColor: GlobalStyles.colors.bg },
                 })}
               >
                 <Stack.Screen
