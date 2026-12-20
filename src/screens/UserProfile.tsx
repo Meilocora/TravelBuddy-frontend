@@ -32,7 +32,6 @@ const UserProfile: React.FC<UserProfileProps> = ({
   navigation,
 }): ReactElement => {
   const [popupText, setPopupText] = useState<string | null>();
-  const [showDetails, setShowDetails] = useState(true);
 
   const scrollViewRef = useRef<ScrollViewInstance>(null);
 
@@ -67,11 +66,7 @@ const UserProfile: React.FC<UserProfileProps> = ({
       <CurrentElementList />
       <UserSettings />
       <UserDataForm setPopupText={setPopupText} scrollToTop={scrollToTop} />
-      <UserStats
-        journeys={journeys}
-        toggleVisivility={() => setShowDetails((prevValue) => !prevValue)}
-        isVisible={showDetails}
-      />
+      <UserStats journeys={journeys} />
       <UserProfileChart journeys={journeys} />
     </ScrollView>
   );
