@@ -7,7 +7,12 @@ import {
 } from 'react';
 import { View, StyleSheet } from 'react-native';
 
-import { ColorScheme, Icons, JourneyBottomTabsParamsList } from '../../models';
+import {
+  ColorScheme,
+  Icons,
+  JourneyBottomTabsParamsList,
+  StackParamList,
+} from '../../models';
 import StageList from '../../components/Stage/StageList';
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -64,19 +69,38 @@ const Planning: React.FC<PlanningProps> = ({
     );
   }
 
+  function handleAnalyze() {
+    // The check is a screen of the root stack, outside the journey's tabs
+    navigation
+      .getParent<NativeStackNavigationProp<StackParamList>>()
+      ?.navigate('JourneyAnalysis', { journeyId });
+  }
+
+  const hasStages = (journey?.stages?.length ?? 0) > 0;
+
   useLayoutEffect(() => {
     navigation.setOptions({
       title: journey?.name,
       headerRight: () => (
-        <IconButton
-          icon={Icons.add}
-          onPress={handleAddStage}
-          size={32}
-          requiresConnection
-        />
+        <View style={styles.headerActions}>
+          {hasStages && (
+            <IconButton
+              icon={Icons.sparkles}
+              onPress={handleAnalyze}
+              size={26}
+              requiresConnection
+            />
+          )}
+          <IconButton
+            icon={Icons.add}
+            onPress={handleAddStage}
+            size={32}
+            requiresConnection
+          />
+        </View>
       ),
     });
-  }, [navigation, journey]);
+  }, [navigation, journey, hasStages]);
 
   let content;
 
@@ -115,6 +139,10 @@ const Planning: React.FC<PlanningProps> = ({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
 });
 

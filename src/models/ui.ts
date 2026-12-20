@@ -64,6 +64,8 @@ export enum Icons {
   videocam = 'videocam',
   refresh = 'refresh',
   sparkles = 'sparkles-outline',
+  warning = 'warning-outline',
+  bulb = 'bulb-outline',
   circle = 'ellipse-outline',
   zoomIn = 'add-circle',
   zoomOut = 'remove-circle',

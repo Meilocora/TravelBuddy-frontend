@@ -45,6 +45,9 @@ See TravelBuddy in action:
 - **Places & destination management**  
   Save points of interest, organize them by country and associate them with individual travel stages.
 
+- **AI journey check**  
+  The sparkles button in a journey's Planning tab has Claude (Claude Sonnet 5.5) review the route and schedule: the order of the stages, the days per stage, the travel between them and gaps in the dates. The report lists problems and suggestions with the stages they concern; nothing in the journey is changed. A check takes up to a minute, needs internet and costs a few cents, shown after every check.
+
 - **AI place suggestions**  
   The sparkles button in a country's places list asks Claude for 8 places worth a visit, optionally guided by your wishes (e.g. "hiking, street food"). Claude checks each place in OpenStreetMap, so name, position and link are taken from OpenStreetMap rather than made up, and places the country already has are left out. The suggestions appear as a checklist: each one can be shown on the map and its website, Wikipedia article or OpenStreetMap page opened, and only the ticked places are saved. After every search the app shows what it cost (also when it failed), about a cent with the default model Claude Haiku 5.5. The stats in the user profile add up what all AI requests have cost so far (needs internet, as the costs are kept in the backend). A request takes up to a minute and needs internet; the backend must have an Anthropic API key configured. Place data © OpenStreetMap contributors (ODbL).
 
