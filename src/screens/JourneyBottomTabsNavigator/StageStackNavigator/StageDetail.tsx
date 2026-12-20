@@ -271,10 +271,11 @@ const StageDetail: React.FC<StageDetailProps> = ({
       {showPlaceSelection && (
         <Modal visible transparent>
           <PlacesSelection
-            chosenPlaces={(stage.placesToVisit ?? []).map((place) => place.name)}
+            chosenPlaces={(stage.placesToVisit ?? []).map(
+              (place) => place.name,
+            )}
             countryName={countryName}
             onAddHandler={handleAddPlace}
-            onRemoveHandler={handleRemovePlace}
             onCloseModal={() => setShowPlaceSelection(false)}
             onFetchRequest={() =>
               fetchavailablePlacesByCountry(stage.id, countryName)

@@ -66,7 +66,8 @@ export type StackParamList = {
     colorScheme?: ColorScheme;
     customCountryIds?: number[];
     onPressMarker?: (location: MapLocation) => void;
-    onAddLocation?: (location: Location) => void;
+    /** With stageId: tapping a place adds it to or removes it from the stage. */
+    assignPlacesToStage?: boolean;
     stageId?: number;
     noMapTouch?: boolean;
   };

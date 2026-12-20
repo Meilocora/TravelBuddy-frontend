@@ -8,7 +8,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Constants from 'expo-constants';
 import { RouteProp } from '@react-navigation/native';
 import MapView, {
@@ -32,6 +32,7 @@ import {
   FormLimits,
   MapType,
   Icons,
+  LocationType,
 } from '../models';
 import Modal from '../components/UI/Modal';
 import { GlobalStyles, lightMapStyle } from '../constants/styles';
@@ -53,6 +54,8 @@ import RouteInfo, { RouteInfoType } from '../components/Maps/RouteInfo';
 import OpenRouteInGoogleMapsButton from '../components/Maps/OpenRouteInGoogleMapsButton';
 import IconButton from '../components/UI/IconButton';
 import { CLOSE_DELTA, DELTA } from '../constants/maps';
+import { addStageToPlace, removeStageFromPlace } from '../utils/http';
+import { useAppData } from '../hooks/useAppData';
 
 interface LocationPickMapProps {
   navigation: NativeStackNavigationProp<StackParamList, 'LocationPickMap'>;
@@ -94,6 +97,32 @@ const LocationPickMap: React.FC<LocationPickMapProps> = ({
 
   const customCountryIds = route.params.customCountryIds || undefined;
   const stageId = route.params.stageId;
+  const assignToStage = !!stageId && !!route.params.assignPlacesToStage;
+
+  // Assign mode: the places of the stage, kept here while the map is open.
+  // The app-wide data is refreshed only when the map closes, so the stage
+  // screen behind it does not re-render (and animate) while it is hidden.
+  const [assignedPlaceIds, setAssignedPlaceIds] = useState<number[]>(() =>
+    assignToStage
+      ? (stagesCtx.findStage(stageId!)?.placesToVisit ?? []).map(
+          (place) => place.id,
+        )
+      : [],
+  );
+  const [assignError, setAssignError] = useState<string | null>(null);
+  const pendingPlaceIds = useRef(new Set<number>());
+  const hasChangedAssignments = useRef(false);
+  const { fetchStageCountryPlaceAndMediaData } = useAppData();
+  const refreshAppData = useRef(fetchStageCountryPlaceAndMediaData);
+  refreshAppData.current = fetchStageCountryPlaceAndMediaData;
+
+  useEffect(() => {
+    return () => {
+      if (hasChangedAssignments.current) {
+        refreshAppData.current();
+      }
+    };
+  }, []);
 
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [hasLocation, setHasLocation] = useState(route.params.hasLocation);
@@ -129,7 +158,14 @@ const LocationPickMap: React.FC<LocationPickMapProps> = ({
   if (stageId) {
     const journey = stagesCtx.findStagesJourney(stageId);
     if (journey) {
-      journeysLocations = getMapLocationsFromJourney(journey, true);
+      const locations = getMapLocationsFromJourney(journey, true);
+      // In assign mode the places get their own markers below; without this
+      // filter, a second marker in the stage's color would cover them.
+      journeysLocations = !assignToStage
+        ? locations
+        : locations?.filter(
+            (location) => location.locationType !== LocationType.placeToVisit,
+          );
     }
   }
 
@@ -200,6 +236,7 @@ const LocationPickMap: React.FC<LocationPickMapProps> = ({
   }
 
   function handlePoiClick(event: PoiClickEvent) {
+    if (noMapTouch) return;
     const { coordinate, name } = event.nativeEvent;
     setRegion({
       latitude: coordinate.latitude,
@@ -254,7 +291,39 @@ const LocationPickMap: React.FC<LocationPickMapProps> = ({
     }
   }
 
+  async function togglePlaceInStage(placeId: number) {
+    // Ignore taps while the request for this place is still running
+    if (pendingPlaceIds.current.has(placeId)) return;
+    pendingPlaceIds.current.add(placeId);
+
+    const wasAssigned = assignedPlaceIds.includes(placeId);
+    const toggle = (ids: number[]) =>
+      ids.includes(placeId)
+        ? ids.filter((id) => id !== placeId)
+        : [...ids, placeId];
+
+    setAssignError(null);
+    setAssignedPlaceIds(toggle);
+    const response = wasAssigned
+      ? await removeStageFromPlace(placeId, stageId!)
+      : await addStageToPlace(placeId, stageId!);
+    pendingPlaceIds.current.delete(placeId);
+
+    if (response.status >= 200 && response.status < 300) {
+      hasChangedAssignments.current = true;
+    } else {
+      setAssignedPlaceIds(toggle); // undo
+      setAssignError(response.error || 'Could not change the stage.');
+    }
+  }
+
   function handlePressMarker(location: Location) {
+    if (assignToStage) {
+      if (location.placeId !== undefined) {
+        togglePlaceInStage(location.placeId);
+      }
+      return;
+    }
     if (route.params.onPressMarker) {
       route.params.onPressMarker({
         title: location.data.name,
@@ -262,8 +331,6 @@ const LocationPickMap: React.FC<LocationPickMapProps> = ({
         lng: location.data.longitude,
       });
       navigation.goBack();
-    } else if (route.params.onAddLocation) {
-      route.params.onAddLocation(location);
     }
   }
 
@@ -405,14 +472,28 @@ const LocationPickMap: React.FC<LocationPickMapProps> = ({
         )}
         {placesToVisit &&
           placesToVisit.map((place) => {
+            if (assignToStage) {
+              const isAssigned = assignedPlaceIds.includes(place.id);
+              return (
+                <MapsMarker
+                  location={{
+                    ...formatPlaceToLocation(place),
+                    color: isAssigned
+                      ? GlobalStyles.colors.accent
+                      : GlobalStyles.colors.inkMuted,
+                  }}
+                  key={place.id}
+                  onPressMarker={handlePressMarker}
+                />
+              );
+            }
+
             // Check if this place is part of the stage
             let isActive = false;
             if (stageId) {
               const stage = stagesCtx.findStage(stageId);
               if (stage && stage.placesToVisit) {
-                isActive = stage.placesToVisit.some(
-                  (p) => p.id === place.id,
-                );
+                isActive = stage.placesToVisit.some((p) => p.id === place.id);
               }
             }
 
@@ -435,6 +516,31 @@ const LocationPickMap: React.FC<LocationPickMapProps> = ({
             />
           ))}
       </MapView>
+      {assignToStage && (
+        <View style={styles.assignInfo} pointerEvents='none'>
+          <View style={styles.legendRow}>
+            <View
+              style={[
+                styles.legendDot,
+                { backgroundColor: GlobalStyles.colors.accent },
+              ]}
+            />
+            <Text style={styles.assignText}>
+              In this stage ({assignedPlaceIds.length})
+            </Text>
+            <View
+              style={[
+                styles.legendDot,
+                { backgroundColor: GlobalStyles.colors.inkMuted },
+              ]}
+            />
+            <Text style={styles.assignText}>Not in this stage</Text>
+          </View>
+          <Text style={styles.assignHint}>
+            {assignError ?? 'Tap a place to add or remove it.'}
+          </Text>
+        </View>
+      )}
       {routeInfo?.display && (
         <RouteInfo
           onClose={() => setRouteInfo(null)}
@@ -479,6 +585,38 @@ const styles = StyleSheet.create({
   },
   map: {
     flex: 1,
+  },
+  assignInfo: {
+    position: 'absolute',
+    top: 10,
+    alignSelf: 'center',
+    zIndex: 1,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    backgroundColor: GlobalStyles.colors.surface,
+    elevation: 4,
+  },
+  legendRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  legendDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    marginRight: 6,
+  },
+  assignText: {
+    marginRight: 12,
+    fontSize: 13,
+    color: GlobalStyles.colors.ink,
+  },
+  assignHint: {
+    marginTop: 4,
+    fontSize: 12,
+    textAlign: 'center',
+    color: GlobalStyles.colors.inkMuted,
   },
   modal: {
     marginTop: '25%',
