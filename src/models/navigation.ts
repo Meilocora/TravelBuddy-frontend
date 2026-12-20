@@ -80,6 +80,7 @@ export type StackParamList = {
   };
   ManageMedium: { mediumId?: number; lat?: number; lng?: number };
   ImportMedia: { assets: GalleryAsset[] };
+  PlaceSuggestions: { countryId: number };
 };
 
 export type AuthStackParamList = {
