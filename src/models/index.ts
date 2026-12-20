@@ -7,3 +7,4 @@ export * from './custom_country';
 export * from './auth';
 export * from './place';
 export * from './map';
+export * from './journeyAnalysis';

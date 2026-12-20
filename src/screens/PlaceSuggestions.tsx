@@ -50,8 +50,8 @@ const OSM_COPYRIGHT_URL = 'https://www.openstreetmap.org/copyright';
 
 /**
  * AI suggestions for places in a country: the user may describe what they
- * like, Claude researches places on the web, and the user ticks the ones to
- * keep. Only the ticked places are saved, like manually added ones.
+ * like, Claude picks places and checks each one in OpenStreetMap, and the
+ * user ticks the ones to keep. Only the ticked places are saved, like manually added ones.
  */
 const PlaceSuggestions: React.FC<PlaceSuggestionsProps> = ({
   navigation,

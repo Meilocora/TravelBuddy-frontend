@@ -1,6 +1,6 @@
-import { AxiosResponse } from 'axios';
+import axios, { AxiosResponse } from 'axios';
 
-import { Journey, JourneyFormValues } from '../../models';
+import { Journey, JourneyAnalysis, JourneyFormValues } from '../../models';
 import api from './api';
 import { handleBackendRequestError } from './common';
 
@@ -86,5 +86,48 @@ export const deleteJourney = async (
       error,
       'Could not delete journey! Backend request failed.',
     );
+  }
+};
+
+interface AnalyzeJourneyProps {
+  analysis?: JourneyAnalysis;
+  /** What the analysis cost in US dollars, also when it failed. */
+  costUsd?: number;
+  model?: string;
+  status: number;
+  error?: string;
+}
+
+/** AI review of the journey's route and schedule. Changes nothing. */
+export const analyzeJourney = async (
+  journeyId: number,
+): Promise<AnalyzeJourneyProps> => {
+  try {
+    const response = await api.post(`${prefix}/analyze-journey/${journeyId}`);
+
+    return {
+      analysis: {
+        summary: response.data.summary,
+        findings: response.data.findings,
+      },
+      costUsd: response.data.costUsd,
+      model: response.data.model,
+      status: response.status,
+    };
+  } catch (error) {
+    const result = handleBackendRequestError<AnalyzeJourneyProps>(
+      error,
+      'Could not analyse the journey! Backend request failed.',
+    );
+    // 400, 502 and 503 carry a message worth showing, e.g. that the
+    // journey has no stages or the AI service is not configured.
+    const data = axios.isAxiosError(error) ? error.response?.data : undefined;
+    return {
+      ...result,
+      ...(typeof data?.error === 'string' && data.error !== ''
+        ? { error: data.error }
+        : {}),
+      ...(typeof data?.costUsd === 'number' ? { costUsd: data.costUsd } : {}),
+    };
   }
 };
