@@ -43,7 +43,7 @@ See TravelBuddy in action:
   Visualize destinations and routes using integrated map and location services.
 
 - **Places & destination management**  
-  Save points of interest, organize them by country and associate them with individual travel stages.
+  Save points of interest, organize them by country and associate them with individual travel stages. On the map of a stage's country, places already in the stage are colored, and tapping a place adds it to the stage or removes it.
 
 - **AI journey check**  
   The sparkles button in a journey's Planning tab has Claude (Claude Sonnet 5.5) review the route and schedule: the order of the stages, the days per stage, the travel between them and gaps in the dates. The report lists problems and suggestions with the stages they concern; nothing in the journey is changed. A check takes up to a minute, needs internet and costs a few cents, shown after every check.

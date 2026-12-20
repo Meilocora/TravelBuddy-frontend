@@ -1,6 +1,6 @@
 import React, { ReactElement, useContext, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, Text } from 'react-native';
-import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
+import Animated, { FadeInUp } from 'react-native-reanimated';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { Region } from 'react-native-maps';
 import OutsidePressHandler from 'react-native-outside-press';
@@ -12,7 +12,6 @@ import {
   ButtonMode,
   ColorScheme,
   Icons,
-  MapLocation,
   PlaceToVisit,
   StackParamList,
 } from '../../../models';
@@ -24,12 +23,10 @@ import {
   getRegionForLocations,
 } from '../../../utils/location';
 import { Location } from '../../../models';
-import { StagesContext } from '../../../store/stages-context';
 
 interface PlacesSelectionProps {
   onFetchRequest: (countryName: string) => Promise<FetchPlacesProps>;
   onAddHandler: (placeId: number) => void;
-  onRemoveHandler: (placeId: number) => void;
   onCloseModal: () => void;
   chosenPlaces: string[];
   countryName: string;
@@ -39,7 +36,6 @@ interface PlacesSelectionProps {
 const PlacesSelection = ({
   onFetchRequest,
   onAddHandler,
-  onRemoveHandler,
   onCloseModal,
   chosenPlaces,
   countryName,
@@ -50,7 +46,6 @@ const PlacesSelection = ({
   const [customCountryId, setCustomCountryId] = useState<number | null>(null);
   const [averageRegion, setAverageRegion] = useState<Region>();
 
-  const stagesCtx = useContext(StagesContext);
   const customCountryCtx = useContext(CustomCountryContext);
   const country = customCountryCtx.customCountries.find(
     (country) => country.name === countryName,
@@ -103,19 +98,10 @@ const PlacesSelection = ({
     onAddHandler(place.id);
   }
 
-  function handlePressMarker(location: Location) {
-    const currentStage = stagesCtx.findStage(stageId);
-    const partOfStage = currentStage?.placesToVisit?.some(
-      (p) => p.id === location.placeId,
-    );
-    if (partOfStage) {
-      onRemoveHandler(location.placeId!);
-    } else {
-      onAddHandler(location.placeId!);
-    }
-  }
-
+  // The selection is a native modal: close it before opening another
+  // screen, so it does not stay open (and later close) behind that screen.
   function handlePressAdd() {
+    onCloseModal();
     navigation.navigate('ManagePlaceToVisit', {
       placeId: null,
       countryId: customCountryId,
@@ -124,13 +110,14 @@ const PlacesSelection = ({
 
   function handlePressMapButton() {
     if (averageRegion) {
+      onCloseModal();
+      // The map adds and removes places of the stage itself
       navigation.navigate('LocationPickMap', {
         initialTitle: '',
-        onPickLocation: (location: MapLocation) => {},
-        onAddLocation: (location: Location) => {
-          handlePressMarker(location);
-        },
-        hasLocation: true,
+        onPickLocation: () => {},
+        assignPlacesToStage: true,
+        noMapTouch: true,
+        hasLocation: false,
         colorScheme: ColorScheme.complementary,
         customCountryIds: [country!.id],
         stageId: stageId,
@@ -219,8 +206,9 @@ const PlacesSelection = ({
         style={{ width: '100%', height: '100%' }}
       >
         <Animated.View
+          // No exiting animation: the modal unmounts together with this
+          // view, and Reanimated crashed animating it without a parent.
           entering={FadeInUp}
-          exiting={FadeOutUp}
           style={styles.outerContainer}
         >
           <Pressable onPress={onCloseModal} style={styles.pressable}>
