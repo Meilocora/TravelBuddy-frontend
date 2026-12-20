@@ -200,4 +200,23 @@ describe('PlaceSuggestions', () => {
     expect(screen.getByText('Add 1 place')).toBeTruthy();
     openURL.mockRestore();
   });
+
+  it('credits OpenStreetMap and links to its license', async () => {
+    mockFetchSuggestions.mockResolvedValue({
+      status: 200,
+      suggestions: [suggestion('Kyoto')],
+    });
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    renderScreen();
+    await askForSuggestions();
+
+    fireEvent.press(
+      screen.getByText('Places from © OpenStreetMap contributors'),
+    );
+
+    expect(openURL).toHaveBeenCalledWith(
+      'https://www.openstreetmap.org/copyright',
+    );
+    openURL.mockRestore();
+  });
 });

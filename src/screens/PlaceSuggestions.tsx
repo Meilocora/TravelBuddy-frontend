@@ -46,6 +46,8 @@ interface PlaceSuggestionsProps {
 
 type Phase = 'ask' | 'loading' | 'review';
 
+const OSM_COPYRIGHT_URL = 'https://www.openstreetmap.org/copyright';
+
 /**
  * AI suggestions for places in a country: the user may describe what they
  * like, Claude researches places on the web, and the user ticks the ones to
@@ -169,10 +171,10 @@ const PlaceSuggestions: React.FC<PlaceSuggestionsProps> = ({
     return (
       <View style={styles.centered}>
         <ActivityIndicator size='large' color={GlobalStyles.colors.primary} />
-        <Text style={styles.loadingTitle}>Researching places…</Text>
+        <Text style={styles.loadingTitle}>Finding places…</Text>
         <Text style={styles.hint}>
-          Claude is searching the web for places in {countryName}. This can take
-          up to two minutes.
+          Claude is choosing places in {countryName} and checking each one in
+          OpenStreetMap. This can take up to a minute.
         </Text>
       </View>
     );
@@ -288,6 +290,16 @@ const PlaceSuggestions: React.FC<PlaceSuggestionsProps> = ({
         ListEmptyComponent={
           <Text style={styles.hint}>No suggestions left.</Text>
         }
+        ListFooterComponent={
+          // Required by OpenStreetMap's license wherever its data is shown
+          <Text
+            style={styles.attribution}
+            onPress={() => Linking.openURL(OSM_COPYRIGHT_URL)}
+            accessibilityRole='link'
+          >
+            Places from © OpenStreetMap contributors
+          </Text>
+        }
       />
       <View style={[styles.footer, { paddingBottom: 12 + insets.bottom }]}>
         {!isSaving && (
@@ -362,6 +374,13 @@ const styles = StyleSheet.create({
   },
   cost: {
     fontSize: 13,
+    color: GlobalStyles.colors.inkMuted,
+  },
+  attribution: {
+    marginTop: 4,
+    fontSize: 12,
+    textAlign: 'center',
+    textDecorationLine: 'underline',
     color: GlobalStyles.colors.inkMuted,
   },
   costBanner: {

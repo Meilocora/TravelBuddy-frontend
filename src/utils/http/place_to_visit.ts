@@ -193,8 +193,8 @@ export interface PlaceSuggestionsProps {
 }
 
 /**
- * Asks the backend for AI suggestions of places in a country. Claude
- * researches them on the web, so this takes 30 seconds to 2 minutes.
+ * Asks the backend for AI suggestions of places in a country. Claude checks
+ * each place in OpenStreetMap, so this takes up to a minute.
  */
 export const fetchPlaceSuggestions = async (
   countryId: number,
