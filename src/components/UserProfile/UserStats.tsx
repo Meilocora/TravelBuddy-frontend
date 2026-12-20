@@ -1,9 +1,8 @@
-import { ReactElement, useContext } from 'react';
+import { ReactElement, useContext, useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Animated, { SlideInUp, SlideOutUp } from 'react-native-reanimated';
 
 import { GlobalStyles } from '../../constants/styles';
-import { ButtonMode, ColorScheme, Icons, Journey } from '../../models';
+import { Icons, Journey } from '../../models';
 import {
   formatDurationToDays,
   getDateProgress,
@@ -11,26 +10,49 @@ import {
 } from '../../utils';
 import IconButton from '../UI/IconButton';
 import { CustomCountryContext } from '../../store/custom-country-context';
-import Button from '../UI/Button';
 import { MediumContext } from '../../store/medium-context';
+import { fetchAiCosts } from '../../utils/http/user';
+import { formatCost } from '../../utils/placeSuggestions';
 
 interface UserStatsProps {
   journeys: Journey[];
-  toggleVisivility: () => void;
-  isVisible: boolean;
 }
 
-const UserStats: React.FC<UserStatsProps> = ({
-  journeys,
-  toggleVisivility,
-  isVisible,
-}): ReactElement => {
+interface AiCosts {
+  totalUsd: number;
+  requests: number;
+}
+
+/** The AI total as shown in the stats, e.g. "$0.42". */
+function formatAiTotal(totalUsd: number): string {
+  return totalUsd === 0 ? '$0.00' : formatCost(totalUsd);
+}
+
+const UserStats: React.FC<UserStatsProps> = ({ journeys }): ReactElement => {
   const customCountryCtx = useContext(CustomCountryContext);
   const mediumCtx = useContext(MediumContext);
+  // Undefined until loaded, and offline: the costs live only in the backend.
+  const [aiCosts, setAiCosts] = useState<AiCosts>();
+
+  useEffect(() => {
+    let isMounted = true;
+    fetchAiCosts().then((result) => {
+      if (
+        isMounted &&
+        result.totalUsd !== undefined &&
+        result.requests !== undefined
+      ) {
+        setAiCosts({ totalUsd: result.totalUsd, requests: result.requests });
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const totalBudget = journeys.reduce(
     (sum, journey) => sum + (journey.costs?.budget || 0),
-    0
+    0,
   );
 
   const formattedTotalBudget = new Intl.NumberFormat('de-DE', {
@@ -42,7 +64,7 @@ const UserStats: React.FC<UserStatsProps> = ({
 
   const totalMoneySpent = journeys.reduce(
     (sum, journey) => sum + (journey.costs?.spent_money || 0),
-    0
+    0,
   );
   const formattedTotalMoneySpent = new Intl.NumberFormat('de-DE', {
     style: 'currency',
@@ -70,7 +92,7 @@ const UserStats: React.FC<UserStatsProps> = ({
 
     const durationInDays = formatDurationToDays(
       journey.scheduled_start_time,
-      journey.scheduled_end_time
+      journey.scheduled_end_time,
     );
     // 0 for upcoming journeys, capped at the journey's duration
     const elapsedDays =
@@ -116,100 +138,89 @@ const UserStats: React.FC<UserStatsProps> = ({
 
   return (
     <View style={styles.container}>
-      {isVisible ? (
-        <Animated.View
-          entering={SlideInUp.duration(500)}
-          exiting={SlideOutUp.duration(250)}
-        >
-          <Text style={styles.title}>Stats</Text>
-          <View style={styles.innerContainer}>
-            <View style={styles.element}>
-              <IconButton
-                icon={Icons.duration}
-                onPress={() => {}}
-                color={GlobalStyles.colors.inkMuted}
-                containerStyle={styles.icon}
-              />
-              <Text style={styles.text}>
-                {completedTraveldays.toString()} /{' '}
-                {plannedTravelDays.toString()} days
-              </Text>
-            </View>
-            <View style={styles.element}>
-              <Text style={styles.subtitle}>Visited Countries</Text>
-              <Text style={styles.text}>
-                {visitedCountries.toString()} / {plannedCountries.toString()}
-              </Text>
-            </View>
-            <View style={styles.element}>
-              <IconButton
-                icon={Icons.location}
-                onPress={() => {}}
-                color={GlobalStyles.colors.inkMuted}
-                containerStyle={styles.icon}
-              />
-              <Text style={styles.text}>
-                {visitedPlaces.toString()} / {plannedPlacesToVisit.toString()}
-              </Text>
-            </View>
-            <View style={styles.element}>
-              <Text style={styles.subtitle}>Journeys</Text>
-              <Text style={styles.text}>
-                {completedJourneys.toString()} / {plannedJourneys.toString()}
-              </Text>
-            </View>
-            <View style={styles.element}>
-              <Text style={styles.subtitle}>Stages</Text>
-              <Text style={styles.text}>
-                {completedStages.toString()} /{' '}
-                {plannedStages.toString()}
-              </Text>
-            </View>
-            <View style={styles.element}>
-              <IconButton
-                icon={Icons.images}
-                onPress={() => {}}
-                color={GlobalStyles.colors.inkMuted}
-                containerStyle={styles.icon}
-              />
-              <Text style={styles.text}>{media}</Text>
-            </View>
-            <View style={styles.element}>
-              <IconButton
-                icon={Icons.currency}
-                onPress={() => {}}
-                color={
-                  budgetExceeded
-                    ? GlobalStyles.colors.danger
-                    : GlobalStyles.colors.inkMuted
-                }
-                containerStyle={styles.icon}
-              />
-              <Text style={[styles.text, budgetExceeded && styles.errorText]}>
-                {formattedTotalMoneySpent} / {formattedTotalBudget}
-              </Text>
-            </View>
+      <Text style={styles.title}>Stats</Text>
+      <View style={styles.innerContainer}>
+        <View style={styles.element}>
+          <IconButton
+            icon={Icons.duration}
+            onPress={() => {}}
+            color={GlobalStyles.colors.inkMuted}
+            containerStyle={styles.icon}
+          />
+          <Text style={styles.text}>
+            {completedTraveldays.toString()} / {plannedTravelDays.toString()}{' '}
+            days
+          </Text>
+        </View>
+        <View style={styles.element}>
+          <Text style={styles.subtitle}>Visited Countries</Text>
+          <Text style={styles.text}>
+            {visitedCountries.toString()} / {plannedCountries.toString()}
+          </Text>
+        </View>
+        <View style={styles.element}>
+          <IconButton
+            icon={Icons.location}
+            onPress={() => {}}
+            color={GlobalStyles.colors.inkMuted}
+            containerStyle={styles.icon}
+          />
+          <Text style={styles.text}>
+            {visitedPlaces.toString()} / {plannedPlacesToVisit.toString()}
+          </Text>
+        </View>
+        <View style={styles.element}>
+          <Text style={styles.subtitle}>Journeys</Text>
+          <Text style={styles.text}>
+            {completedJourneys.toString()} / {plannedJourneys.toString()}
+          </Text>
+        </View>
+        <View style={styles.element}>
+          <Text style={styles.subtitle}>Stages</Text>
+          <Text style={styles.text}>
+            {completedStages.toString()} / {plannedStages.toString()}
+          </Text>
+        </View>
+        <View style={styles.element}>
+          <IconButton
+            icon={Icons.images}
+            onPress={() => {}}
+            color={GlobalStyles.colors.inkMuted}
+            containerStyle={styles.icon}
+          />
+          <Text style={styles.text}>{media}</Text>
+        </View>
+        <View style={styles.element}>
+          <IconButton
+            icon={Icons.currency}
+            onPress={() => {}}
+            color={
+              budgetExceeded
+                ? GlobalStyles.colors.danger
+                : GlobalStyles.colors.inkMuted
+            }
+            containerStyle={styles.icon}
+          />
+          <Text style={[styles.text, budgetExceeded && styles.errorText]}>
+            {formattedTotalMoneySpent} / {formattedTotalBudget}
+          </Text>
+        </View>
+        {aiCosts && (
+          <View style={styles.element}>
+            <IconButton
+              icon={Icons.sparkles}
+              onPress={() => {}}
+              color={GlobalStyles.colors.inkMuted}
+              containerStyle={styles.icon}
+            />
+            <Text style={styles.text}>{formatAiTotal(aiCosts.totalUsd)}</Text>
+            <Text style={styles.subtitle}>
+              AI · {aiCosts.requests}{' '}
+              {aiCosts.requests === 1 ? 'request' : 'requests'}
+            </Text>
           </View>
-
-          <Button
-            colorScheme={ColorScheme.neutral}
-            mode={ButtonMode.flat}
-            onPress={toggleVisivility}
-            style={styles.button}
-          >
-            Hide Stats
-          </Button>
-        </Animated.View>
-      ) : (
-        <Button
-          colorScheme={ColorScheme.neutral}
-          mode={ButtonMode.flat}
-          onPress={toggleVisivility}
-          style={styles.button}
-        >
-          Show Stats
-        </Button>
-      )}
+        )}
+      </View>
     </View>
   );
 };
@@ -263,7 +274,6 @@ const styles = StyleSheet.create({
     marginVertical: 0,
     paddingVertical: 0,
   },
-  button: { alignSelf: 'center' },
 });
 
 export default UserStats;
