@@ -97,6 +97,7 @@ describe('PlaceSuggestions', () => {
     mockFetchSuggestions.mockResolvedValue({
       status: 200,
       suggestions: [suggestion('Kyoto'), suggestion('Nara')],
+      costUsd: 0.0431,
     });
     const navigation = renderScreen();
 
@@ -110,20 +111,24 @@ describe('PlaceSuggestions', () => {
     expect(screen.getByText('About Nara')).toBeTruthy();
     // All suggestions start ticked
     expect(screen.getByText('Add 2 places')).toBeTruthy();
+    expect(screen.getByText('This search cost $0.04')).toBeTruthy();
   });
 
   it('shows the error and lets the user try again', async () => {
     mockFetchSuggestions.mockResolvedValue({
-      status: 503,
-      error: 'AI suggestions are not configured on this server.',
+      status: 502,
+      error: 'The AI did not find new places for this country.',
+      costUsd: 0.021,
     });
     renderScreen();
 
     await askForSuggestions();
 
     expect(
-      screen.getByText('AI suggestions are not configured on this server.'),
+      screen.getByText('The AI did not find new places for this country.'),
     ).toBeTruthy();
+    // A failed search costs money too
+    expect(screen.getByText('This attempt cost $0.02.')).toBeTruthy();
     expect(screen.getByText('Try again')).toBeTruthy();
   });
 

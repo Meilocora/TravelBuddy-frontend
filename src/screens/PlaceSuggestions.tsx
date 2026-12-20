@@ -32,6 +32,7 @@ import {
   fetchPlaceSuggestions,
 } from '../utils/http/place_to_visit';
 import {
+  formatCost,
   MAX_WISHES_LENGTH,
   suggestionKey,
   toMapLocation,
@@ -67,6 +68,8 @@ const PlaceSuggestions: React.FC<PlaceSuggestionsProps> = ({
   const [phase, setPhase] = useState<Phase>('ask');
   const [wishes, setWishes] = useState('');
   const [error, setError] = useState<string | undefined>();
+  // What the last search cost in US dollars, also when it failed
+  const [cost, setCost] = useState<number | undefined>();
   const [suggestions, setSuggestions] = useState<PlaceSuggestion[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [failed, setFailed] = useState<Record<string, string>>({});
@@ -89,8 +92,11 @@ const PlaceSuggestions: React.FC<PlaceSuggestionsProps> = ({
   async function handleAsk() {
     setPhase('loading');
     setError(undefined);
+    setCost(undefined);
     const response = await fetchPlaceSuggestions(countryId, wishes);
     if (!isMounted.current) return;
+
+    setCost(response.costUsd);
 
     if (response.error || !response.suggestions) {
       setError(response.error ?? 'Could not get suggestions!');
@@ -196,6 +202,9 @@ const PlaceSuggestions: React.FC<PlaceSuggestionsProps> = ({
           style={styles.wishes}
         />
         {error && <Text style={styles.error}>{error}</Text>}
+        {error && cost !== undefined && (
+          <Text style={styles.cost}>This attempt cost {formatCost(cost)}.</Text>
+        )}
         <Button
           colorScheme={ColorScheme.primary}
           onPress={handleAsk}
@@ -214,6 +223,11 @@ const PlaceSuggestions: React.FC<PlaceSuggestionsProps> = ({
 
   return (
     <View style={styles.root}>
+      {cost !== undefined && (
+        <Text style={styles.costBanner}>
+          This search cost {formatCost(cost)}
+        </Text>
+      )}
       {failedCount > 0 && !isSaving && (
         <Text style={styles.summary}>
           {savedCount} saved, {failedCount} failed. Try again or untick the
@@ -345,6 +359,18 @@ const styles = StyleSheet.create({
   },
   error: {
     color: GlobalStyles.colors.dangerDark,
+  },
+  cost: {
+    fontSize: 13,
+    color: GlobalStyles.colors.inkMuted,
+  },
+  costBanner: {
+    marginHorizontal: 16,
+    marginTop: 12,
+    fontSize: 13,
+    fontWeight: '700',
+    textAlign: 'center',
+    color: GlobalStyles.colors.inkMuted,
   },
   summary: {
     margin: 12,

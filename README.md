@@ -46,7 +46,7 @@ See TravelBuddy in action:
   Save points of interest, organize them by country and associate them with individual travel stages.
 
 - **AI place suggestions**  
-  The sparkles button in a country's places list asks Claude for 8 places worth a visit, optionally guided by your wishes (e.g. "hiking, street food"). Claude checks them with web search and leaves out places the country already has. The suggestions appear as a checklist: each one can be shown on the map and its source opened, and only the ticked places are saved. A request takes up to two minutes and needs internet; the backend must have an Anthropic API key configured.
+  The sparkles button in a country's places list asks Claude for 8 places worth a visit, optionally guided by your wishes (e.g. "hiking, street food"). Claude checks them with web search and leaves out places the country already has. The suggestions appear as a checklist: each one can be shown on the map and its source opened, and only the ticked places are saved. After every search the app shows what it cost (also when it failed), usually a few cents with the default model Claude Haiku 5.5. A request takes up to two minutes and needs internet; the backend must have an Anthropic API key configured.
 
 - **Transportation planning**  
   Plan one or more arrivals per stage (e.g. a flight into the country followed by a train to the city), including departure and arrival information.

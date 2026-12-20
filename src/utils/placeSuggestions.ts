@@ -5,6 +5,14 @@ import {
   PlaceSuggestion,
 } from '../models';
 
+/** The cost of a search as shown to the user, e.g. "$0.04". */
+export function formatCost(costUsd: number): string {
+  if (costUsd < 0.01) {
+    return 'less than $0.01';
+  }
+  return `$${costUsd.toFixed(2)}`;
+}
+
 /** Longest text the backend accepts as wishes for the suggestions. */
 export const MAX_WISHES_LENGTH = 300;
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { LocationType, PlaceSuggestion } from '../models';
 import {
+  formatCost,
   suggestionKey,
   toMapLocation,
   toPlaceFormValues,
@@ -46,6 +47,18 @@ describe('toMapLocation', () => {
       longitude: 135.7727,
     });
     expect(location.done).toBe(false);
+  });
+});
+
+describe('formatCost', () => {
+  it('rounds to cents', () => {
+    expect(formatCost(0.0431)).toBe('$0.04');
+    expect(formatCost(0.375)).toBe('$0.38');
+  });
+
+  it('does not show tiny costs as $0.00', () => {
+    expect(formatCost(0.004)).toBe('less than $0.01');
+    expect(formatCost(0)).toBe('less than $0.01');
   });
 });
 

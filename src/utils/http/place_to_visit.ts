@@ -185,6 +185,9 @@ export const removeStageFromPlace = async (
 
 export interface PlaceSuggestionsProps {
   suggestions?: PlaceSuggestion[];
+  /** What the search cost in US dollars, also when it failed. */
+  costUsd?: number;
+  model?: string;
   status: number;
   error?: string;
 }
@@ -203,7 +206,12 @@ export const fetchPlaceSuggestions = async (
       { wishes: wishes.trim() },
     );
 
-    return { suggestions: response.data.suggestions, status: response.status };
+    return {
+      suggestions: response.data.suggestions,
+      costUsd: response.data.costUsd,
+      model: response.data.model,
+      status: response.status,
+    };
   } catch (error) {
     const result = handleBackendRequestError<PlaceSuggestionsProps>(
       error,
@@ -211,12 +219,13 @@ export const fetchPlaceSuggestions = async (
     );
     // 502 and 503 carry a message worth showing, e.g. that the AI
     // service is not configured or found no new places.
-    const message = axios.isAxiosError(error)
-      ? error.response?.data?.error
-      : undefined;
-    if (typeof message === 'string' && message !== '') {
-      return { ...result, error: message };
-    }
-    return result;
+    const data = axios.isAxiosError(error) ? error.response?.data : undefined;
+    return {
+      ...result,
+      ...(typeof data?.error === 'string' && data.error !== ''
+        ? { error: data.error }
+        : {}),
+      ...(typeof data?.costUsd === 'number' ? { costUsd: data.costUsd } : {}),
+    };
   }
 };
