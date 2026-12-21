@@ -38,6 +38,14 @@
     "plugins": [
       "expo-font",
       [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": false
+          }
+        }
+      ],
+      [
         "expo-media-library",
         {
           "photosPermission": "TravelBuddy needs access to your photos and videos to import them.",

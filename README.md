@@ -228,6 +228,7 @@ TravelBuddy consists of a mobile frontend and a separate Flask backend.
 
 - Node.js 22.13 or newer and npm (required by Expo SDK 58)
 - An Expo development build or EAS preview build (the app uses native modules that Expo Go does not include)
+  - Release builds (preview, production) run without R8 code shrinking (`enableMinifyInReleaseBuilds: false` in `app.json`). With it, R8 removes constructors that WorkManager (used by `react-native-maps`) needs, and the app crashes on launch.
 - Python 3.12+
 - pip
 - A configured relational database
