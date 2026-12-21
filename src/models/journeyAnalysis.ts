@@ -8,9 +8,15 @@ export interface JourneyFinding {
   details: string;
   /** Titles of the stages the finding is about. */
   stages: string[];
+  /** Ids of the same stages, in the same order; null if one is unknown. */
+  stageIds?: (number | null)[];
 }
 
 export interface JourneyAnalysis {
   summary: string;
   findings: JourneyFinding[];
+  costUsd?: number;
+  /** Set for saved reports: id and time of the check (ISO, UTC). */
+  id?: number;
+  createdAt?: string;
 }

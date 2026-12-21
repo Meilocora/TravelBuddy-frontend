@@ -109,6 +109,9 @@ export const analyzeJourney = async (
       analysis: {
         summary: response.data.summary,
         findings: response.data.findings,
+        costUsd: response.data.costUsd,
+        id: response.data.id,
+        createdAt: response.data.createdAt,
       },
       costUsd: response.data.costUsd,
       model: response.data.model,
@@ -129,5 +132,29 @@ export const analyzeJourney = async (
         : {}),
       ...(typeof data?.costUsd === 'number' ? { costUsd: data.costUsd } : {}),
     };
+  }
+};
+
+interface FetchAnalysesProps {
+  analyses?: JourneyAnalysis[];
+  status: number;
+  error?: string;
+}
+
+/** The saved AI reports of a journey, newest first. Costs nothing. */
+export const fetchAnalyses = async (
+  journeyId: number,
+): Promise<FetchAnalysesProps> => {
+  try {
+    const response: AxiosResponse<FetchAnalysesProps> = await api.get(
+      `${prefix}/get-analyses/${journeyId}`,
+    );
+
+    return { analyses: response.data.analyses, status: response.status };
+  } catch (error) {
+    return handleBackendRequestError<FetchAnalysesProps>(
+      error,
+      'Could not load the saved reports! Backend request failed.',
+    );
   }
 };
