@@ -2,6 +2,8 @@ import { ReactElement, useContext, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -22,7 +24,9 @@ import {
 } from '../models';
 import { GlobalStyles } from '../constants/styles';
 import { StagesContext } from '../store/stages-context';
-import { analyzeJourney } from '../utils/http/journey';
+import { useOpenStageView } from '../hooks/useOpenStageView';
+import { formatDateTime } from '../utils/formatting';
+import { analyzeJourney, fetchAnalyses } from '../utils/http/journey';
 import { formatCost } from '../utils/placeSuggestions';
 
 interface JourneyAnalysisProps {
@@ -30,9 +34,18 @@ interface JourneyAnalysisProps {
   route: RouteProp<StackParamList, 'JourneyAnalysis'>;
 }
 
-type Phase = 'ask' | 'loading' | 'report';
+type Phase = 'opening' | 'ask' | 'loading' | 'report';
+
+/** When a report was made; without a date it is new and could not be saved. */
+function checkedAt(analysis: Analysis): string {
+  return analysis.createdAt
+    ? formatDateTime(new Date(analysis.createdAt))
+    : 'Just now';
+}
 
 const FindingCard: React.FC<{ finding: JourneyFinding }> = ({ finding }) => {
+  const stagesCtx = useContext(StagesContext);
+  const openStageView = useOpenStageView();
   const isProblem = finding.severity === 'problem';
   return (
     <View style={styles.card}>
@@ -50,11 +63,29 @@ const FindingCard: React.FC<{ finding: JourneyFinding }> = ({ finding }) => {
       <Text style={styles.details}>{finding.details}</Text>
       {finding.stages.length > 0 && (
         <View style={styles.chips}>
-          {finding.stages.map((stage) => (
-            <Text key={stage} style={styles.chip}>
-              {stage}
-            </Text>
-          ))}
+          {finding.stages.map((stage, index) => {
+            const stageId = finding.stageIds?.[index];
+            // A stage of an older report may have been deleted since
+            if (!stageId || !stagesCtx.findStage(stageId)) {
+              return (
+                <Text key={stage} style={styles.chip}>
+                  {stage}
+                </Text>
+              );
+            }
+            return (
+              <Pressable
+                key={stage}
+                onPress={() => openStageView(stageId)}
+                hitSlop={6}
+                accessibilityRole='button'
+                accessibilityLabel={`Open stage ${stage}`}
+                style={({ pressed }) => pressed && styles.pressed}
+              >
+                <Text style={[styles.chip, styles.chipLink]}>{stage} ›</Text>
+              </Pressable>
+            );
+          })}
         </View>
       )}
     </View>
@@ -64,7 +95,8 @@ const FindingCard: React.FC<{ finding: JourneyFinding }> = ({ finding }) => {
 /**
  * AI review of a journey's route and schedule: Claude looks at the order of
  * the stages, the days per stage and the travel between them, and lists
- * problems and suggestions. Nothing in the journey is changed.
+ * problems and suggestions. Nothing in the journey is changed. The reports
+ * are saved in the backend; the latest one is shown first, without a new check.
  */
 const JourneyAnalysis: React.FC<JourneyAnalysisProps> = ({
   navigation,
@@ -75,11 +107,14 @@ const JourneyAnalysis: React.FC<JourneyAnalysisProps> = ({
   const insets = useSafeAreaInsets();
   const journeyName = stagesCtx.findJourney(journeyId)?.name ?? 'this journey';
 
-  const [phase, setPhase] = useState<Phase>('ask');
+  const [phase, setPhase] = useState<Phase>('opening');
   const [error, setError] = useState<string | undefined>();
-  // What the last analysis cost in US dollars, also when it failed
+  // What a failed check cost in US dollars
   const [cost, setCost] = useState<number | undefined>();
-  const [analysis, setAnalysis] = useState<Analysis | undefined>();
+  // Newest first; the index is the report that is shown
+  const [analyses, setAnalyses] = useState<Analysis[]>([]);
+  const [shownIndex, setShownIndex] = useState(0);
+  const analysis = analyses[shownIndex];
 
   // The analysis can outlast the screen; its result is then dropped.
   const isMounted = useRef(true);
@@ -94,6 +129,23 @@ const JourneyAnalysis: React.FC<JourneyAnalysisProps> = ({
     navigation.setOptions({ title: 'Journey check' });
   }, [navigation]);
 
+  useEffect(() => {
+    async function loadSavedReports() {
+      const response = await fetchAnalyses(journeyId);
+      if (!isMounted.current) return;
+
+      if (response.analyses && response.analyses.length > 0) {
+        setAnalyses(response.analyses);
+        setPhase('report');
+        return;
+      }
+      // Say so, or a new check would be paid although a report may exist
+      setError(response.error);
+      setPhase('ask');
+    }
+    loadSavedReports();
+  }, [journeyId]);
+
   async function handleAnalyze() {
     setPhase('loading');
     setError(undefined);
@@ -101,14 +153,38 @@ const JourneyAnalysis: React.FC<JourneyAnalysisProps> = ({
     const response = await analyzeJourney(journeyId);
     if (!isMounted.current) return;
 
-    setCost(response.costUsd);
-    if (response.error || !response.analysis) {
+    const newAnalysis = response.analysis;
+    if (response.error || !newAnalysis) {
+      setCost(response.costUsd);
       setError(response.error ?? 'Could not analyse the journey!');
-      setPhase('ask');
+      // Earlier reports stay readable
+      setPhase(analyses.length > 0 ? 'report' : 'ask');
       return;
     }
-    setAnalysis(response.analysis);
+    setAnalyses((previous) => [newAnalysis, ...previous]);
+    setShownIndex(0);
     setPhase('report');
+  }
+
+  const errorText = error && (
+    <>
+      <Text style={styles.error}>{error}</Text>
+      {cost !== undefined && (
+        <Text style={styles.cost}>This attempt cost {formatCost(cost)}.</Text>
+      )}
+    </>
+  );
+
+  if (phase === 'opening') {
+    return (
+      <View style={styles.centered}>
+        <ActivityIndicator
+          size='large'
+          color={GlobalStyles.colors.primary}
+          accessibilityLabel='Loading saved reports'
+        />
+      </View>
+    );
   }
 
   if (phase === 'loading') {
@@ -138,16 +214,13 @@ const JourneyAnalysis: React.FC<JourneyAnalysisProps> = ({
           days per stage, the travel between them and gaps in the dates. It only
           suggests changes; your journey stays as it is.
         </Text>
-        {error && <Text style={styles.error}>{error}</Text>}
-        {error && cost !== undefined && (
-          <Text style={styles.cost}>This attempt cost {formatCost(cost)}.</Text>
-        )}
+        {errorText}
         <Button
           colorScheme={ColorScheme.primary}
           onPress={handleAnalyze}
           requiresConnection
         >
-          {error ? 'Try again' : 'Check journey'}
+          {cost !== undefined ? 'Try again' : 'Check journey'}
         </Button>
       </View>
     );
@@ -168,11 +241,38 @@ const JourneyAnalysis: React.FC<JourneyAnalysisProps> = ({
       ]}
       ListHeaderComponent={
         <View style={styles.header}>
-          {cost !== undefined && (
-            <Text style={styles.costBanner}>
-              This check cost {formatCost(cost)}
-            </Text>
+          {errorText}
+          {analyses.length > 1 && (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.reports}
+            >
+              {analyses.map((item, index) => (
+                <Pressable
+                  key={item.id ?? `new-${index}`}
+                  onPress={() => setShownIndex(index)}
+                  accessibilityRole='button'
+                  accessibilityLabel={`Report ${checkedAt(item)}`}
+                  accessibilityState={{ selected: index === shownIndex }}
+                >
+                  <Text
+                    style={[
+                      styles.chip,
+                      index === shownIndex && styles.chipSelected,
+                    ]}
+                  >
+                    {checkedAt(item)}
+                  </Text>
+                </Pressable>
+              ))}
+            </ScrollView>
           )}
+          <Text style={styles.costBanner}>
+            Checked: {checkedAt(analysis)}
+            {analysis.costUsd !== undefined &&
+              ` · cost ${formatCost(analysis.costUsd)}`}
+          </Text>
           <View style={styles.summaryCard}>
             <Text style={styles.summaryText}>{analysis.summary}</Text>
             <Text style={styles.counts}>
@@ -299,6 +399,20 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     backgroundColor: GlobalStyles.colors.surfaceMuted,
     color: GlobalStyles.colors.inkMuted,
+  },
+  chipLink: {
+    backgroundColor: GlobalStyles.colors.primarySoft,
+    color: GlobalStyles.colors.primaryText,
+  },
+  chipSelected: {
+    backgroundColor: GlobalStyles.colors.primary,
+    color: GlobalStyles.colors.surface,
+  },
+  pressed: {
+    opacity: 0.6,
+  },
+  reports: {
+    gap: 6,
   },
   footer: {
     alignItems: 'center',

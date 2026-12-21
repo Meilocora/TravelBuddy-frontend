@@ -2,8 +2,15 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 
 const mockAnalyzeJourney = jest.fn<(journeyId: number) => Promise<any>>();
+const mockFetchAnalyses = jest.fn<(journeyId: number) => Promise<any>>();
 jest.mock('../utils/http/journey', () => ({
   analyzeJourney: (journeyId: number) => mockAnalyzeJourney(journeyId),
+  fetchAnalyses: (journeyId: number) => mockFetchAnalyses(journeyId),
+}));
+
+const mockOpenStageView = jest.fn();
+jest.mock('../hooks/useOpenStageView', () => ({
+  useOpenStageView: () => mockOpenStageView,
 }));
 
 jest.mock('../store/stages-context', () => ({
@@ -12,6 +19,8 @@ jest.mock('../store/stages-context', () => ({
     .createContext({
       findJourney: (id: number) =>
         id === 7 ? { id: 7, name: 'Japan' } : undefined,
+      // Stage 13 (Nara) was deleted after the report
+      findStage: (id: number) => (id === 13 ? undefined : { id }),
     }),
 }));
 
@@ -26,7 +35,7 @@ jest.mock('@expo/vector-icons', () => ({
 import JourneyAnalysis from './JourneyAnalysis';
 import { renderWithProviders } from '../test-utils/render';
 
-function renderScreen() {
+async function renderScreen() {
   const navigation = { setOptions: jest.fn(), navigate: jest.fn() };
   renderWithProviders(
     <JourneyAnalysis
@@ -40,6 +49,8 @@ function renderScreen() {
       }
     />,
   );
+  // The saved reports are loaded first
+  await act(async () => {});
   return navigation;
 }
 
@@ -55,34 +66,57 @@ const ANALYSIS = {
       title: 'Kyoto is too short',
       details: 'One day is not enough after a 3-hour train ride.',
       stages: ['Kyoto'],
+      stageIds: [11],
     },
     {
       severity: 'suggestion',
       title: 'Visit Nara from Osaka',
       details: 'A day trip saves a hotel change.',
       stages: ['Osaka', 'Nara'],
+      stageIds: [12, 13],
     },
   ],
+};
+
+// Without a time zone suffix the times are local, so the expected texts do
+// not depend on where the tests run.
+const SAVED = {
+  ...ANALYSIS,
+  id: 2,
+  costUsd: 0.06,
+  createdAt: '2026-12-21T10:15:00',
+};
+const OLDER = {
+  summary: 'Osaka comes too early.',
+  findings: [],
+  id: 1,
+  costUsd: 0.04,
+  createdAt: '2026-12-20T09:05:00',
 };
 
 describe('JourneyAnalysis', () => {
   beforeEach(() => {
     mockAnalyzeJourney.mockReset();
+    mockOpenStageView.mockReset();
+    mockFetchAnalyses.mockReset();
+    mockFetchAnalyses.mockResolvedValue({ status: 200, analyses: [] });
   });
 
   it('checks the journey and shows the report with its cost', async () => {
     mockAnalyzeJourney.mockResolvedValue({
       status: 200,
-      analysis: ANALYSIS,
+      analysis: { ...SAVED, costUsd: 0.0612 },
       costUsd: 0.0612,
     });
-    renderScreen();
+    await renderScreen();
 
     expect(screen.getByText('Check Japan')).toBeTruthy();
     await checkJourney();
 
     expect(mockAnalyzeJourney).toHaveBeenCalledWith(7);
-    expect(screen.getByText('This check cost $0.06')).toBeTruthy();
+    expect(
+      screen.getByText('Checked: 21.12.2026 10:15 · cost $0.06'),
+    ).toBeTruthy();
     expect(
       screen.getByText('The route works, but Kyoto is rushed.'),
     ).toBeTruthy();
@@ -102,7 +136,7 @@ describe('JourneyAnalysis', () => {
       error: 'The AI declined this request.',
       costUsd: 0.012,
     });
-    renderScreen();
+    await renderScreen();
 
     await checkJourney();
 
@@ -117,12 +151,81 @@ describe('JourneyAnalysis', () => {
       analysis: { summary: 'All good.', findings: [] },
       costUsd: 0.03,
     });
-    renderScreen();
+    await renderScreen();
     await checkJourney();
 
     expect(screen.getByText('0 problems · 0 suggestions')).toBeTruthy();
     await checkJourney('Check again');
 
     expect(mockAnalyzeJourney).toHaveBeenCalledTimes(2);
+  });
+
+  it('opens the latest saved report without a new check', async () => {
+    mockFetchAnalyses.mockResolvedValue({
+      status: 200,
+      analyses: [SAVED, OLDER],
+    });
+    await renderScreen();
+
+    expect(mockFetchAnalyses).toHaveBeenCalledWith(7);
+    expect(screen.getByText('Kyoto is too short')).toBeTruthy();
+    expect(mockAnalyzeJourney).not.toHaveBeenCalled();
+
+    fireEvent.press(screen.getByLabelText('Report 20.12.2026 09:05'));
+
+    expect(screen.getByText('Osaka comes too early.')).toBeTruthy();
+    expect(screen.queryByText('Kyoto is too short')).toBeNull();
+    expect(
+      screen.getByText('Checked: 20.12.2026 09:05 · cost $0.04'),
+    ).toBeTruthy();
+  });
+
+  it('shows a new check first and keeps the earlier report', async () => {
+    mockFetchAnalyses.mockResolvedValue({ status: 200, analyses: [OLDER] });
+    mockAnalyzeJourney.mockResolvedValue({ status: 200, analysis: SAVED });
+    await renderScreen();
+
+    await checkJourney('Check again');
+
+    expect(screen.getByText('Kyoto is too short')).toBeTruthy();
+    expect(screen.getByLabelText('Report 20.12.2026 09:05')).toBeTruthy();
+  });
+
+  it('keeps the saved report readable when a new check fails', async () => {
+    mockFetchAnalyses.mockResolvedValue({ status: 200, analyses: [OLDER] });
+    mockAnalyzeJourney.mockResolvedValue({
+      status: 502,
+      error: 'The AI declined this request.',
+      costUsd: 0.012,
+    });
+    await renderScreen();
+
+    await checkJourney('Check again');
+
+    expect(screen.getByText('The AI declined this request.')).toBeTruthy();
+    expect(screen.getByText('This attempt cost $0.01.')).toBeTruthy();
+    expect(screen.getByText('Osaka comes too early.')).toBeTruthy();
+  });
+
+  it('says when the saved reports could not be loaded', async () => {
+    mockFetchAnalyses.mockResolvedValue({
+      status: 500,
+      error: 'Could not load the saved reports!',
+    });
+    await renderScreen();
+
+    expect(screen.getByText('Could not load the saved reports!')).toBeTruthy();
+    expect(screen.getByText('Check journey')).toBeTruthy();
+  });
+
+  it('opens a stage from its chip, but not one that was deleted', async () => {
+    mockFetchAnalyses.mockResolvedValue({ status: 200, analyses: [SAVED] });
+    await renderScreen();
+
+    fireEvent.press(screen.getByLabelText('Open stage Osaka'));
+
+    expect(mockOpenStageView).toHaveBeenCalledWith(12);
+    expect(screen.getByText('Nara')).toBeTruthy();
+    expect(screen.queryByLabelText('Open stage Nara')).toBeNull();
   });
 });
