@@ -51,6 +51,9 @@ See TravelBuddy in action:
 - **AI place suggestions**  
   The sparkles button in a country's places list asks Claude for 8 places worth a visit, optionally guided by your wishes (e.g. "hiking, street food"). Claude checks each place in OpenStreetMap, so name, position and link are taken from OpenStreetMap rather than made up, and places the country already has are left out. The suggestions appear as a checklist: each one can be shown on the map and its website, Wikipedia article or OpenStreetMap page opened, and only the ticked places are saved. After every search the app shows what it cost (also when it failed), about a cent with the default model Claude Haiku 5.5. The stats in the user profile add up what all AI requests have cost so far (needs internet, as the costs are kept in the backend). A request takes up to a minute and needs internet; the backend must have an Anthropic API key configured. Place data © OpenStreetMap contributors (ODbL).
 
+- **Share as WhatsApp message or PDF**  
+  The share button in a journey's Planning tab and in a stage's header opens a menu: send an overview (dates, route, arrivals, accommodation, activities, places) as a WhatsApp message, save it as a PDF in a folder of your choice (e.g. Downloads), or send the PDF to another app. Costs are left out unless "Include costs" is switched on. Everything is built from the data on the phone, so sharing also works offline. Without WhatsApp installed, the system share sheet opens instead.
+
 - **Transportation planning**  
   Plan one or more arrivals per stage (e.g. a flight into the country followed by a train to the city), including departure and arrival information.
 
@@ -112,6 +115,7 @@ The mobile client and backend API are maintained as separate repositories, allow
 | **Mobile**            | Expo SDK 58, React Native 0.88 (New Architecture), TypeScript, React Navigation |
 | **Maps & Location**   | Google Maps / location services                                                 |
 | **Media**             | Expo Camera, Expo Media Library, Firebase Storage                               |
+| **Sharing**           | Expo Print (HTML to PDF), Expo Sharing, Expo File System                        |
 | **Backend**           | Python, Flask, SQLAlchemy, REST / JSON                                          |
 | **Authentication**    | JWT access & refresh tokens                                                     |
 | **Database**          | Relational data model via SQLAlchemy                                            |
