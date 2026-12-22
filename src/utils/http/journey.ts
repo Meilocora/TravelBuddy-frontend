@@ -98,12 +98,19 @@ interface AnalyzeJourneyProps {
   error?: string;
 }
 
-/** AI review of the journey's route and schedule. Changes nothing. */
+/**
+ * AI review of the journey's route and schedule. Changes nothing. Without a
+ * model the backend uses its default.
+ */
 export const analyzeJourney = async (
   journeyId: number,
+  model?: string,
 ): Promise<AnalyzeJourneyProps> => {
   try {
-    const response = await api.post(`${prefix}/analyze-journey/${journeyId}`);
+    const response = await api.post(
+      `${prefix}/analyze-journey/${journeyId}`,
+      model ? { model } : {},
+    );
 
     return {
       analysis: {

@@ -27,6 +27,8 @@ import { StagesContext } from '../store/stages-context';
 import { useOpenStageView } from '../hooks/useOpenStageView';
 import { formatDateTime } from '../utils/formatting';
 import { analyzeJourney, fetchAnalyses } from '../utils/http/journey';
+import AiModelPicker from '../components/UI/AiModelPicker';
+import { modelName, useAiModel } from '../hooks/useAiModel';
 import { formatCost } from '../utils/placeSuggestions';
 
 interface JourneyAnalysisProps {
@@ -105,6 +107,7 @@ const JourneyAnalysis: React.FC<JourneyAnalysisProps> = ({
   const { journeyId } = route.params;
   const stagesCtx = useContext(StagesContext);
   const insets = useSafeAreaInsets();
+  const modelChoice = useAiModel('journey_analysis');
   const journeyName = stagesCtx.findJourney(journeyId)?.name ?? 'this journey';
 
   const [phase, setPhase] = useState<Phase>('opening');
@@ -150,7 +153,7 @@ const JourneyAnalysis: React.FC<JourneyAnalysisProps> = ({
     setPhase('loading');
     setError(undefined);
     setCost(undefined);
-    const response = await analyzeJourney(journeyId);
+    const response = await analyzeJourney(journeyId, modelChoice.model);
     if (!isMounted.current) return;
 
     const newAnalysis = response.analysis;
@@ -193,8 +196,8 @@ const JourneyAnalysis: React.FC<JourneyAnalysisProps> = ({
         <ActivityIndicator size='large' color={GlobalStyles.colors.primary} />
         <Text style={styles.loadingTitle}>Checking your journey…</Text>
         <Text style={styles.hint}>
-          Claude is reviewing the route and schedule of {journeyName}. This can
-          take up to a minute.
+          {modelName(modelChoice)} is reviewing the route and schedule of
+          {journeyName}. This can take up to a minute.
         </Text>
       </View>
     );
@@ -214,6 +217,11 @@ const JourneyAnalysis: React.FC<JourneyAnalysisProps> = ({
           days per stage, the travel between them and gaps in the dates. It only
           suggests changes; your journey stays as it is.
         </Text>
+        <AiModelPicker
+          feature='journey_analysis'
+          choice={modelChoice}
+          requestName='check'
+        />
         {errorText}
         <Button
           colorScheme={ColorScheme.primary}
@@ -285,6 +293,11 @@ const JourneyAnalysis: React.FC<JourneyAnalysisProps> = ({
       renderItem={({ item }) => <FindingCard finding={item} />}
       ListFooterComponent={
         <View style={styles.footer}>
+          <AiModelPicker
+            feature='journey_analysis'
+            choice={modelChoice}
+            requestName='check'
+          />
           <Button
             colorScheme={ColorScheme.neutral}
             mode={ButtonMode.flat}
@@ -416,6 +429,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     alignItems: 'center',
+    gap: 8,
     paddingTop: 4,
   },
 });

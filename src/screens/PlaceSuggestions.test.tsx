@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Linking } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import type { PlaceSuggestion } from '../models';
 
@@ -17,10 +18,27 @@ function suggestion(name: string): PlaceSuggestion {
 const mockFetchSuggestions =
   jest.fn<(countryId: number, wishes: string) => Promise<any>>();
 const mockCreatePlace = jest.fn<(values: any) => Promise<any>>();
+// The model each suggestion request was sent with
+const mockModels: (string | undefined)[] = [];
 jest.mock('../utils/http/place_to_visit', () => ({
-  fetchPlaceSuggestions: (countryId: number, wishes: string) =>
-    mockFetchSuggestions(countryId, wishes),
+  fetchPlaceSuggestions: (
+    countryId: number,
+    wishes: string,
+    model?: string,
+  ) => {
+    mockModels.push(model);
+    return mockFetchSuggestions(countryId, wishes);
+  },
   createPlace: (values: any) => mockCreatePlace(values),
+}));
+
+jest.mock('../utils/http/user', () => ({
+  fetchAiModels: async () => ({
+    catalog: jest.requireActual<typeof import('../test-utils/aiModels')>(
+      '../test-utils/aiModels',
+    ).AI_MODEL_CATALOG,
+    status: 200,
+  }),
 }));
 
 const mockAddPlace = jest.fn();
@@ -86,7 +104,9 @@ async function askForSuggestions(wishes = '') {
 }
 
 describe('PlaceSuggestions', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await AsyncStorage.clear();
+    mockModels.length = 0;
     mockFetchSuggestions.mockReset();
     mockCreatePlace.mockReset();
     mockAddPlace.mockReset();
@@ -112,6 +132,32 @@ describe('PlaceSuggestions', () => {
     // All suggestions start ticked
     expect(screen.getByText('Add 2 places')).toBeTruthy();
     expect(screen.getByText('This search cost $0.04')).toBeTruthy();
+  });
+
+  it('sends the default model until another is chosen', async () => {
+    mockFetchSuggestions.mockResolvedValue({ status: 200, suggestions: [] });
+    renderScreen();
+    await act(async () => {});
+
+    expect(
+      screen.getByText('Claude Haiku 5.5 · under 1 ¢ per search'),
+    ).toBeTruthy();
+    await askForSuggestions();
+    expect(mockModels).toEqual([undefined]);
+  });
+
+  it('sends the chosen model', async () => {
+    mockFetchSuggestions.mockResolvedValue({ status: 200, suggestions: [] });
+    renderScreen();
+    await act(async () => {});
+
+    fireEvent.press(screen.getByLabelText('Choose AI model'));
+    await act(async () =>
+      fireEvent.press(screen.getByLabelText('Claude Opus 5.5')),
+    );
+    await askForSuggestions();
+
+    expect(mockModels).toEqual(['claude-opus-5-5']);
   });
 
   it('shows the error and lets the user try again', async () => {

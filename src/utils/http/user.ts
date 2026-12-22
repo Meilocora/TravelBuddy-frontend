@@ -2,7 +2,7 @@ import { AxiosResponse } from 'axios';
 
 import api from './api';
 import { LatLng } from 'react-native-maps';
-import { CurrencyInfo } from '../../models';
+import { AiModelCatalog, CurrencyInfo } from '../../models';
 import { handleBackendRequestError } from './common';
 
 export interface FetchUserDataProps {
@@ -65,6 +65,28 @@ export const fetchAiCosts = async (): Promise<FetchAiCostsProps> => {
     return handleBackendRequestError<FetchAiCostsProps>(
       error,
       'Could not fetch the AI costs! Backend request failed.',
+    );
+  }
+};
+
+export interface FetchAiModelsProps {
+  catalog?: AiModelCatalog;
+  status: number;
+  error?: string;
+}
+
+/** The Claude models the user can choose, with rough costs per AI feature. */
+export const fetchAiModels = async (): Promise<FetchAiModelsProps> => {
+  try {
+    const response: AxiosResponse<AiModelCatalog> = await api.get(
+      `${prefix}/ai-models`,
+    );
+
+    return { catalog: response.data, status: response.status };
+  } catch (error) {
+    return handleBackendRequestError<FetchAiModelsProps>(
+      error,
+      'Could not fetch the AI models! Backend request failed.',
     );
   }
 };

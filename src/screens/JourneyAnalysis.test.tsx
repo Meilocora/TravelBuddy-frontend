@@ -1,11 +1,26 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const mockAnalyzeJourney = jest.fn<(journeyId: number) => Promise<any>>();
 const mockFetchAnalyses = jest.fn<(journeyId: number) => Promise<any>>();
+// The model each analysis request was sent with
+const mockModels: (string | undefined)[] = [];
 jest.mock('../utils/http/journey', () => ({
-  analyzeJourney: (journeyId: number) => mockAnalyzeJourney(journeyId),
+  analyzeJourney: (journeyId: number, model?: string) => {
+    mockModels.push(model);
+    return mockAnalyzeJourney(journeyId);
+  },
   fetchAnalyses: (journeyId: number) => mockFetchAnalyses(journeyId),
+}));
+
+jest.mock('../utils/http/user', () => ({
+  fetchAiModels: async () => ({
+    catalog: jest.requireActual<typeof import('../test-utils/aiModels')>(
+      '../test-utils/aiModels',
+    ).AI_MODEL_CATALOG,
+    status: 200,
+  }),
 }));
 
 const mockOpenStageView = jest.fn();
@@ -95,7 +110,9 @@ const OLDER = {
 };
 
 describe('JourneyAnalysis', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await AsyncStorage.clear();
+    mockModels.length = 0;
     mockAnalyzeJourney.mockReset();
     mockOpenStageView.mockReset();
     mockFetchAnalyses.mockReset();
@@ -143,6 +160,31 @@ describe('JourneyAnalysis', () => {
     expect(screen.getByText('The AI declined this request.')).toBeTruthy();
     expect(screen.getByText('This attempt cost $0.01.')).toBeTruthy();
     expect(screen.getByText('Try again')).toBeTruthy();
+  });
+
+  it('checks with the chosen model, also from the report', async () => {
+    mockAnalyzeJourney.mockResolvedValue({
+      status: 200,
+      analysis: { summary: 'All good.', findings: [] },
+      costUsd: 0.03,
+    });
+    await renderScreen();
+
+    expect(
+      screen.getByText('Claude Sonnet 5.5 · about 8 ¢ per check'),
+    ).toBeTruthy();
+    fireEvent.press(screen.getByLabelText('Choose AI model'));
+    await act(async () =>
+      fireEvent.press(screen.getByLabelText('Claude Opus 5.5')),
+    );
+    await checkJourney();
+    await checkJourney('Check again');
+
+    expect(mockModels).toEqual(['claude-opus-5-5', 'claude-opus-5-5']);
+    // The picker is offered next to "Check again" as well
+    expect(
+      screen.getByText('Claude Opus 5.5 · about 16 ¢ per check'),
+    ).toBeTruthy();
   });
 
   it('can check the journey again from the report', async () => {

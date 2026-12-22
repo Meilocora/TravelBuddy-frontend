@@ -8,3 +8,4 @@ export * from './auth';
 export * from './place';
 export * from './map';
 export * from './journeyAnalysis';
+export * from './aiModels';

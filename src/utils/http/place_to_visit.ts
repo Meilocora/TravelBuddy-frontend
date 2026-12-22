@@ -194,16 +194,18 @@ export interface PlaceSuggestionsProps {
 
 /**
  * Asks the backend for AI suggestions of places in a country. Claude checks
- * each place in OpenStreetMap, so this takes up to a minute.
+ * each place in OpenStreetMap, so this takes up to a minute. Without a
+ * model the backend uses its default.
  */
 export const fetchPlaceSuggestions = async (
   countryId: number,
   wishes: string,
+  model?: string,
 ): Promise<PlaceSuggestionsProps> => {
   try {
     const response: AxiosResponse<PlaceSuggestionsProps> = await api.post(
       `${prefix}/suggest-places/${countryId}`,
-      { wishes: wishes.trim() },
+      { wishes: wishes.trim(), ...(model ? { model } : {}) },
     );
 
     return {

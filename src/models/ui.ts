@@ -71,6 +71,7 @@ export enum Icons {
   zoomOut = 'remove-circle',
   share = 'share-social-outline',
   more = 'ellipsis-vertical',
+  chevronDown = 'chevron-down',
   whatsapp = 'logo-whatsapp',
   documentDownload = 'document-text-outline',
 }
