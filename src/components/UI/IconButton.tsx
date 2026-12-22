@@ -17,6 +17,8 @@ interface IconButtonProps {
   disabled?: boolean;
   /** Writes to the backend: greyed out and disabled while offline. */
   requiresConnection?: boolean;
+  /** What a screen reader announces; icons have no text of their own. */
+  accessibilityLabel?: string;
 }
 
 const IconButton: React.FC<IconButtonProps> = ({
@@ -28,6 +30,7 @@ const IconButton: React.FC<IconButtonProps> = ({
   onPress,
   disabled = false,
   requiresConnection = false,
+  accessibilityLabel,
 }): ReactElement => {
   const isOffline = useIsOffline();
   const blockedOffline = requiresConnection && isOffline;
@@ -40,6 +43,7 @@ const IconButton: React.FC<IconButtonProps> = ({
       style={[style, blockedOffline && styles.offline]}
       disabled={disabled || blockedOffline}
       accessibilityRole='button'
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: disabled || blockedOffline }}
     >
       <View
