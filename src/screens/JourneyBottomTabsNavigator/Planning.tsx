@@ -17,6 +17,7 @@ import StageList from '../../components/Stage/StageList';
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import IconButton from '../../components/UI/IconButton';
+import HeaderMenu, { HeaderMenuItem } from '../../components/UI/HeaderMenu';
 import Popup from '../../components/UI/Popup';
 import InfoText from '../../components/UI/InfoText';
 import ErrorOverlay from '../../components/UI/ErrorOverlay';
@@ -81,32 +82,37 @@ const Planning: React.FC<PlanningProps> = ({
 
   const hasStages = (journey?.stages?.length ?? 0) > 0;
 
+  // Less frequent actions go into the menu, so the journey name has room
+  const menuItems: HeaderMenuItem[] = [];
+  if (journey) {
+    menuItems.push({
+      icon: Icons.share,
+      label: 'Share',
+      onPress: () => setShowShareMenu(true),
+    });
+  }
+  if (hasStages) {
+    menuItems.push({
+      icon: Icons.sparkles,
+      label: 'Check with AI',
+      onPress: handleAnalyze,
+      requiresConnection: true,
+    });
+  }
+
   useLayoutEffect(() => {
     navigation.setOptions({
       title: journey?.name,
       headerRight: () => (
         <View style={styles.headerActions}>
-          {journey && (
-            <IconButton
-              icon={Icons.share}
-              onPress={() => setShowShareMenu(true)}
-              size={26}
-            />
-          )}
-          {hasStages && (
-            <IconButton
-              icon={Icons.sparkles}
-              onPress={handleAnalyze}
-              size={26}
-              requiresConnection
-            />
-          )}
           <IconButton
             icon={Icons.add}
             onPress={handleAddStage}
-            size={32}
+            size={30}
             requiresConnection
+            accessibilityLabel='Add stage'
           />
+          <HeaderMenu items={menuItems} />
         </View>
       ),
     });

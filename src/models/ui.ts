@@ -70,6 +70,7 @@ export enum Icons {
   zoomIn = 'add-circle',
   zoomOut = 'remove-circle',
   share = 'share-social-outline',
+  more = 'ellipsis-vertical',
   whatsapp = 'logo-whatsapp',
   documentDownload = 'document-text-outline',
 }
