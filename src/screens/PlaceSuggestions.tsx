@@ -16,6 +16,8 @@ import { Ionicons } from '@expo/vector-icons';
 import Button from '../components/UI/Button';
 import IconButton from '../components/UI/IconButton';
 import PressableScale from '../components/UI/PressableScale';
+import AiModelPicker from '../components/UI/AiModelPicker';
+import { modelName, useAiModel } from '../hooks/useAiModel';
 import {
   ButtonMode,
   ColorScheme,
@@ -62,6 +64,7 @@ const PlaceSuggestions: React.FC<PlaceSuggestionsProps> = ({
   const placesCtx = useContext(PlaceContext);
   const { fetchStageCountryPlaceAndMediaData } = useAppData();
   const insets = useSafeAreaInsets();
+  const modelChoice = useAiModel('place_suggestions');
 
   const countryName =
     countryCtx.customCountries.find((country) => country.id === countryId)
@@ -95,7 +98,11 @@ const PlaceSuggestions: React.FC<PlaceSuggestionsProps> = ({
     setPhase('loading');
     setError(undefined);
     setCost(undefined);
-    const response = await fetchPlaceSuggestions(countryId, wishes);
+    const response = await fetchPlaceSuggestions(
+      countryId,
+      wishes,
+      modelChoice.model,
+    );
     if (!isMounted.current) return;
 
     setCost(response.costUsd);
@@ -173,8 +180,8 @@ const PlaceSuggestions: React.FC<PlaceSuggestionsProps> = ({
         <ActivityIndicator size='large' color={GlobalStyles.colors.primary} />
         <Text style={styles.loadingTitle}>Finding places…</Text>
         <Text style={styles.hint}>
-          Claude is choosing places in {countryName} and checking each one in
-          OpenStreetMap. This can take up to a minute.
+          {modelName(modelChoice)} is choosing places in {countryName} and
+          checking each one in OpenStreetMap. This can take up to a minute.
         </Text>
       </View>
     );
@@ -202,6 +209,11 @@ const PlaceSuggestions: React.FC<PlaceSuggestionsProps> = ({
           maxLength={MAX_WISHES_LENGTH}
           multiline
           style={styles.wishes}
+        />
+        <AiModelPicker
+          feature='place_suggestions'
+          choice={modelChoice}
+          requestName='search'
         />
         {error && <Text style={styles.error}>{error}</Text>}
         {error && cost !== undefined && (
