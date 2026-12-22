@@ -69,6 +69,9 @@ export enum Icons {
   circle = 'ellipse-outline',
   zoomIn = 'add-circle',
   zoomOut = 'remove-circle',
+  share = 'share-social-outline',
+  whatsapp = 'logo-whatsapp',
+  documentDownload = 'document-text-outline',
 }
 
 export enum ButtonMode {

@@ -22,6 +22,8 @@ import InfoText from '../../components/UI/InfoText';
 import ErrorOverlay from '../../components/UI/ErrorOverlay';
 import { StagesContext } from '../../store/stages-context';
 import { stageStackParams } from '../../utils/stageNavigation';
+import ShareMenu from '../../components/UI/ShareMenu';
+import { journeyShareHtml, journeyShareText } from '../../utils/tripShare';
 
 interface PlanningProps {
   navigation: NativeStackNavigationProp<
@@ -39,6 +41,7 @@ const Planning: React.FC<PlanningProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [refresh, setRefresh] = useState(0);
   const [popupText, setPopupText] = useState<string | null>();
+  const [showShareMenu, setShowShareMenu] = useState(false);
   let { journeyId } = route.params;
   const stagesCtx = useContext(StagesContext);
   const journey = stagesCtx.findJourney(journeyId);
@@ -83,6 +86,13 @@ const Planning: React.FC<PlanningProps> = ({
       title: journey?.name,
       headerRight: () => (
         <View style={styles.headerActions}>
+          {journey && (
+            <IconButton
+              icon={Icons.share}
+              onPress={() => setShowShareMenu(true)}
+              size={26}
+            />
+          )}
           {hasStages && (
             <IconButton
               icon={Icons.sparkles}
@@ -124,6 +134,15 @@ const Planning: React.FC<PlanningProps> = ({
 
   return (
     <View style={styles.root}>
+      {journey && (
+        <ShareMenu
+          visible={showShareMenu}
+          title={journey.name}
+          buildText={(options) => journeyShareText(journey, options)}
+          buildHtml={(options) => journeyShareHtml(journey, options)}
+          onClose={() => setShowShareMenu(false)}
+        />
+      )}
       {popupText && (
         <Popup
           content={popupText}

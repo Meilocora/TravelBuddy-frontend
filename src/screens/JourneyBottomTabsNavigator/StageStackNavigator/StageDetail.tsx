@@ -52,6 +52,8 @@ import TransportTab from '../../../components/Stage/detail/TransportTab';
 import PlacesTab from '../../../components/Stage/detail/PlacesTab';
 import ActivitiesTab from '../../../components/Stage/detail/ActivitiesTab';
 import SpendingsTab from '../../../components/Stage/detail/SpendingsTab';
+import ShareMenu from '../../../components/UI/ShareMenu';
+import { stageShareHtml, stageShareText } from '../../../utils/tripShare';
 
 interface StageDetailProps {
   navigation: NativeStackNavigationProp<StageStackParamList, 'StageDetail'>;
@@ -90,6 +92,7 @@ const StageDetail: React.FC<StageDetailProps> = ({
   const [activeIndex, setActiveIndex] = useState(initialIndex);
   const [showPlaceSelection, setShowPlaceSelection] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [showShareMenu, setShowShareMenu] = useState(false);
 
   const pagerRef = useAnimatedRef<Animated.ScrollView>();
   const scrollX = useSharedValue(initialIndex * width);
@@ -131,18 +134,26 @@ const StageDetail: React.FC<StageDetailProps> = ({
       ),
       headerRight: ({ tintColor }) =>
         stage && journey ? (
-          <IconButton
-            icon={Icons.edit}
-            color={tintColor}
-            size={24}
-            requiresConnection
-            onPress={() =>
-              navigation.navigate('ManageStage', {
-                journeyId: journey.id,
-                stageId: stage.id,
-              })
-            }
-          />
+          <View style={styles.headerActions}>
+            <IconButton
+              icon={Icons.share}
+              color={tintColor}
+              size={24}
+              onPress={() => setShowShareMenu(true)}
+            />
+            <IconButton
+              icon={Icons.edit}
+              color={tintColor}
+              size={24}
+              requiresConnection
+              onPress={() =>
+                navigation.navigate('ManageStage', {
+                  journeyId: journey.id,
+                  stageId: stage.id,
+                })
+              }
+            />
+          </View>
         ) : null,
     });
   }, [navigation, stage, journey, stagesCount]);
@@ -268,6 +279,13 @@ const StageDetail: React.FC<StageDetailProps> = ({
 
   return (
     <View style={styles.root}>
+      <ShareMenu
+        visible={showShareMenu}
+        title={stage.title}
+        buildText={(options) => stageShareText(stage, journey, options)}
+        buildHtml={(options) => stageShareHtml(stage, journey, options)}
+        onClose={() => setShowShareMenu(false)}
+      />
       {showPlaceSelection && (
         <Modal visible transparent>
           <PlacesSelection
@@ -366,6 +384,10 @@ const StageDetail: React.FC<StageDetailProps> = ({
 };
 
 const styles = StyleSheet.create({
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   root: {
     flex: 1,
     backgroundColor: GlobalStyles.colors.bg,
