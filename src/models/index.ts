@@ -9,3 +9,4 @@ export * from './place';
 export * from './map';
 export * from './journeyAnalysis';
 export * from './aiModels';
+export * from './tripPlanner';

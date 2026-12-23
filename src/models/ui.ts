@@ -72,6 +72,7 @@ export enum Icons {
   share = 'share-social-outline',
   more = 'ellipsis-vertical',
   chevronDown = 'chevron-down',
+  send = 'send',
   whatsapp = 'logo-whatsapp',
   documentDownload = 'document-text-outline',
 }

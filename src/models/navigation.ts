@@ -83,6 +83,9 @@ export type StackParamList = {
   ImportMedia: { assets: GalleryAsset[] };
   PlaceSuggestions: { countryId: number };
   JourneyAnalysis: { journeyId: number };
+  TripPlans: undefined;
+  /** Without planId a new chat starts. */
+  TripPlanChat: { planId?: number };
 };
 
 export type AuthStackParamList = {

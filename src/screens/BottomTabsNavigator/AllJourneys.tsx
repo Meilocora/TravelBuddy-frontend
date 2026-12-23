@@ -69,7 +69,13 @@ const AllJourneys: React.FC<AllJourneysProps> = ({
     navigation.setOptions({
       headerRight: () => (
         <View style={{ flexDirection: 'row' }}>
-          {/* <IconButton icon={Icons.currency} onPress={() => {}} size={24} /> */}
+          <IconButton
+            color={GlobalStyles.colors.primary}
+            size={24}
+            icon={Icons.sparkles}
+            onPress={() => manageJourneyNavigation.navigate('TripPlans')}
+            accessibilityLabel='Plan a trip with AI'
+          />
           <IconButton
             color={GlobalStyles.colors.ink}
             size={24}
@@ -81,7 +87,7 @@ const AllJourneys: React.FC<AllJourneysProps> = ({
         </View>
       ),
     });
-  }, [navigation]);
+  }, [navigation, manageJourneyNavigation]);
 
   let content;
   if (showSkeleton) {
