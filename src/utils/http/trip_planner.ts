@@ -19,12 +19,8 @@ function errorDetails(error: unknown): { error?: string; costUsd?: number } {
 }
 
 export interface TripTurnProps {
+  /** The plan with its turn running; poll it with fetchTripPlan. */
   plan?: TripPlan;
-  /** Claude's answer to the message. */
-  reply?: string;
-  /** What this turn cost in USD, also when it failed. */
-  costUsd?: number;
-  model?: string;
   status: number;
   error?: string;
 }
@@ -39,13 +35,7 @@ async function sendTurn(
       message: message.trim(),
       ...(model ? { model } : {}),
     });
-    return {
-      plan: response.data.plan,
-      reply: response.data.reply,
-      costUsd: response.data.costUsd,
-      model: response.data.model,
-      status: response.status,
-    };
+    return { plan: response.data.plan, status: response.status };
   } catch (error) {
     return {
       ...handleBackendRequestError<TripTurnProps>(
@@ -58,15 +48,15 @@ async function sendTurn(
 }
 
 /**
- * Starts a chat with the trip planner. Claude researches and plans, so this
- * can take a few minutes. The plan is only saved if the turn succeeds.
+ * Starts a chat with the trip planner. Answers at once: the planner works in
+ * the background, and the plan's turn shows its progress.
  */
 export const startTripPlan = (
   message: string,
   model?: string,
 ): Promise<TripTurnProps> => sendTurn(`${prefix}/plans`, message, model);
 
-/** Sends the next message of a saved chat; takes as long as the first. */
+/** Sends the next message of a saved chat; answers at once like the first. */
 export const sendTripPlanMessage = (
   planId: number,
   message: string,

@@ -30,8 +30,11 @@ function updatedOn(plan: TripPlanSummary): string {
   return `${date.getDate()}.${date.getMonth() + 1}.${date.getFullYear()}`;
 }
 
-function statusText(plan: TripPlanSummary): string {
+export function statusText(plan: TripPlanSummary): string {
   if (plan.status === 'imported') return 'Created as a journey';
+  // A turn in the background outranks the draft
+  if (plan.turnStatus === 'running') return 'Planner is working…';
+  if (plan.turnStatus === 'failed') return 'Last message failed';
   return plan.hasDraft ? 'Draft ready' : 'In planning';
 }
 

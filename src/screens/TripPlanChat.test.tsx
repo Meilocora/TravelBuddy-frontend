@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { tripPlan } from '../test-utils/tripPlans';
+import { tripPlan, tripTurn } from '../test-utils/tripPlans';
 
 const mockStart = jest.fn<(message: string, model?: string) => Promise<any>>();
 const mockSend =
@@ -33,7 +33,7 @@ jest.mock('../hooks/useAppData', () => ({
 
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 
-import TripPlanChat, { formatElapsed } from './TripPlanChat';
+import TripPlanChat, { formatElapsed, POLL_INTERVAL_MS } from './TripPlanChat';
 import { renderWithProviders } from '../test-utils/render';
 
 async function renderChat(planId?: number) {
@@ -57,7 +57,15 @@ async function send(text: string) {
   await act(async () => fireEvent.press(screen.getByLabelText('Send')));
 }
 
+/** Lets the next poll run and its answer arrive. */
+async function poll() {
+  await act(async () => {
+    jest.advanceTimersByTime(POLL_INTERVAL_MS);
+  });
+}
+
 beforeEach(async () => {
+  jest.useRealTimers();
   jest.clearAllMocks();
   await AsyncStorage.clear();
 });
@@ -70,13 +78,37 @@ describe('formatElapsed', () => {
 });
 
 describe('TripPlanChat', () => {
-  it('starts a new chat and shows the answer and the draft', async () => {
-    mockStart.mockResolvedValue({
-      status: 201,
-      plan: tripPlan(),
-      reply: 'Here is a draft for you.',
-      costUsd: 0.31,
+  it('starts a chat, shows the steps while it works and then the answer', async () => {
+    jest.useFakeTimers();
+    const running = tripPlan({
+      title: 'Two weeks in Portugal in May',
+      chat: [],
+      draft: null,
+      costUsd: 0.11,
+      turnStatus: 'running',
+      turn: tripTurn({ message: 'Two weeks in Portugal in May' }),
     });
+    mockStart.mockResolvedValue({ status: 202, plan: running });
+    mockFetchPlan
+      .mockResolvedValueOnce({
+        status: 200,
+        plan: {
+          ...running,
+          turn: tripTurn({
+            message: 'Two weeks in Portugal in May',
+            costUsd: 0.12,
+            steps: [
+              { kind: 'context', detail: null, at: '2026-12-23T10:00:01Z' },
+              {
+                kind: 'search',
+                detail: 'train Lisbon Porto',
+                at: '2026-12-23T10:00:05Z',
+              },
+            ],
+          }),
+        },
+      })
+      .mockResolvedValue({ status: 200, plan: tripPlan() });
     const navigation = await renderChat();
 
     expect(screen.getByText('Plan a trip with Claude')).toBeTruthy();
@@ -87,20 +119,116 @@ describe('TripPlanChat', () => {
       undefined,
     );
     expect(navigation.setParams).toHaveBeenCalledWith({ planId: 4 });
+    expect(screen.getByText(/Claude Sonnet 5\.5 is working/)).toBeTruthy();
+    expect(mockFetchPlan).not.toHaveBeenCalled();
+
+    await poll();
+    expect(mockFetchPlan).toHaveBeenCalledWith(4);
+    expect(screen.getByText('Looked at your journeys')).toBeTruthy();
+    expect(screen.getByText('Searched “train Lisbon Porto”')).toBeTruthy();
+    expect(screen.getByText('$0.12 so far')).toBeTruthy();
+
+    await poll();
+    expect(screen.queryByText(/is working/)).toBeNull();
     expect(screen.getByText('draft')).toBeTruthy(); // bold part of the answer
     expect(screen.getByText('Portugal Coast')).toBeTruthy();
     expect(screen.getByText(/1\.5\.2027 – 14\.5\.2027 · 1 stage/)).toBeTruthy();
     expect(
       screen.getByText('This answer cost $0.31 · chat so far $0.42'),
     ).toBeTruthy();
+
+    // Nothing is fetched anymore once the answer is there
+    const calls = mockFetchPlan.mock.calls.length;
+    await poll();
+    expect(mockFetchPlan.mock.calls.length).toBe(calls);
+  });
+
+  it('picks up a turn that is still running when the chat is opened', async () => {
+    jest.useFakeTimers();
+    mockFetchPlan.mockResolvedValue({
+      status: 200,
+      plan: tripPlan({
+        turnStatus: 'running',
+        turn: tripTurn({
+          model: 'claude-opus-5-5',
+          steps: [
+            {
+              kind: 'draft_checked',
+              detail: null,
+              problems: 2,
+              at: '2026-12-23T10:00:01Z',
+            },
+          ],
+        }),
+      }),
+    });
+    await renderChat(4);
+
+    expect(screen.getByText('Cheaper hotels please')).toBeTruthy();
+    expect(screen.getByText(/Claude Opus 5\.5 is working/)).toBeTruthy();
+    expect(
+      screen.getByText('Checked the draft: 2 problems to fix'),
+    ).toBeTruthy();
+    expect(screen.getByLabelText('Send').props.accessibilityState).toEqual({
+      disabled: true,
+    });
+
+    await poll();
+    expect(mockFetchPlan).toHaveBeenCalledTimes(2);
+  });
+
+  it('says so when polling fails, and keeps polling', async () => {
+    jest.useFakeTimers();
+    mockFetchPlan
+      .mockResolvedValueOnce({
+        status: 200,
+        plan: tripPlan({ turnStatus: 'running', turn: tripTurn() }),
+      })
+      .mockResolvedValue({ status: 500, error: 'Network Error' });
+    await renderChat(4);
+
+    await poll();
+    expect(screen.queryByText(/No connection right now/)).toBeNull();
+    await poll();
+    expect(screen.getByText(/No connection right now/)).toBeTruthy();
+    expect(mockFetchPlan).toHaveBeenCalledTimes(3);
+  });
+
+  it('shows a failed turn and sends its message again', async () => {
+    mockFetchPlan.mockResolvedValue({
+      status: 200,
+      plan: tripPlan({
+        turnStatus: 'failed',
+        turn: tripTurn({
+          status: 'failed',
+          error: 'The AI declined this request.',
+          costUsd: 0.12,
+        }),
+      }),
+    });
+    mockSend.mockResolvedValue({
+      status: 202,
+      plan: tripPlan({ turnStatus: 'running', turn: tripTurn() }),
+    });
+    await renderChat(4);
+
+    expect(screen.getByText('The AI declined this request.')).toBeTruthy();
+    expect(screen.getByText('This attempt cost $0.12.')).toBeTruthy();
+    await act(async () => fireEvent.press(screen.getByText('Send again')));
+
+    expect(mockSend).toHaveBeenCalledWith(
+      4,
+      'Cheaper hotels please',
+      undefined,
+    );
+    expect(screen.getByText(/is working/)).toBeTruthy();
   });
 
   it('continues a saved chat with the chosen model', async () => {
     mockFetchPlan.mockResolvedValue({ status: 200, plan: tripPlan() });
     mockSend.mockResolvedValue({
-      status: 200,
-      plan: tripPlan(),
-      costUsd: 0.1,
+      status: 202,
+      plan: tripPlan({ turnStatus: 'running', turn: tripTurn() }),
     });
     await renderChat(4);
 
@@ -119,18 +247,18 @@ describe('TripPlanChat', () => {
     );
   });
 
-  it('keeps the message and shows the cost when a turn fails', async () => {
+  it('keeps the message when the planner cannot start', async () => {
     mockStart.mockResolvedValue({
-      status: 500,
-      error: 'The planner did not finish.',
-      costUsd: 0.12,
+      status: 503,
+      error: 'The trip planner is not configured on this server.',
     });
     await renderChat();
 
     await send('Plan Iceland');
 
-    expect(screen.getByText('The planner did not finish.')).toBeTruthy();
-    expect(screen.getByText('This attempt cost $0.12.')).toBeTruthy();
+    expect(
+      screen.getByText('The trip planner is not configured on this server.'),
+    ).toBeTruthy();
     expect(screen.getByLabelText('Message to the planner').props.value).toBe(
       'Plan Iceland',
     );
