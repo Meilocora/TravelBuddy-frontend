@@ -1,4 +1,4 @@
-import type { TripDraft, TripPlan } from '../models';
+import type { TripDraft, TripPlan, TripTurn } from '../models';
 
 export const TRIP_DRAFT: TripDraft = {
   name: 'Portugal Coast',
@@ -47,6 +47,7 @@ export function tripPlan(overrides: Partial<TripPlan> = {}): TripPlan {
     id: 4,
     title: 'Portugal Coast',
     status: 'planning',
+    turnStatus: null,
     hasDraft: true,
     journeyId: null,
     costUsd: 0.42,
@@ -66,6 +67,21 @@ export function tripPlan(overrides: Partial<TripPlan> = {}): TripPlan {
     ],
     draft: TRIP_DRAFT,
     draftErrors: [],
+    turn: null,
+    ...overrides,
+  };
+}
+
+/** A turn the planner is working on; override e.g. status, steps or error. */
+export function tripTurn(overrides: Partial<TripTurn> = {}): TripTurn {
+  return {
+    status: 'running',
+    message: 'Cheaper hotels please',
+    model: 'claude-sonnet-5-5',
+    startedAt: new Date().toISOString(),
+    steps: [],
+    costUsd: 0,
+    error: null,
     ...overrides,
   };
 }

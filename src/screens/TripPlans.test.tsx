@@ -46,6 +46,8 @@ describe('TripPlans', () => {
           journeyId: 42,
         }),
         tripPlan({ id: 6, title: 'Iceland', hasDraft: false }),
+        tripPlan({ id: 7, title: 'Chile', turnStatus: 'running' }),
+        tripPlan({ id: 8, title: 'Peru', turnStatus: 'failed' }),
       ],
     });
     const navigation = await renderList();
@@ -53,6 +55,8 @@ describe('TripPlans', () => {
     expect(screen.getByText('Draft ready')).toBeTruthy();
     expect(screen.getByText('Created as a journey')).toBeTruthy();
     expect(screen.getByText('In planning')).toBeTruthy();
+    expect(screen.getByText('Planner is working…')).toBeTruthy();
+    expect(screen.getByText('Last message failed')).toBeTruthy();
     fireEvent.press(screen.getByLabelText('Japan'));
     expect(navigation.navigate).toHaveBeenCalledWith('TripPlanChat', {
       planId: 5,

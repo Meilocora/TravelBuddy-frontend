@@ -68,10 +68,49 @@ export interface TripDraftError {
 
 export type TripPlanStatus = 'planning' | 'imported';
 
+/** What the planner did in a step of a turn. */
+export type TripTurnStepKind =
+  | 'context'
+  | 'search'
+  | 'read'
+  | 'analyze'
+  | 'geocode'
+  | 'save_draft'
+  | 'draft_checked';
+
+export interface TripTurnStep {
+  kind: TripTurnStepKind;
+  /** The search query, the website, the place or the draft's name. */
+  detail: string | null;
+  /** For 'draft_checked': how many problems the check found. */
+  problems?: number;
+  at: string;
+}
+
+export type TripTurnStatus = 'running' | 'failed';
+
+/**
+ * The turn the planner works on in the background, or the last one that
+ * failed. Gone (null) once the answer is in the chat.
+ */
+export interface TripTurn {
+  status: TripTurnStatus;
+  /** The traveller's message the turn answers. */
+  message: string;
+  model: string;
+  startedAt: string;
+  steps: TripTurnStep[];
+  /** What the turn has cost so far, in USD. */
+  costUsd: number;
+  error: string | null;
+}
+
 export interface TripPlanSummary {
   id: number;
   title: string;
   status: TripPlanStatus;
+  /** 'running' while the planner works, 'failed' after a failed turn. */
+  turnStatus: TripTurnStatus | null;
   hasDraft: boolean;
   /** The journey created by the import. */
   journeyId: number | null;
@@ -91,4 +130,5 @@ export interface TripPlan extends TripPlanSummary {
   chat: TripChatEntry[];
   draft: TripDraft | null;
   draftErrors: TripDraftError[] | null;
+  turn: TripTurn | null;
 }

@@ -1,10 +1,4 @@
-import {
-  ComponentRef,
-  ReactElement,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { ComponentRef, ReactElement, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -39,6 +33,8 @@ import Button from '../components/UI/Button';
 import ChatBubble from '../components/TripPlanner/ChatBubble';
 import DraftCard from '../components/TripPlanner/DraftCard';
 import DraftPreview from '../components/TripPlanner/DraftPreview';
+import TurnProgress from '../components/TripPlanner/TurnProgress';
+import { secondsSince } from '../utils/tripTurn';
 
 interface TripPlanChatProps {
   navigation: NativeStackNavigationProp<StackParamList, 'TripPlanChat'>;
@@ -47,6 +43,12 @@ interface TripPlanChatProps {
 
 /** Longest message the backend accepts. */
 export const MAX_MESSAGE_LENGTH = 2000;
+
+/** How often the plan is fetched while the planner works. */
+export const POLL_INTERVAL_MS = 2500;
+
+/** Failed polls in a row before the chat shows that the connection is gone. */
+const POLL_FAILURES_SHOWN = 2;
 
 const EXAMPLES = [
   'Two weeks in Portugal in May, by train, mid-range hotels, lots of coast.',
@@ -63,7 +65,11 @@ export function formatElapsed(seconds: number): string {
 /**
  * A chat with the trip planning agent. Claude researches on the web and
  * writes a draft journey, which can be viewed and then created as a real
- * journey. Each answer can take a few minutes.
+ * journey.
+ *
+ * A message starts a turn that runs on the server; the screen polls the
+ * plan and shows the planner's steps until the answer is in the chat. The
+ * turn goes on when the screen is left, so the answer is there on return.
  */
 const TripPlanChat: React.FC<TripPlanChatProps> = ({
   navigation,
@@ -81,19 +87,20 @@ const TripPlanChat: React.FC<TripPlanChatProps> = ({
   const [isLoading, setIsLoading] = useState(planId !== undefined);
   const [loadError, setLoadError] = useState<string | undefined>();
   const [input, setInput] = useState('');
-  // The message that is being answered, shown until the answer is there
-  const [pending, setPending] = useState<string | undefined>();
-  const [elapsed, setElapsed] = useState(0);
-  const [turnError, setTurnError] = useState<
-    { text: string; costUsd?: number } | undefined
-  >();
+  // The message being sent, shown until the server has started the turn
+  const [sending, setSending] = useState<string | undefined>();
+  const [sendError, setSendError] = useState<string | undefined>();
   const [lastCost, setLastCost] = useState<number | undefined>();
+  const [now, setNow] = useState(() => Date.now());
+  const [pollFailures, setPollFailures] = useState(0);
   const [showDraft, setShowDraft] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
 
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  // The chat's cost when this screen started a turn, for the answer's cost
+  const costAtStart = useRef<number | undefined>(undefined);
 
-  // A turn can outlast the screen; its result is then dropped.
+  // Requests can outlast the screen; their results are then dropped.
   const isMounted = useRef(true);
   useEffect(() => {
     isMounted.current = true;
@@ -127,42 +134,85 @@ const TripPlanChat: React.FC<TripPlanChatProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Counts the seconds of a running turn, so a long wait looks alive
+  const turn = plan?.turn ?? null;
+  const runningPlanId = turn?.status === 'running' ? plan?.id : undefined;
+
+  // Fetches the plan while the planner works, until its turn is over
   useEffect(() => {
-    if (pending === undefined) return;
-    setElapsed(0);
-    const timer = setInterval(() => setElapsed((value) => value + 1), 1000);
+    if (runningPlanId === undefined) return;
+    let active = true;
+    let inFlight = false;
+    const timer = setInterval(async () => {
+      if (inFlight) return;
+      inFlight = true;
+      const response = await fetchTripPlan(runningPlanId);
+      inFlight = false;
+      if (!active || !isMounted.current) return;
+      if (response.plan) {
+        setPollFailures(0);
+        setPlan(response.plan);
+      } else {
+        setPollFailures((count) => count + 1);
+      }
+    }, POLL_INTERVAL_MS);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [runningPlanId]);
+
+  // Ticks every second while the planner works, for the elapsed time
+  useEffect(() => {
+    if (runningPlanId === undefined) return;
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
-  }, [pending]);
+  }, [runningPlanId]);
+
+  // The answer is in: show what it cost
+  useEffect(() => {
+    if (plan && plan.turn === null && costAtStart.current !== undefined) {
+      setLastCost(Math.max(0, plan.costUsd - costAtStart.current));
+      costAtStart.current = undefined;
+    } else if (plan?.turn?.status === 'failed') {
+      costAtStart.current = undefined;
+    }
+  }, [plan]);
 
   async function handleSend(text = input) {
     const message = text.trim();
-    if (message === '' || pending !== undefined) return;
+    const isWorking = sending !== undefined || turn?.status === 'running';
+    if (message === '' || isWorking) return;
     setInput('');
-    setPending(message);
-    setTurnError(undefined);
+    setSending(message);
+    setSendError(undefined);
     setLastCost(undefined);
+    setPollFailures(0);
 
     const response =
       planId === undefined
         ? await startTripPlan(message, modelChoice.model)
         : await sendTripPlanMessage(planId, message, modelChoice.model);
     if (!isMounted.current) return;
-    setPending(undefined);
+    setSending(undefined);
 
     if (response.plan) {
+      costAtStart.current = response.plan.costUsd;
       setPlan(response.plan);
-      setPlanId(response.plan.id);
-      navigation.setParams({ planId: response.plan.id });
-      setLastCost(response.costUsd);
+      if (planId === undefined) {
+        setPlanId(response.plan.id);
+        navigation.setParams({ planId: response.plan.id });
+      }
       return;
     }
     // Keep the message, so it can be sent again
     setInput(message);
-    setTurnError({
-      text: response.error ?? 'The planner could not answer.',
-      costUsd: response.costUsd,
-    });
+    setSendError(response.error ?? 'The planner could not start.');
+    if (response.status === 409 && planId !== undefined) {
+      // Another turn is still running: show it
+      const current = await fetchTripPlan(planId);
+      if (isMounted.current && current.plan) setPlan(current.plan);
+    }
   }
 
   async function handleImport() {
@@ -201,6 +251,13 @@ const TripPlanChat: React.FC<TripPlanChatProps> = ({
     });
   }
 
+  function modelLabel(modelId: string): string {
+    return (
+      modelChoice.catalog?.models.find((item) => item.id === modelId)?.name ??
+      modelName(modelChoice)
+    );
+  }
+
   if (isLoading) {
     return (
       <View style={styles.centered}>
@@ -229,8 +286,8 @@ const TripPlanChat: React.FC<TripPlanChatProps> = ({
 
   const chat = plan?.chat ?? [];
   const isImported = plan?.status === 'imported';
-  const isSending = pending !== undefined;
-  const canSend = input.trim() !== '' && !isSending && !isOffline;
+  const isWorking = sending !== undefined || turn?.status === 'running';
+  const canSend = input.trim() !== '' && !isWorking && !isOffline;
 
   return (
     <KeyboardAvoidingView
@@ -254,7 +311,7 @@ const TripPlanChat: React.FC<TripPlanChatProps> = ({
         }
         keyboardShouldPersistTaps='handled'
       >
-        {chat.length === 0 && !isSending && (
+        {chat.length === 0 && !isWorking && !turn && (
           <View style={styles.intro}>
             <Ionicons
               name={Icons.sparkles}
@@ -288,46 +345,60 @@ const TripPlanChat: React.FC<TripPlanChatProps> = ({
           <ChatBubble key={index} role={entry.role} text={entry.text} />
         ))}
 
-        {pending !== undefined && (
+        {sending !== undefined && (
           <>
-            <ChatBubble role='user' text={pending} />
-            <View style={styles.working} accessibilityLiveRegion='polite'>
+            <ChatBubble role='user' text={sending} />
+            <View style={styles.sending}>
               <ActivityIndicator color={GlobalStyles.colors.primary} />
-              <View style={styles.workingText}>
-                <Text style={styles.workingTitle}>
-                  {modelName(modelChoice)} is researching…{' '}
-                  {formatElapsed(elapsed)}
-                </Text>
-                <Text style={styles.hint}>
-                  This can take a few minutes. Keep the app open.
-                </Text>
-              </View>
+              <Text style={styles.hint}>Sending…</Text>
             </View>
           </>
         )}
 
-        {turnError && (
+        {sending === undefined && turn?.status === 'running' && (
+          <>
+            <ChatBubble role='user' text={turn.message} />
+            <TurnProgress
+              turn={turn}
+              modelLabel={modelLabel(turn.model)}
+              elapsed={formatElapsed(secondsSince(turn.startedAt, now))}
+              connectionProblem={pollFailures >= POLL_FAILURES_SHOWN}
+            />
+          </>
+        )}
+
+        {sending === undefined && turn?.status === 'failed' && (
+          <>
+            <ChatBubble role='user' text={turn.message} />
+            <View style={styles.turnError}>
+              <Text style={styles.error}>
+                {turn.error ?? 'The planner could not answer.'}
+              </Text>
+              {turn.costUsd > 0 && (
+                <Text style={styles.cost}>
+                  This attempt cost {formatCost(turn.costUsd)}.
+                </Text>
+              )}
+              {!isImported && (
+                <Text
+                  style={styles.reload}
+                  onPress={() => handleSend(turn.message)}
+                  accessibilityRole='button'
+                >
+                  Send again
+                </Text>
+              )}
+            </View>
+          </>
+        )}
+
+        {sendError && (
           <View style={styles.turnError}>
-            <Text style={styles.error}>{turnError.text}</Text>
-            {turnError.costUsd !== undefined && (
-              <Text style={styles.cost}>
-                This attempt cost {formatCost(turnError.costUsd)}.
-              </Text>
-            )}
-            {planId !== undefined && (
-              // The answer may have arrived although the connection broke
-              <Text
-                style={styles.reload}
-                onPress={() => loadPlan(planId)}
-                accessibilityRole='button'
-              >
-                Reload the chat
-              </Text>
-            )}
+            <Text style={styles.error}>{sendError}</Text>
           </View>
         )}
 
-        {lastCost !== undefined && !isSending && (
+        {lastCost !== undefined && !isWorking && (
           <Text style={styles.costLine}>
             This answer cost {formatCost(lastCost)} · chat so far{' '}
             {formatCost(plan?.costUsd ?? lastCost)}
@@ -353,7 +424,7 @@ const TripPlanChat: React.FC<TripPlanChatProps> = ({
             feature='trip_planner'
             choice={modelChoice}
             requestName='answer'
-            disabled={isSending}
+            disabled={isWorking}
           />
           <View style={styles.inputRow}>
             <TextInput
@@ -365,7 +436,7 @@ const TripPlanChat: React.FC<TripPlanChatProps> = ({
               placeholderTextColor={GlobalStyles.colors.inkMuted}
               accessibilityLabel='Message to the planner'
               maxLength={MAX_MESSAGE_LENGTH}
-              editable={!isSending}
+              editable={!isWorking}
               multiline
               style={styles.input}
             />
@@ -444,22 +515,12 @@ const styles = StyleSheet.create({
   exampleText: {
     color: GlobalStyles.colors.ink,
   },
-  working: {
+  sending: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    justifyContent: 'center',
+    gap: 8,
     marginVertical: 8,
-    padding: 12,
-    borderRadius: GlobalStyles.radius.lg,
-    backgroundColor: GlobalStyles.colors.primarySoft,
-  },
-  workingText: {
-    flex: 1,
-    alignItems: 'flex-start',
-  },
-  workingTitle: {
-    fontWeight: '700',
-    color: GlobalStyles.colors.primaryText,
   },
   turnError: {
     marginVertical: 8,
