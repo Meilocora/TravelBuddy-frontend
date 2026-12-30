@@ -2,8 +2,6 @@ import { ComponentRef, ReactElement, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -19,6 +17,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { GlobalStyles } from '../constants/styles';
 import { ColorScheme, Icons, StackParamList, TripPlan } from '../models';
 import { useAppData } from '../hooks/useAppData';
+import { useKeyboardOverlap } from '../hooks/useKeyboardOverlap';
 import { modelName, useAiModel } from '../hooks/useAiModel';
 import { useIsOffline } from '../utils/offline/connectivity';
 import {
@@ -97,6 +96,14 @@ const TripPlanChat: React.FC<TripPlanChatProps> = ({
   const [isImporting, setIsImporting] = useState(false);
 
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const rootRef = useRef<ComponentRef<typeof View>>(null);
+  const keyboardOverlap = useKeyboardOverlap(rootRef);
+  const isKeyboardOpen = keyboardOverlap > 0;
+
+  // Keep the latest messages in sight when the keyboard opens
+  useEffect(() => {
+    if (isKeyboardOpen) scrollRef.current?.scrollToEnd({ animated: true });
+  }, [isKeyboardOpen]);
   // The chat's cost when this screen started a turn, for the answer's cost
   const costAtStart = useRef<number | undefined>(undefined);
 
@@ -290,10 +297,9 @@ const TripPlanChat: React.FC<TripPlanChatProps> = ({
   const canSend = input.trim() !== '' && !isWorking && !isOffline;
 
   return (
-    <KeyboardAvoidingView
-      style={styles.root}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
+    <View
+      ref={rootRef}
+      style={[styles.root, { paddingBottom: keyboardOverlap }]}
     >
       {plan?.draft && (
         <DraftCard
@@ -419,7 +425,13 @@ const TripPlanChat: React.FC<TripPlanChatProps> = ({
           )}
         </View>
       ) : (
-        <View style={[styles.footer, { paddingBottom: 8 + insets.bottom }]}>
+        <View
+          style={[
+            styles.footer,
+            // Above the keyboard, the system bar's space is not needed
+            { paddingBottom: 8 + (isKeyboardOpen ? 0 : insets.bottom) },
+          ]}
+        >
           <AiModelPicker
             feature='trip_planner'
             choice={modelChoice}
@@ -469,7 +481,7 @@ const TripPlanChat: React.FC<TripPlanChatProps> = ({
           onClose={() => setShowDraft(false)}
         />
       )}
-    </KeyboardAvoidingView>
+    </View>
   );
 };
 
