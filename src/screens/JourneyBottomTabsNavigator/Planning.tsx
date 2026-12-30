@@ -5,7 +5,7 @@ import {
   useLayoutEffect,
   useState,
 } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, useWindowDimensions } from 'react-native';
 
 import {
   ColorScheme,
@@ -15,6 +15,7 @@ import {
 } from '../../models';
 import StageList from '../../components/Stage/StageList';
 import { RouteProp } from '@react-navigation/native';
+import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import IconButton from '../../components/UI/IconButton';
 import HeaderMenu, { HeaderMenuItem } from '../../components/UI/HeaderMenu';
@@ -26,12 +27,17 @@ import { stageStackParams } from '../../utils/stageNavigation';
 import ShareMenu from '../../components/UI/ShareMenu';
 import { journeyShareHtml, journeyShareText } from '../../utils/tripShare';
 import { canEditWithPlanner } from '../../utils/tripChanges';
+import WrappingHeaderTitle from '../../components/UI/WrappingHeaderTitle';
+
+/**
+ * Width of the header's buttons: "+" (30 + padding 12 + margin 16) and the
+ * menu (24 + 12 + 16). The centred title keeps that much room on both sides.
+ */
+const HEADER_ACTIONS_WIDTH = 112;
 
 interface PlanningProps {
-  navigation: NativeStackNavigationProp<
-    JourneyBottomTabsParamsList,
-    'Planning'
-  >;
+  // A tab of the journey's bottom tabs: their header has the tab options
+  navigation: BottomTabNavigationProp<JourneyBottomTabsParamsList, 'Planning'>;
   route: RouteProp<JourneyBottomTabsParamsList, 'Planning'>;
 }
 
@@ -39,6 +45,7 @@ const Planning: React.FC<PlanningProps> = ({
   route,
   navigation,
 }): ReactElement => {
+  const { width: windowWidth } = useWindowDimensions();
   const [isFetching, setIsFetching] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [refresh, setRefresh] = useState(0);
@@ -118,6 +125,15 @@ const Planning: React.FC<PlanningProps> = ({
   useLayoutEffect(() => {
     navigation.setOptions({
       title: journey?.name,
+      // A long name wraps instead of running under "+"
+      headerTitle: ({ children, tintColor }) => (
+        <WrappingHeaderTitle tintColor={tintColor}>
+          {children}
+        </WrappingHeaderTitle>
+      ),
+      headerTitleContainerStyle: {
+        maxWidth: windowWidth - 2 * HEADER_ACTIONS_WIDTH,
+      },
       headerRight: () => (
         <View style={styles.headerActions}>
           <IconButton
@@ -131,7 +147,7 @@ const Planning: React.FC<PlanningProps> = ({
         </View>
       ),
     });
-  }, [navigation, journey, hasStages]);
+  }, [navigation, journey, hasStages, windowWidth]);
 
   let content;
 

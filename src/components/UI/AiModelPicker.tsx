@@ -24,6 +24,24 @@ export function formatEstimate(costUsd: number): string {
   return `about $${costUsd.toFixed(2)}`;
 }
 
+/**
+ * Real requests the backend needs before it calibrates the estimates with
+ * them (`MIN_CALIBRATION_REQUESTS` in its `ai_models`); below that they
+ * come from list prices alone.
+ */
+const MIN_CALIBRATION_REQUESTS = 3;
+
+/** What the estimates rest on, for the picker's sheet. */
+export function estimateBasis(requests: number | undefined): string {
+  if (requests === undefined || requests < MIN_CALIBRATION_REQUESTS) {
+    return (
+      'from list prices for now; they get more accurate once a few ' +
+      'requests were made'
+    );
+  }
+  return `from the last ${requests} real requests`;
+}
+
 interface AiModelPickerProps {
   feature: AiFeature;
   choice: AiModelChoice;
@@ -106,8 +124,9 @@ const AiModelPicker: React.FC<AiModelPickerProps> = ({
             <View style={styles.handle} />
             <Text style={styles.title}>Choose AI model</Text>
             <Text style={styles.subtitle}>
-              Most capable first. Costs are rough estimates per {requestName};
-              the real cost is shown afterwards.
+              Most capable first. Costs are rough estimates per {requestName},{' '}
+              {estimateBasis(featureModels.estimateBasedOnRequests)}. The real
+              cost is shown afterwards.
             </Text>
             <ScrollView>
               {catalog.models.map((item) => {

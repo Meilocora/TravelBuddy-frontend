@@ -12,7 +12,7 @@ jest.mock('../../utils/http/user', () => ({
 
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 
-import AiModelPicker, { formatEstimate } from './AiModelPicker';
+import AiModelPicker, { estimateBasis, formatEstimate } from './AiModelPicker';
 import { resetAiModelCatalog, useAiModel } from '../../hooks/useAiModel';
 import { renderWithProviders } from '../../test-utils/render';
 
@@ -55,7 +55,30 @@ describe('formatEstimate', () => {
   });
 });
 
+describe('estimateBasis', () => {
+  it('names the real requests once there are enough of them', () => {
+    expect(estimateBasis(42)).toBe('from the last 42 real requests');
+    expect(estimateBasis(3)).toBe('from the last 3 real requests');
+  });
+
+  it('falls back to list prices with too few requests or an older backend', () => {
+    expect(estimateBasis(2)).toMatch(/^from list prices/);
+    expect(estimateBasis(0)).toMatch(/^from list prices/);
+    expect(estimateBasis(undefined)).toMatch(/^from list prices/);
+  });
+});
+
 describe('AiModelPicker', () => {
+  it('says in the sheet what the estimates rest on', async () => {
+    await renderPicker();
+
+    fireEvent.press(screen.getByLabelText('Choose AI model'));
+
+    expect(
+      screen.getByText(/estimates per search, from the last 42 real requests/),
+    ).toBeTruthy();
+  });
+
   it('shows the default model and sends none until one is chosen', async () => {
     await renderPicker();
 
