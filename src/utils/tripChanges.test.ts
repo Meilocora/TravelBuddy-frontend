@@ -85,12 +85,12 @@ describe('countChanges', () => {
 describe('canEditWithPlanner', () => {
   const today = new Date(2027, 4, 10, 15, 30);
 
-  it('allows journeys that start today or later', () => {
+  it('allows journeys that end today or later, also under way', () => {
     expect(canEditWithPlanner('10.05.2027', today)).toBe(true);
     expect(canEditWithPlanner('01.06.2027', today)).toBe(true);
   });
 
-  it('refuses journeys that have started', () => {
+  it('refuses journeys that are over', () => {
     expect(canEditWithPlanner('09.05.2027', today)).toBe(false);
   });
 });
