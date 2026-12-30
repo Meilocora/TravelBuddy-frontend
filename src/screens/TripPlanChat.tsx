@@ -69,6 +69,7 @@ const EDIT_EXAMPLES = [
   'Add two days at the end, somewhere by the sea.',
   'Find a cheaper place to stay for the first stage.',
   'Add a day trip and a few sights to the second stage.',
+  'We like it here: stay two days longer and shorten the rest.',
 ];
 
 /** "1:05" for the time a turn has been running. */
@@ -401,7 +402,8 @@ const TripPlanChat: React.FC<TripPlanChatProps> = ({
                   Say what should change: more days, another stage, a cheaper
                   stay, new activities. Claude researches, changes the journey
                   as a draft and lists the changes. Nothing in your journey
-                  changes before you apply them.
+                  changes before you apply them. If you are already
+                  travelling, what has happened stays as it is.
                 </Text>
               </>
             ) : (

@@ -98,7 +98,7 @@ const Planning: React.FC<PlanningProps> = ({
       onPress: () => setShowShareMenu(true),
     });
   }
-  if (journey && canEditWithPlanner(journey.scheduled_start_time)) {
+  if (journey && canEditWithPlanner(journey.scheduled_end_time)) {
     menuItems.push({
       icon: Icons.edit,
       label: 'Change with AI',

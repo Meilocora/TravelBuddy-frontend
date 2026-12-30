@@ -99,12 +99,12 @@ export function countChanges(changes: TripPlanChange[]): string {
 }
 
 /**
- * The trip planner only changes journeys that have not started yet: the
- * app's rules do not allow a start date in the past. `scheduledStart` is
- * the journey's "dd.mm.yyyy".
+ * The trip planner changes a journey until its last day; during the journey
+ * what already happened stays as it is. `scheduledEnd` is the journey's
+ * "dd.mm.yyyy".
  */
 export function canEditWithPlanner(
-  scheduledStart: string,
+  scheduledEnd: string,
   today: Date = new Date(),
 ): boolean {
   const startOfToday = new Date(
@@ -112,5 +112,5 @@ export function canEditWithPlanner(
     today.getMonth(),
     today.getDate(),
   );
-  return parseDate(scheduledStart) >= startOfToday;
+  return parseDate(scheduledEnd) >= startOfToday;
 }
