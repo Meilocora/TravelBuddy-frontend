@@ -27,6 +27,7 @@ import { stageStackParams } from '../../utils/stageNavigation';
 import ShareMenu from '../../components/UI/ShareMenu';
 import { journeyShareHtml, journeyShareText } from '../../utils/tripShare';
 import { canEditWithPlanner } from '../../utils/tripChanges';
+import { isJourneyToday } from '../../utils/dailyBriefing';
 import WrappingHeaderTitle from '../../components/UI/WrappingHeaderTitle';
 
 /**
@@ -94,6 +95,12 @@ const Planning: React.FC<PlanningProps> = ({
       ?.navigate('TripPlanChat', { journeyId });
   }
 
+  function handleOpenBriefing() {
+    navigation
+      .getParent<NativeStackNavigationProp<StackParamList>>()
+      ?.navigate('DailyBriefing', { journeyId });
+  }
+
   const hasStages = (journey?.stages?.length ?? 0) > 0;
 
   // Less frequent actions go into the menu, so the journey name has room
@@ -103,6 +110,13 @@ const Planning: React.FC<PlanningProps> = ({
       icon: Icons.share,
       label: 'Share',
       onPress: () => setShowShareMenu(true),
+    });
+  }
+  if (journey && isJourneyToday(journey)) {
+    menuItems.push({
+      icon: Icons.today,
+      label: 'Today',
+      onPress: handleOpenBriefing,
     });
   }
   if (journey && canEditWithPlanner(journey.scheduled_end_time)) {

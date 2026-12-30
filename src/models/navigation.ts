@@ -83,6 +83,7 @@ export type StackParamList = {
   ImportMedia: { assets: GalleryAsset[] };
   PlaceSuggestions: { countryId: number };
   JourneyAnalysis: { journeyId: number };
+  DailyBriefing: { journeyId: number };
   TripPlans: undefined;
   /** Without planId a new chat starts. */
   /** `journeyId` starts a chat that changes that journey. */

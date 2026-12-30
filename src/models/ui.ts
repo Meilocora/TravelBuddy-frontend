@@ -75,6 +75,11 @@ export enum Icons {
   send = 'send',
   whatsapp = 'logo-whatsapp',
   documentDownload = 'document-text-outline',
+  today = 'today-outline',
+  bed = 'bed-outline',
+  train = 'train-outline',
+  wallet = 'wallet-outline',
+  star = 'star',
 }
 
 export enum ButtonMode {
