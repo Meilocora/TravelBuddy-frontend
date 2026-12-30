@@ -85,7 +85,8 @@ export type StackParamList = {
   JourneyAnalysis: { journeyId: number };
   TripPlans: undefined;
   /** Without planId a new chat starts. */
-  TripPlanChat: { planId?: number };
+  /** `journeyId` starts a chat that changes that journey. */
+  TripPlanChat: { planId?: number; journeyId?: number };
 };
 
 export type AuthStackParamList = {

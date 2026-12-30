@@ -25,6 +25,7 @@ import { StagesContext } from '../../store/stages-context';
 import { stageStackParams } from '../../utils/stageNavigation';
 import ShareMenu from '../../components/UI/ShareMenu';
 import { journeyShareHtml, journeyShareText } from '../../utils/tripShare';
+import { canEditWithPlanner } from '../../utils/tripChanges';
 
 interface PlanningProps {
   navigation: NativeStackNavigationProp<
@@ -80,6 +81,12 @@ const Planning: React.FC<PlanningProps> = ({
       ?.navigate('JourneyAnalysis', { journeyId });
   }
 
+  function handleEditWithPlanner() {
+    navigation
+      .getParent<NativeStackNavigationProp<StackParamList>>()
+      ?.navigate('TripPlanChat', { journeyId });
+  }
+
   const hasStages = (journey?.stages?.length ?? 0) > 0;
 
   // Less frequent actions go into the menu, so the journey name has room
@@ -89,6 +96,14 @@ const Planning: React.FC<PlanningProps> = ({
       icon: Icons.share,
       label: 'Share',
       onPress: () => setShowShareMenu(true),
+    });
+  }
+  if (journey && canEditWithPlanner(journey.scheduled_start_time)) {
+    menuItems.push({
+      icon: Icons.edit,
+      label: 'Change with AI',
+      onPress: handleEditWithPlanner,
+      requiresConnection: true,
     });
   }
   if (hasStages) {

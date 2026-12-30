@@ -1,5 +1,10 @@
-/** A trip draft as the planning agent saved it (backend: app/services/trip_draft.py). */
+/**
+ * A trip draft as the planning agent saved it (backend: app/services/trip_draft.py).
+ * When the planner edits a journey, `id` links a part to the stage,
+ * accommodation … it stands for; new parts have none.
+ */
 export interface TripDraftAccommodation {
+  id?: number | null;
   place: string;
   costs: number;
   booked: boolean;
@@ -10,6 +15,7 @@ export interface TripDraftAccommodation {
 }
 
 export interface TripDraftTransportation {
+  id?: number | null;
   type: string;
   /** ISO date time, local time of the place. */
   start_time: string;
@@ -22,6 +28,7 @@ export interface TripDraftTransportation {
 }
 
 export interface TripDraftActivity {
+  id?: number | null;
   name: string;
   description: string;
   place: string;
@@ -32,6 +39,7 @@ export interface TripDraftActivity {
 }
 
 export interface TripDraftPlace {
+  id?: number | null;
   name: string;
   description: string;
   link: string;
@@ -39,6 +47,7 @@ export interface TripDraftPlace {
 }
 
 export interface TripDraftStage {
+  id?: number | null;
   title: string;
   country: string;
   duration_days: number;
@@ -66,7 +75,40 @@ export interface TripDraftError {
   messages: string[];
 }
 
-export type TripPlanStatus = 'planning' | 'imported';
+/** 'imported': the new journey exists; 'applied': the changes are in the journey. */
+export type TripPlanStatus = 'planning' | 'imported' | 'applied';
+
+/** 'new' plans a new journey, 'edit' changes the journey `journeyId`. */
+export type TripPlanKind = 'new' | 'edit';
+
+export type TripPlanChangeAction = 'added' | 'changed' | 'removed';
+
+export type TripPlanChangeKind =
+  | 'journey'
+  | 'stage'
+  | 'accommodation'
+  | 'transportation'
+  | 'activity'
+  | 'place';
+
+/** A field of a changed part, with the draft's values (e.g. `budget`, `start_time`). */
+export interface TripPlanChangeField {
+  field: string;
+  old: unknown;
+  new: unknown;
+}
+
+/** One thing applying an edit's draft changes in the journey. */
+export interface TripPlanChange {
+  action: TripPlanChangeAction;
+  kind: TripPlanChangeKind;
+  /** The part's name, e.g. the activity's name or "Train: Lisbon → Porto". */
+  name: string;
+  /** The stage's title; null for the journey itself. */
+  stage: string | null;
+  /** Only for changed parts. */
+  fields?: TripPlanChangeField[];
+}
 
 /** What the planner did in a step of a turn. */
 export type TripTurnStepKind =
@@ -109,10 +151,11 @@ export interface TripPlanSummary {
   id: number;
   title: string;
   status: TripPlanStatus;
+  kind: TripPlanKind;
   /** 'running' while the planner works, 'failed' after a failed turn. */
   turnStatus: TripTurnStatus | null;
   hasDraft: boolean;
-  /** The journey created by the import. */
+  /** The journey created by the import, or the journey an edit changes. */
   journeyId: number | null;
   /** What the whole chat has cost so far, in USD. */
   costUsd: number;
@@ -131,4 +174,6 @@ export interface TripPlan extends TripPlanSummary {
   draft: TripDraft | null;
   draftErrors: TripDraftError[] | null;
   turn: TripTurn | null;
+  /** What applying the draft changes in the journey; empty for new plans. */
+  changes: TripPlanChange[];
 }

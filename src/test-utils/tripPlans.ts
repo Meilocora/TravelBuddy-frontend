@@ -47,6 +47,7 @@ export function tripPlan(overrides: Partial<TripPlan> = {}): TripPlan {
     id: 4,
     title: 'Portugal Coast',
     status: 'planning',
+    kind: 'new',
     turnStatus: null,
     hasDraft: true,
     journeyId: null,
@@ -68,6 +69,7 @@ export function tripPlan(overrides: Partial<TripPlan> = {}): TripPlan {
     draft: TRIP_DRAFT,
     draftErrors: [],
     turn: null,
+    changes: [],
     ...overrides,
   };
 }

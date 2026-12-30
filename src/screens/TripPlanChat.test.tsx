@@ -1,20 +1,27 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import { Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { tripPlan, tripTurn } from '../test-utils/tripPlans';
 
-const mockStart = jest.fn<(message: string, model?: string) => Promise<any>>();
+const mockStart =
+  jest.fn<
+    (message: string, model?: string, journeyId?: number) => Promise<any>
+  >();
 const mockSend =
   jest.fn<(planId: number, message: string, model?: string) => Promise<any>>();
 const mockFetchPlan = jest.fn<(planId: number) => Promise<any>>();
 const mockImport = jest.fn<(planId: number) => Promise<any>>();
+const mockApply = jest.fn<(planId: number) => Promise<any>>();
 jest.mock('../utils/http/trip_planner', () => ({
-  startTripPlan: (message: string, model?: string) => mockStart(message, model),
+  startTripPlan: (message: string, model?: string, journeyId?: number) =>
+    mockStart(message, model, journeyId),
   sendTripPlanMessage: (planId: number, message: string, model?: string) =>
     mockSend(planId, message, model),
   fetchTripPlan: (planId: number) => mockFetchPlan(planId),
   importTripPlan: (planId: number) => mockImport(planId),
+  applyTripPlan: (planId: number) => mockApply(planId),
 }));
 
 jest.mock('../utils/http/user', () => ({
@@ -36,7 +43,7 @@ jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 import TripPlanChat, { formatElapsed, POLL_INTERVAL_MS } from './TripPlanChat';
 import { renderWithProviders } from '../test-utils/render';
 
-async function renderChat(planId?: number) {
+async function renderChat(planId?: number, journeyId?: number) {
   const navigation = {
     setOptions: jest.fn(),
     setParams: jest.fn(),
@@ -45,7 +52,13 @@ async function renderChat(planId?: number) {
   renderWithProviders(
     <TripPlanChat
       navigation={navigation as any}
-      route={{ key: 'k', name: 'TripPlanChat', params: { planId } } as any}
+      route={
+        {
+          key: 'k',
+          name: 'TripPlanChat',
+          params: { planId, journeyId },
+        } as any
+      }
     />,
   );
   await act(async () => {});
@@ -116,6 +129,7 @@ describe('TripPlanChat', () => {
 
     expect(mockStart).toHaveBeenCalledWith(
       'Two weeks in Portugal in May',
+      undefined,
       undefined,
     );
     expect(navigation.setParams).toHaveBeenCalledWith({ planId: 4 });
@@ -329,5 +343,140 @@ describe('TripPlanChat', () => {
       'JourneyBottomTabsNavigator',
       { screen: 'Planning', params: { journeyId: 42 } },
     );
+  });
+
+  describe('editing a journey', () => {
+    const editPlan = (overrides = {}) =>
+      tripPlan({
+        kind: 'edit',
+        title: 'Edit: Portugal Coast',
+        journeyId: 42,
+        changes: [
+          {
+            action: 'changed',
+            kind: 'stage',
+            name: 'Lisbon',
+            stage: 'Lisbon',
+            fields: [{ field: 'budget', old: 800, new: 900 }],
+          },
+          {
+            action: 'added',
+            kind: 'activity',
+            name: 'Fado evening',
+            stage: 'Lisbon',
+          },
+        ],
+        ...overrides,
+      });
+
+    it('starts a chat that changes the journey it was opened from', async () => {
+      mockStart.mockResolvedValue({
+        status: 202,
+        plan: editPlan({ chat: [], draft: null, turn: tripTurn() }),
+      });
+      await renderChat(undefined, 42);
+
+      expect(screen.getByText('Change your journey with Claude')).toBeTruthy();
+      expect(
+        screen.getByText('Add two days at the end, somewhere by the sea.'),
+      ).toBeTruthy();
+      await send('Add a day in Sintra');
+
+      expect(mockStart).toHaveBeenCalledWith(
+        'Add a day in Sintra',
+        undefined,
+        42,
+      );
+    });
+
+    it('lists the changes and applies them to the journey', async () => {
+      mockFetchPlan.mockResolvedValue({ status: 200, plan: editPlan() });
+      mockApply.mockResolvedValue({ status: 200, journeyId: 42 });
+      const navigation = await renderChat(4);
+
+      expect(screen.getByText('2 changes to your journey')).toBeTruthy();
+      fireEvent.press(screen.getByLabelText('View changes to Portugal Coast'));
+      expect(screen.getByText('Stage changed')).toBeTruthy();
+      expect(screen.getByText('Budget: 800 € → 900 €')).toBeTruthy();
+      expect(screen.getByText('New activity · Lisbon')).toBeTruthy();
+      expect(screen.getByText('Fado evening')).toBeTruthy();
+      // An edit is applied, not imported as a new journey
+      expect(screen.queryByText('Create journey')).toBeNull();
+      await act(async () => fireEvent.press(screen.getByText('Apply changes')));
+
+      expect(mockApply).toHaveBeenCalledWith(4);
+      expect(mockImport).not.toHaveBeenCalled();
+      expect(mockRefreshData).toHaveBeenCalled();
+      expect(navigation.navigate).toHaveBeenCalledWith(
+        'JourneyBottomTabsNavigator',
+        { screen: 'Planning', params: { journeyId: 42 } },
+      );
+    });
+
+    it('shows the whole changed journey from the changes', async () => {
+      mockFetchPlan.mockResolvedValue({ status: 200, plan: editPlan() });
+      await renderChat(4);
+
+      fireEvent.press(screen.getByLabelText('View changes to Portugal Coast'));
+      fireEvent.press(screen.getByText('View the whole changed journey'));
+
+      expect(screen.getByText('Stay: Hotel Alfama')).toBeTruthy();
+    });
+
+    it('explains why changes could not be applied', async () => {
+      const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+      mockFetchPlan.mockResolvedValue({ status: 200, plan: editPlan() });
+      mockApply.mockResolvedValue({
+        status: 409,
+        error: 'The journey was changed in the app since the planner read it.',
+      });
+      await renderChat(4);
+
+      fireEvent.press(screen.getByLabelText('View changes to Portugal Coast'));
+      await act(async () => fireEvent.press(screen.getByText('Apply changes')));
+
+      expect(alert).toHaveBeenCalledWith(
+        'Could not apply the changes',
+        'The journey was changed in the app since the planner read it.',
+      );
+      // The chat stays open, so the planner can read the journey again
+      expect(screen.getByLabelText('Message to the planner')).toBeTruthy();
+    });
+
+    it('blocks applying while the draft has problems', async () => {
+      mockFetchPlan.mockResolvedValue({
+        status: 200,
+        plan: editPlan({
+          draftErrors: [
+            {
+              location: 'stages[0].budget',
+              messages: ['Budget is too small.'],
+            },
+          ],
+        }),
+      });
+      await renderChat(4);
+
+      expect(screen.getByText('1 problem to fix before applying')).toBeTruthy();
+      fireEvent.press(screen.getByLabelText('View changes to Portugal Coast'));
+      await act(async () => fireEvent.press(screen.getByText('Apply changes')));
+      expect(mockApply).not.toHaveBeenCalled();
+    });
+
+    it('offers the journey once the changes are applied', async () => {
+      mockFetchPlan.mockResolvedValue({
+        status: 200,
+        plan: editPlan({ status: 'applied' }),
+      });
+      const navigation = await renderChat(4);
+
+      expect(screen.getByText('The changes are in your journey.')).toBeTruthy();
+      expect(screen.queryByLabelText('Message to the planner')).toBeNull();
+      fireEvent.press(screen.getByText('Open journey'));
+      expect(navigation.navigate).toHaveBeenCalledWith(
+        'JourneyBottomTabsNavigator',
+        { screen: 'Planning', params: { journeyId: 42 } },
+      );
+    });
   });
 });
