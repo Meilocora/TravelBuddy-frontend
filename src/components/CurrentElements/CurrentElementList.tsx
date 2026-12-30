@@ -57,11 +57,11 @@ const CurrentElementList: React.FC<
     });
   }
 
+  // The briefing of the day; it links on to the journey
   function handleGoToStage() {
     stagesCtx.setSelectedJourneyId(currentJourney!.id);
-    journeyNavigation.navigate('JourneyBottomTabsNavigator', {
-      screen: 'Planning',
-      params: { journeyId: currentJourney!.id },
+    journeyNavigation.navigate('DailyBriefing', {
+      journeyId: currentJourney!.id,
     });
   }
 

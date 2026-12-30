@@ -45,6 +45,9 @@ See TravelBuddy in action:
 - **Places & destination management**  
   Save points of interest, organize them by country and associate them with individual travel stages. On the map of a stage's country, places already in the stage are colored, and tapping a place adds it to the stage or removes it.
 
+- **Daily briefing**  
+  During a journey, "Today" shows what matters on the day: the stage (or "Travel day: Lisbon → Lagos" on the day the stage changes), today's and tomorrow's departures with countdowns, tonight's stay and whether it is booked, the money spent today and what is left per day, and the activities and places still to visit in the stage (favourites first). Reminders point at what needs doing: a stay for tonight or for a stage in the next three days that is missing or not booked, and a stage budget that is exceeded. It is put together on the phone from the journey's own data, without AI, so it also works offline. It opens from the "Current Stage" card and from "Today" in the journey's ⋮ menu; from there the journey and "Change with AI" are one tap away.
+
 - **AI journey check**  
   "Check with AI" in the ⋮ menu of a journey's Planning tab has Claude (Claude Sonnet 5.5) review the route and schedule: the order of the stages, the days per stage, the travel between them and gaps in the dates. The report lists problems and suggestions with the stages they concern, and tapping a stage opens it; nothing in the journey is changed. Reports are saved: opening the check shows the latest one for free, and earlier ones (up to 10) can be picked by date to compare. A new check takes up to a minute, needs internet and costs a few cents, shown after every check.
 

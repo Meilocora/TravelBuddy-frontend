@@ -60,6 +60,7 @@ import PlaceSuggestions from './src/screens/PlaceSuggestions';
 import JourneyAnalysis from './src/screens/JourneyAnalysis';
 import TripPlans from './src/screens/TripPlans';
 import TripPlanChat from './src/screens/TripPlanChat';
+import DailyBriefing from './src/screens/DailyBriefing';
 import MediaShowMap from './src/screens/MediaShowMap';
 import ManageCustomCurrency from './src/screens/ManageCustomCurrency';
 import OfflineBanner from './src/components/UI/OfflineBanner';
@@ -343,6 +344,11 @@ const AuthenticatedStack = () => {
                   options={{ title: 'Trip plans' }}
                 />
                 <Stack.Screen name='TripPlanChat' component={TripPlanChat} />
+                <Stack.Screen
+                  name='DailyBriefing'
+                  component={DailyBriefing}
+                  options={{ title: 'Today' }}
+                />
                 <Stack.Screen
                   name='LocationPickMap'
                   component={LocationPickMap}
