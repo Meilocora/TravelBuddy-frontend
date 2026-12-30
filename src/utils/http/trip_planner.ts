@@ -29,11 +29,13 @@ async function sendTurn(
   url: string,
   message: string,
   model: string | undefined,
+  journeyId?: number,
 ): Promise<TripTurnProps> {
   try {
     const response = await api.post(url, {
       message: message.trim(),
       ...(model ? { model } : {}),
+      ...(journeyId !== undefined ? { journeyId } : {}),
     });
     return { plan: response.data.plan, status: response.status };
   } catch (error) {
@@ -49,12 +51,15 @@ async function sendTurn(
 
 /**
  * Starts a chat with the trip planner. Answers at once: the planner works in
- * the background, and the plan's turn shows its progress.
+ * the background, and the plan's turn shows its progress. With `journeyId`
+ * the planner changes that journey instead of planning a new one.
  */
 export const startTripPlan = (
   message: string,
   model?: string,
-): Promise<TripTurnProps> => sendTurn(`${prefix}/plans`, message, model);
+  journeyId?: number,
+): Promise<TripTurnProps> =>
+  sendTurn(`${prefix}/plans`, message, model, journeyId);
 
 /** Sends the next message of a saved chat; answers at once like the first. */
 export const sendTripPlanMessage = (
@@ -123,6 +128,36 @@ export const importTripPlan = async (
       ...handleBackendRequestError<ImportTripPlanProps>(
         error,
         'Could not import the draft! Backend request failed.',
+      ),
+      ...errorDetails(error),
+    };
+  }
+};
+
+export interface ApplyTripPlanProps {
+  journeyId?: number;
+  /** Why the changes could not be applied. */
+  errors?: TripDraftError[];
+  status: number;
+  error?: string;
+}
+
+/**
+ * Writes the changes of an edit plan into its journey, in one transaction.
+ * 409 if, among others, the journey was changed in the app since the
+ * planner read it; the next message lets the planner read it again.
+ */
+export const applyTripPlan = async (
+  planId: number,
+): Promise<ApplyTripPlanProps> => {
+  try {
+    const response = await api.post(`${prefix}/plans/${planId}/apply`);
+    return { journeyId: response.data.journeyId, status: response.status };
+  } catch (error) {
+    return {
+      ...handleBackendRequestError<ApplyTripPlanProps>(
+        error,
+        'Could not apply the changes! Backend request failed.',
       ),
       ...errorDetails(error),
     };

@@ -32,9 +32,12 @@ function updatedOn(plan: TripPlanSummary): string {
 
 export function statusText(plan: TripPlanSummary): string {
   if (plan.status === 'imported') return 'Created as a journey';
+  if (plan.status === 'applied') return 'Changes applied';
   // A turn in the background outranks the draft
   if (plan.turnStatus === 'running') return 'Planner is working…';
   if (plan.turnStatus === 'failed') return 'Last message failed';
+  if (plan.kind === 'edit')
+    return plan.hasDraft ? 'Changes ready' : 'In planning';
   return plan.hasDraft ? 'Draft ready' : 'In planning';
 }
 
@@ -70,8 +73,8 @@ const TripPlans: React.FC<TripPlansProps> = ({ navigation }): ReactElement => {
   function handleDelete(plan: TripPlanSummary) {
     Alert.alert(
       'Delete this chat?',
-      plan.status === 'imported'
-        ? `"${plan.title}" is deleted. The journey created from it stays.`
+      plan.status === 'imported' || plan.kind === 'edit'
+        ? `"${plan.title}" is deleted. The journey stays as it is.`
         : `"${plan.title}" and its draft are deleted.`,
       [
         { text: 'Cancel', style: 'cancel' },
@@ -166,7 +169,7 @@ const TripPlans: React.FC<TripPlansProps> = ({ navigation }): ReactElement => {
                 style={[
                   styles.status,
                   item.hasDraft && styles.statusDraft,
-                  item.status === 'imported' && styles.statusImported,
+                  item.status !== 'planning' && styles.statusImported,
                 ]}
               >
                 {statusText(item)}

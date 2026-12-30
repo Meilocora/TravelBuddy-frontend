@@ -1,4 +1,11 @@
-import { ComponentRef, ReactElement, useEffect, useRef, useState } from 'react';
+import {
+  ComponentRef,
+  ReactElement,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -21,14 +28,17 @@ import { useKeyboardOverlap } from '../hooks/useKeyboardOverlap';
 import { modelName, useAiModel } from '../hooks/useAiModel';
 import { useIsOffline } from '../utils/offline/connectivity';
 import {
+  applyTripPlan,
   fetchTripPlan,
   importTripPlan,
   sendTripPlanMessage,
   startTripPlan,
 } from '../utils/http/trip_planner';
+import { StagesContext } from '../store/stages-context';
 import { formatCost } from '../utils/placeSuggestions';
 import AiModelPicker from '../components/UI/AiModelPicker';
 import Button from '../components/UI/Button';
+import ChangesPreview from '../components/TripPlanner/ChangesPreview';
 import ChatBubble from '../components/TripPlanner/ChatBubble';
 import DraftCard from '../components/TripPlanner/DraftCard';
 import DraftPreview from '../components/TripPlanner/DraftPreview';
@@ -55,6 +65,12 @@ const EXAMPLES = [
   'Three relaxed days in Vienna over a long weekend with museums and cafés.',
 ];
 
+const EDIT_EXAMPLES = [
+  'Add two days at the end, somewhere by the sea.',
+  'Find a cheaper place to stay for the first stage.',
+  'Add a day trip and a few sights to the second stage.',
+];
+
 /** "1:05" for the time a turn has been running. */
 export function formatElapsed(seconds: number): string {
   const minutes = Math.floor(seconds / 60);
@@ -69,6 +85,10 @@ export function formatElapsed(seconds: number): string {
  * A message starts a turn that runs on the server; the screen polls the
  * plan and shows the planner's steps until the answer is in the chat. The
  * turn goes on when the screen is left, so the answer is there on return.
+ *
+ * Opened with a `journeyId`, the planner changes that journey instead: the
+ * screen shows what its draft changes, and applying writes the changes into
+ * the journey.
  */
 const TripPlanChat: React.FC<TripPlanChatProps> = ({
   navigation,
@@ -78,6 +98,9 @@ const TripPlanChat: React.FC<TripPlanChatProps> = ({
   const isOffline = useIsOffline();
   const modelChoice = useAiModel('trip_planner');
   const { fetchStageCountryPlaceAndMediaData } = useAppData();
+  const stagesCtx = useContext(StagesContext);
+  // The journey to change, when the chat was opened from a journey
+  const editJourneyId = route.params?.journeyId;
 
   const [planId, setPlanId] = useState<number | undefined>(
     route.params?.planId,
@@ -93,7 +116,15 @@ const TripPlanChat: React.FC<TripPlanChatProps> = ({
   const [now, setNow] = useState(() => Date.now());
   const [pollFailures, setPollFailures] = useState(0);
   const [showDraft, setShowDraft] = useState(false);
+  const [showChanges, setShowChanges] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
+  const [isApplying, setIsApplying] = useState(false);
+
+  const isEdit = plan ? plan.kind === 'edit' : editJourneyId !== undefined;
+  const journeyName =
+    (editJourneyId !== undefined
+      ? stagesCtx.findJourney(editJourneyId)?.name
+      : undefined) ?? 'your journey';
 
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const rootRef = useRef<ComponentRef<typeof View>>(null);
@@ -117,8 +148,10 @@ const TripPlanChat: React.FC<TripPlanChatProps> = ({
   }, []);
 
   useEffect(() => {
-    navigation.setOptions({ title: plan?.title ?? 'Plan a trip' });
-  }, [navigation, plan?.title]);
+    navigation.setOptions({
+      title: plan?.title ?? (isEdit ? `Edit: ${journeyName}` : 'Plan a trip'),
+    });
+  }, [navigation, plan?.title, isEdit, journeyName]);
 
   async function loadPlan(id: number) {
     setIsLoading(true);
@@ -198,7 +231,7 @@ const TripPlanChat: React.FC<TripPlanChatProps> = ({
 
     const response =
       planId === undefined
-        ? await startTripPlan(message, modelChoice.model)
+        ? await startTripPlan(message, modelChoice.model, editJourneyId)
         : await sendTripPlanMessage(planId, message, modelChoice.model);
     if (!isMounted.current) return;
     setSending(undefined);
@@ -251,6 +284,38 @@ const TripPlanChat: React.FC<TripPlanChatProps> = ({
     openJourney(journeyId);
   }
 
+  async function handleApply() {
+    if (!plan) return;
+    setIsApplying(true);
+    const response = await applyTripPlan(plan.id);
+    if (!isMounted.current) return;
+    setIsApplying(false);
+
+    if (response.journeyId === undefined) {
+      if (response.errors) {
+        // The changes no longer fit, e.g. another journey now overlaps;
+        // the preview lists the problems
+        setPlan({ ...plan, draftErrors: response.errors });
+        return;
+      }
+      // E.g. the journey was changed in the app meanwhile: the planner
+      // reads it again with the next message
+      setShowChanges(false);
+      Alert.alert(
+        'Could not apply the changes',
+        response.error ?? 'Please try again.',
+      );
+      return;
+    }
+
+    const journeyId = response.journeyId;
+    setShowChanges(false);
+    setPlan({ ...plan, status: 'applied' });
+    await fetchStageCountryPlaceAndMediaData();
+    if (!isMounted.current) return;
+    openJourney(journeyId);
+  }
+
   function openJourney(journeyId: number) {
     navigation.navigate('JourneyBottomTabsNavigator', {
       screen: 'Planning',
@@ -292,7 +357,9 @@ const TripPlanChat: React.FC<TripPlanChatProps> = ({
   }
 
   const chat = plan?.chat ?? [];
-  const isImported = plan?.status === 'imported';
+  // The draft is in a journey: the chat takes no more messages
+  const isClosed = plan?.status === 'imported' || plan?.status === 'applied';
+  const closedJourneyId = plan?.journeyId ?? editJourneyId;
   const isWorking = sending !== undefined || turn?.status === 'running';
   const canSend = input.trim() !== '' && !isWorking && !isOffline;
 
@@ -305,7 +372,8 @@ const TripPlanChat: React.FC<TripPlanChatProps> = ({
         <DraftCard
           draft={plan.draft}
           errors={plan.draftErrors}
-          onView={() => setShowDraft(true)}
+          changes={isEdit ? plan.changes : undefined}
+          onView={() => (isEdit ? setShowChanges(true) : setShowDraft(true))}
         />
       )}
 
@@ -324,14 +392,30 @@ const TripPlanChat: React.FC<TripPlanChatProps> = ({
               size={36}
               color={GlobalStyles.colors.primary}
             />
-            <Text style={styles.introTitle}>Plan a trip with Claude</Text>
-            <Text style={styles.hint}>
-              Describe your trip: where, when, how long, how you like to travel
-              and your budget. Claude researches routes, connections and stays,
-              asks if something is unclear and writes a draft journey. You look
-              at the draft before anything is saved.
-            </Text>
-            {EXAMPLES.map((example) => (
+            {isEdit ? (
+              <>
+                <Text style={styles.introTitle}>
+                  Change {journeyName} with Claude
+                </Text>
+                <Text style={styles.hint}>
+                  Say what should change: more days, another stage, a cheaper
+                  stay, new activities. Claude researches, changes the journey
+                  as a draft and lists the changes. Nothing in your journey
+                  changes before you apply them.
+                </Text>
+              </>
+            ) : (
+              <>
+                <Text style={styles.introTitle}>Plan a trip with Claude</Text>
+                <Text style={styles.hint}>
+                  Describe your trip: where, when, how long, how you like to
+                  travel and your budget. Claude researches routes, connections
+                  and stays, asks if something is unclear and writes a draft
+                  journey. You look at the draft before anything is saved.
+                </Text>
+              </>
+            )}
+            {(isEdit ? EDIT_EXAMPLES : EXAMPLES).map((example) => (
               <Pressable
                 key={example}
                 onPress={() => setInput(example)}
@@ -385,7 +469,7 @@ const TripPlanChat: React.FC<TripPlanChatProps> = ({
                   This attempt cost {formatCost(turn.costUsd)}.
                 </Text>
               )}
-              {!isImported && (
+              {!isClosed && (
                 <Text
                   style={styles.reload}
                   onPress={() => handleSend(turn.message)}
@@ -412,13 +496,17 @@ const TripPlanChat: React.FC<TripPlanChatProps> = ({
         )}
       </ScrollView>
 
-      {isImported ? (
+      {isClosed ? (
         <View style={[styles.footer, { paddingBottom: 12 + insets.bottom }]}>
-          <Text style={styles.hint}>This draft is now a journey.</Text>
-          {plan?.journeyId != null && (
+          <Text style={styles.hint}>
+            {plan?.status === 'applied'
+              ? 'The changes are in your journey.'
+              : 'This draft is now a journey.'}
+          </Text>
+          {closedJourneyId != null && (
             <Button
               colorScheme={ColorScheme.primary}
-              onPress={() => openJourney(plan.journeyId!)}
+              onPress={() => openJourney(closedJourneyId)}
             >
               Open journey
             </Button>
@@ -443,7 +531,11 @@ const TripPlanChat: React.FC<TripPlanChatProps> = ({
               value={input}
               onChangeText={setInput}
               placeholder={
-                chat.length === 0 ? 'Describe your trip…' : 'Your answer…'
+                chat.length > 0
+                  ? 'Your answer…'
+                  : isEdit
+                    ? 'What should change?'
+                    : 'Describe your trip…'
               }
               placeholderTextColor={GlobalStyles.colors.inkMuted}
               accessibilityLabel='Message to the planner'
@@ -475,10 +567,33 @@ const TripPlanChat: React.FC<TripPlanChatProps> = ({
           visible={showDraft}
           draft={plan.draft}
           errors={plan.draftErrors}
-          canImport={!isImported}
+          canImport={!isEdit && !isClosed}
           isImporting={isImporting}
           onImport={handleImport}
-          onClose={() => setShowDraft(false)}
+          onClose={() => {
+            setShowDraft(false);
+            // Back to the changes the whole journey was opened from
+            if (isEdit) setShowChanges(true);
+          }}
+        />
+      )}
+
+      {plan?.draft && isEdit && (
+        <ChangesPreview
+          visible={showChanges}
+          journeyName={plan.draft.name}
+          changes={plan.changes}
+          draft={plan.draft}
+          errors={plan.draftErrors}
+          canApply={!isClosed}
+          isApplying={isApplying}
+          onApply={handleApply}
+          onViewDraft={() => {
+            // One sheet at a time: iOS shows no sheet on top of another
+            setShowChanges(false);
+            setShowDraft(true);
+          }}
+          onClose={() => setShowChanges(false)}
         />
       )}
     </View>

@@ -3,29 +3,39 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { GlobalStyles } from '../../constants/styles';
-import { Icons, TripDraft, TripDraftError } from '../../models';
+import { Icons, TripDraft, TripDraftError, TripPlanChange } from '../../models';
 import { formatAmount } from '../../utils/formatting';
+import { countChanges } from '../../utils/tripChanges';
 import { countDraftErrors, draftDateRange } from '../../utils/tripDraft';
 
 interface DraftCardProps {
   draft: TripDraft;
   errors: TripDraftError[] | null;
+  /** Set when the planner edits a journey: the card then shows the changes. */
+  changes?: TripPlanChange[];
   onView: () => void;
 }
 
-/** The draft so far in one line: name, dates, stages, budget and its problems. */
+/**
+ * The draft so far in one line: name, dates, stages, budget and its
+ * problems; for an edit, how many changes it makes.
+ */
 const DraftCard: React.FC<DraftCardProps> = ({
   draft,
   errors,
+  changes,
   onView,
 }): ReactElement => {
   const problems = countDraftErrors(errors);
+  const isEdit = changes !== undefined;
   return (
     <Pressable
       onPress={onView}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
       accessibilityRole='button'
-      accessibilityLabel={`View draft ${draft.name}`}
+      accessibilityLabel={
+        isEdit ? `View changes to ${draft.name}` : `View draft ${draft.name}`
+      }
     >
       <Ionicons
         name={Icons.clipboard}
@@ -37,14 +47,16 @@ const DraftCard: React.FC<DraftCardProps> = ({
           {draft.name}
         </Text>
         <Text style={styles.details} numberOfLines={1}>
-          {draftDateRange(draft)} · {draft.stages.length}{' '}
-          {draft.stages.length === 1 ? 'stage' : 'stages'} ·{' '}
-          {formatAmount(draft.budget)}
+          {isEdit
+            ? `${countChanges(changes)} to your journey`
+            : `${draftDateRange(draft)} · ${draft.stages.length} ${
+                draft.stages.length === 1 ? 'stage' : 'stages'
+              } · ${formatAmount(draft.budget)}`}
         </Text>
         {problems > 0 && (
           <Text style={styles.problems}>
             {problems} {problems === 1 ? 'problem' : 'problems'} to fix before
-            the import
+            {isEdit ? ' applying' : ' the import'}
           </Text>
         )}
       </View>
