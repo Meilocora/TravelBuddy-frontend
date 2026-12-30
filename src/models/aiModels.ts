@@ -15,6 +15,11 @@ export interface AiFeatureModels {
   default: string;
   /** Rough USD cost of one typical request, per model id. */
   estimatedCostUsd: Record<string, number>;
+  /**
+   * How many real requests (of all users, at most the last 100) the
+   * estimates are calibrated with; missing from older backends.
+   */
+  estimateBasedOnRequests?: number;
 }
 
 export interface AiModelCatalog {
